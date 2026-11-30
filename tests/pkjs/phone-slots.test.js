@@ -309,7 +309,7 @@ test('rain outlook text and icon', () => {
   const now = new Array(80).fill(5); now[0] = 60;
   assert.strictEqual(one(PRIM.PRIM_PLUGIN_TEXT, mk(now), 16).text, '60% now');
   const dry = new Array(60).fill(0);
-  assert.strictEqual(one(PRIM.PRIM_PLUGIN_TEXT, mk(dry), 16).text, 'No rain for 2D');
+  assert.strictEqual(one(PRIM.PRIM_PLUGIN_TEXT, mk(dry), 16).text, 'Dry for 2D');
   const far = new Array(80).fill(0); far[50] = 40;
   assert.strictEqual(one(PRIM.PRIM_PLUGIN_TEXT, mk(far), 16).text, '40% in 2D');
   const ic = one(PRIM.PRIM_FORECAST_OFFSET_ICON, mk(rain), 31);

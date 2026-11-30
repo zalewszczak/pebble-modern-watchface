@@ -494,9 +494,13 @@ configChangelog.css() +
 '  .hp-tabs .mode-btn:disabled { opacity: 0.4; }' +
 '  .hp-pane { display: none; padding-bottom: 6px; }' +
 '  .hp-pane.open { display: block; }' +
-'  .hand-editor-diagram { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 10px; flex: 0 0 auto; }' +
+'  .hand-editor-diagram { box-sizing: border-box; max-width: 100%; width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 10px; flex: 0 0 auto; }' +
 '  .hand-editor-diagram:not([src]), .hand-editor-diagram[src=""] { display: none; }' +
-'  .modal-scroll-body { overflow-y: auto; flex: 1 1 auto; min-height: 0; }' +
+'  .modal-scroll-body { overflow-y: auto; overflow-x: hidden; flex: 1 1 auto; min-height: 0; }' +
+'  #hpBody, #hpBody .hp-pane { box-sizing: border-box; max-width: 100%; }' +
+'  #hpBody * { min-width: 0; max-width: 100%; box-sizing: border-box; }' +
+'  #hpBody .slider-step-btn { min-width: 34px; }' +
+'  .hp-warn { background: rgba(255,146,0,.15); border: 1px solid #ff9200; color: var(--text); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.4; margin-bottom: 10px; }' +
 '  .modal-footer { flex: 0 0 auto; }' +
 '  .hex-grid { position: relative; width: 260px; height: 255px; margin: 0 auto; }' +
 '  .hex-swatch { position: absolute; width: 26px; height: 30px; margin: -15px 0 0 -13px; clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); border: 1px solid rgba(0,0,0,0.15); box-sizing: border-box; }' +
@@ -795,7 +799,7 @@ configBackground.backgroundModalHtml() +
 '      </div>' +
 '      <div class="hp-pane" id="hpPane-hour">' + handEditorBodyHtml('hour') + '</div>' +
 '      <div class="hp-pane" id="hpPane-min">' + handEditorBodyHtml('min') + '</div>' +
-'      <div class="hp-pane" id="hpPane-sec">' + handEditorBodyHtml('sec') + '</div>' +
+'      <div class="hp-pane" id="hpPane-sec"><div class="hp-warn" id="hpSecWarn" style="display:none;">The second hand is disabled, so it is not drawn on the watch. You can still adjust it here (it is shown in this preview only). Enable "Show second hand" to use it.</div>' + handEditorBodyHtml('sec') + '</div>' +
 '      <div class="hp-pane" id="hpPane-center">' +
 
 
@@ -1296,8 +1300,9 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
         { value: '1', label: 'Hour indices' },
         { value: '2', label: 'Hour and second indices' }
       ], current.bgAnimMode || '0') +
+'      <div class="help" id="bgAnimNote" style="display:none; color:#d9822b;">Disabled: bitmap indices (and "None") are pictures and cannot animate in. Pick a procedural style (Minimal, Braun, Swiss, Classy or Custom) to use this.</div>' +
 '    </div>' +
-'    <div class="help" id="help-bgAnimMode" style="display:none;">Choose whether the indices animate in when the watchface appears.</div>' +
+'    <div class="help" id="help-bgAnimMode" style="display:none;">Choose whether the indices animate in when the watchface appears. Only the drawn (procedural) indices can animate; bitmap indices, downloaded indices and "None" cannot.</div>' +
 
 '    <div class="subsection">' +
 '      <div class="field-label-row"><label>On shake animation</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-shakeAnimMode\')">?</button></div>' +
@@ -2322,6 +2327,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  }' +
 '}' +
 'function selectSlotEditCategory(categoryId) {' +
+'  if (document.getElementById("slotEditCategory").value === categoryId) { updateCategoryButtonActive(categoryId); return; }' + // re-pressing the selected category keeps the content
 '  document.getElementById("slotEditCategory").value = categoryId;' +
 '  updateCategoryButtonActive(categoryId);' +
 '  onSlotEditCategoryChange();' +
@@ -2526,6 +2532,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  });' +
 '  document.getElementById("bitmapCornerOverrideRow").style.display = (isBitmap && val !== "5") ? "" : "none";' +
 '  updateMarkerStyleButtonLabel();' +
+'  bgAnimSupportSync();' +
 '  clearGrayedSlotsIfUnavailable();' +
 '  renderSlotPicker();' +
 '  updatePreview();' +
@@ -2912,11 +2919,9 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  setSubsubheaderText("indices", val === "0" ? "No indices" : title + " indices");' +
 '}' +
 
-'var MARKER_BITMAP_STYLES = [' +
-'  { value: "3", title: "Modern" },' +
-'  { value: "4", title: ' + JSON.stringify(markerTitle('4', 'Shadow')) + ' },' +
-'  { value: "5", title: "Tally" }' +
-'];' +
+'var MARKER_BITMAP_STYLES = ' + JSON.stringify(platform.round
+  ? [{ value: '3', title: 'Modern' }, { value: '6', title: 'Bell' }, { value: '11', title: 'Modern Bold' }]
+  : [{ value: '3', title: 'Modern' }, { value: '4', title: markerTitle('4', 'Shadow') }, { value: '5', title: 'Tally' }]) + ';' +
 // Bell, Fancy and the Modern/Roman variants (MARKER_VARIANT_STYLES) are no longer in the app: they are
 // downloaded from GitHub (data/moved-indices.js). Their ids stay valid in presets, the phone swaps in the download.
 'var MOVED_STYLE_TITLES = ' + JSON.stringify(movedIndicesTitles()) + ';' +
@@ -3005,6 +3010,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  onIndexMarginAutoChange();' +
 '  startupAnimSync();' +
 '  selectVerticalOption("bgAnimModeGroup", "bgAnimMode", document.getElementById("bgAnimMode").value);' +
+'  bgAnimSupportSync();' +
 '  selectVerticalOption("shakeAnimModeGroup", "shakeAnimMode", document.getElementById("shakeAnimMode").value);' +
 '  bgAfterStyleApplied();' +
 '  borderAfterStyleApplied();' +
@@ -3385,7 +3391,7 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 // Every change is live: the popup's own hand fields are copied into the real (hidden) settings on each preview refresh.
 // Cancel puts back every setting the popup can touch, as they were when it was opened.
 'var HP_EXTRA_IDS = ["centerCircleRadius", "centerCircleColor", "centerCircleOutline", "shadowTranslucent", "shadowAngle"];' +
-'var hpOpen = false, hpSnap = null, hpTab = "preset";' +
+'var hpOpen = false, hpSnap = null, hpTab = "preset", previewForceSeconds = false;' +
 'function hpAllIds() {' +
 '  var ids = [];' +
 '  ["hour", "min", "sec"].forEach(function (k) { HE_FIELDS.forEach(function (f) { ids.push(heHiddenPrefix(k) + f); }); });' +
@@ -3427,7 +3433,7 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 'function hpDrawPreview(colors) {' +
 '  if (!hpOpen) return;' +
 '  var cv = document.getElementById("hpPreviewCanvas");' +
-'  if (cv) renderPreviewInto(cv, colors);' +
+'  if (cv) { previewForceSeconds = (hpTab === "sec"); renderPreviewInto(cv, colors); previewForceSeconds = false; }' +
 '}' +
 'function hpShow(tab) {' +
 '  hpTab = tab;' +
@@ -3438,11 +3444,14 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '    if (pane) pane.className = "hp-pane" + (t === tab ? " open" : "");' +
 '  });' +
 '  document.getElementById("hpBody").scrollTop = 0;' +
+'  if (hpOpen) updatePreview();' +
 '}' +
 'function hpUpdateTabs() {' +
 '  var box = document.getElementById("showSeconds");' +
 '  var secTab = document.getElementById("hpTab-sec");' +
-'  if (secTab) secTab.disabled = !!box && !(box.checked && !box.disabled);' +
+'  if (secTab) secTab.disabled = false;' +
+'  var warn = document.getElementById("hpSecWarn");' +
+'  if (warn) warn.style.display = (!!box && !(box.checked && !box.disabled)) ? "block" : "none";' +
 '}' +
 'function openHandsPopup() {' +
 '  hpSnap = hpTakeSnapshot();' +
@@ -3518,6 +3527,18 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '    var bit = parseInt(bs[i].getAttribute("data-bit"), 10);' +
 '    bs[i].className = "mode-btn-vertical" + ((bit === 0 ? v === 0 : (v & bit) !== 0) ? " active" : "");' +
 '  }' +
+'}' +
+// The start animation of the hour indices only exists for the drawn indices: bitmap styles (also the downloaded
+// ones) and "None" cannot animate, so the buttons are disabled and the page says why. The stored choice is kept.
+'function bgAnimSupportSync() {' +
+'  var sel = document.getElementById("bigAnalogMarkerStyle"), grp = document.getElementById("bgAnimModeGroup");' +
+'  if (!sel || !grp) return;' +
+'  var val = parseInt(sel.value, 10);' +
+'  var ok = !(val === 0 || isBitmapMarkerStyleId(val));' +
+'  var bs = grp.getElementsByClassName("mode-btn-vertical");' +
+'  for (var i = 0; i < bs.length; i++) { bs[i].disabled = !ok; bs[i].style.opacity = ok ? "" : "0.45"; }' +
+'  var note = document.getElementById("bgAnimNote");' +
+'  if (note) note.style.display = ok ? "none" : "block";' +
 '}' +
 'function startupAnimToggle(bit) {' +
 '  var el = document.getElementById("startupClockAnimMode");' +

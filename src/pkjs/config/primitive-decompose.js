@@ -182,6 +182,12 @@ PRIMITIVE_TRANSPORT_SEQUENCES[244] = [PRIM.PRIM_BATTERY_ICON, PRIM.PRIM_BLUETOOT
 PRIMITIVE_TRANSPORT_SEQUENCES[245] = [PRIM.PRIM_BLUETOOTH_ICON, PRIM.PRIM_QUIET_TIME_ICON, PRIM.PRIM_BELL_ICON];
 PRIMITIVE_TRANSPORT_SEQUENCES[246] = [PRIM.PRIM_BATTERY_ODD_ICON, PRIM.PRIM_BLUETOOTH_ODD_ICON, PRIM.PRIM_QUIET_TIME_ODD_ICON, PRIM.PRIM_BELL_ODD_ICON];
 PRIMITIVE_TRANSPORT_SEQUENCES[247] = [PRIM.PRIM_BLUETOOTH_ODD_ICON, PRIM.PRIM_QUIET_TIME_ODD_ICON, PRIM.PRIM_BELL_ODD_ICON];
+// No speaker (Round 2, Pebble 2): a stored combined icon simply has no bell.
+if (!require('../platform').speaker) {
+  [244, 245, 246, 247].forEach(function (id) {
+    PRIMITIVE_TRANSPORT_SEQUENCES[id] = PRIMITIVE_TRANSPORT_SEQUENCES[id].filter(function (p) { return p !== PRIM.PRIM_BELL_ICON && p !== PRIM.PRIM_BELL_ODD_ICON; });
+  });
+}
 // Calendar events (content 237-239) are built from the generic plugin-text primitive: PKJS fills the virtual
 // plugin text slots CAL_START (12), CAL_NAME (13), CAL_END (14) and CAL_ICON (15, a calendar page icon).
 PRIMITIVE_TRANSPORT_SEQUENCES[237] = [PRIM.PRIM_PLUGIN_TEXT, PRIM.PRIM_PLUGIN_TEXT, PRIM.PRIM_SPACE, PRIM.PRIM_PLUGIN_TEXT]; // [cal] 13:30 Meeting
@@ -365,6 +371,13 @@ if (require('../platform').round) {
     g.items = g.items.filter(function (it) {
       return it.id !== PRIM.PRIM_HEART_RATE_ICON && it.id !== PRIM.PRIM_HEART_RATE_VALUE;
     });
+  });
+}
+
+// No speaker (Round 2, Pebble 2): no hourly chimes, so no bell icon to build with.
+if (!require('../platform').speaker) {
+  PRIMITIVE_PALETTE.forEach(function (g) {
+    g.items = g.items.filter(function (it) { return it.id !== PRIM.PRIM_BELL_ICON && it.id !== PRIM.PRIM_BELL_ODD_ICON; });
   });
 }
 

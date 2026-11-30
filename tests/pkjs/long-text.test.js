@@ -29,11 +29,12 @@ test('partOfKey reads the ~N suffix', () => {
   assert.deepStrictEqual(out, [1, 2, 3]);
 });
 
-test('scroll-on-shake ticker text: padded lines, capped at three, flagged record', () => {
+test('scroll-on-shake ticker text: one unpadded line, capped, flagged record', () => {
   const pm = require('../../src/pkjs/plugins/plugin-manager');
   const t = pm.tickerText('Heavy rain expected tonight with strong winds and hail');
   assert.ok(t.length <= pm.TICKER_MAX);
-  assert.strictEqual(t.slice(0, 15), 'Heavy rain     ');
+  assert.strictEqual(t.slice(0, 20), 'Heavy rain expected ');
+  assert.ok(!/  /.test(t));
   assert.strictEqual(pm.tickerText(''), '--');
   const ps = require('../../src/pkjs/comms/phone-slots');
   const rec = ps._recordBytes({ text: t, color: 0, flags: ps.FLAGS.MAIN | ps.FLAGS.TICKER });

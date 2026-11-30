@@ -1580,6 +1580,20 @@ var HAND_PRESETS_LEGACY = {
   }
 };
 
+// Hourly chimes need a speaker (Pebble Time 2, Pebble 2 Duo). On the other watches the bell icon is not offered:
+// options that are only the bell are dropped; the combined status icons lose the bell (the ones that would then
+// duplicate an existing Battery + Bluetooth + Quiet Time option are dropped, the others are renamed).
+if (!platform.speaker) {
+  var DROP_NO_SPEAKER = [240, 241, 244, 246];
+  CORNER_CATEGORIES.forEach(function (cat) {
+    cat.items = cat.items.filter(function (it) { return DROP_NO_SPEAKER.indexOf(it.id) < 0; });
+    cat.items.forEach(function (it) {
+      if (it.id === 245) { it.label = 'Bluetooth + Quiet Time (icons only)'; it.preview = '(bt)(quiet)'; }
+      if (it.id === 247) { it.label = 'Bluetooth + Quiet Time icons (odd states only)'; it.preview = '(bt!)(quiet!)'; }
+    });
+  });
+}
+
 // Pebble Round 2 (gabbro) has no heart-rate sensor: the heart-rate complications (ids 1 and 100) are
 // not offered there (and the watch build has no code for them).
 if (platform.round) {

@@ -41,8 +41,8 @@ void feature_layout_recompute(FeaturesState *state) {
 #elif defined(PBL_ROUND)
   static const BitmapMarginRecord BITMAP_STYLE_MARGINS[] = {
     {  3, { 48, 48, 50, 50 } }, // Modern
-    {  4, { 45, 45, 49, 49 } }, // Simple
-    {  5, { 51, 51, 48, 48 } }, // Tally
+    {  6, { 58, 59, 65, 65 } }, // Bell
+    { 11, { 48, 48, 52, 52 } }, // Modern Bold
   };
 #else
   static const BitmapMarginRecord BITMAP_STYLE_MARGINS[] = {

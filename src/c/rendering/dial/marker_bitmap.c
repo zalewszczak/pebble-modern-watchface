@@ -14,8 +14,13 @@ void marker_bitmap_release(GBitmap **bitmap, uint8_t *bitmap_style, bool *bitmap
 static uint32_t marker_bitmap_resource_id(uint8_t style) {
   switch (style) {
     case 3: return RESOURCE_ID_MODERN_BACKGROUND;
+#ifdef PBL_ROUND
+    case 6: return RESOURCE_ID_BELL_BACKGROUND;
+    case 11: return RESOURCE_ID_MODERN_BOLD_BACKGROUND;
+#else
     case 4: return RESOURCE_ID_SHADOW_BACKGROUND;
     case 5: return RESOURCE_ID_TALLY_BACKGROUND;
+#endif
     default: return 0;
   }
 }

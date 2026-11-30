@@ -124,6 +124,11 @@ function applyInvalid(code) { snap.errorCode = code || 0; save(); }
 
 // ---- record builders ------------------------------------------------------------------------------------------
 
+// Long text that scrolls on shake (a ticker): collapsed to one unpadded line; short text stays a plain record.
+function scrollT(text, color) {
+  var t = String(text).replace(/\s+/g, ' ').trim();
+  return t.length > 15 ? T(t, color, MAIN | TICKER) : T(t, color, MAIN);
+}
 function T(text, color, flags) { return { text: String(text), color: color, flags: flags || 0 }; }
 function I(kind, aux, color, flags) { return { icon: true, kind: kind, aux: aux | 0, color: color, flags: flags || 0 }; }
 // A value that is not known: grey "N/A" / grey glyph in every colour mode.
@@ -296,7 +301,7 @@ function forecastConditionIcon(c, i) {
   }
   return I(14, wn.weatherIconCategory(cond, cloud), wn.weatherConditionColorByte(cond, cloud, rain), night ? FLAG : 0);
 }
-// Rain outlook ("30% in 3H", "No rain for 2D") from the hourly rain chance; shown by the forecast icon
+// Rain outlook ("30% in 3H", "Dry for 2D") from the hourly chance of any precipitation (rain, snow, sleet); shown by the forecast icon
 // primitive with aux 31 and the plugin-text primitive with aux 16, so no new primitive is needed.
 var RAIN_OUTLOOK_ICON = 31, RAIN_OUTLOOK_TEXT = 16, RAIN_MIN_PCT = 30;
 function rainOutlook(s) {
@@ -315,7 +320,7 @@ function rainOutlook(s) {
   }
   if (avail < 6) return null;
   var days = Math.floor(avail / 24);
-  return { text: days >= 1 ? 'No rain for ' + days + 'D' : 'No rain for ' + avail + 'H', color: wn.percentGradientColorByte(0) };
+  return { text: days >= 1 ? 'Dry for ' + days + 'D' : 'Dry for ' + avail + 'H', color: wn.percentGradientColorByte(0) };
 }
 function forecastRule(isIcon) {
   return function (c, aux) {
@@ -411,7 +416,7 @@ rule(PRIM.PRIM_PHONE_BATTERY_TEXT, phoneRule(false));
 rule(PRIM.PRIM_MEDIA_TITLE_TEXT, function (c, aux) { // aux 0 = title, 1 = artist
   var m = c.music || { state: 0, title: '', artist: '' };
   var t = aux ? m.artist : m.title;
-  return T(t ? t : (m.state ? '--' : 'No music'), WHITE, MAIN);
+  return scrollT(t ? t : (m.state ? '--' : 'No music'), WHITE);
 });
 
 // Calendar (Pebble calendar plugin): the first event that has not ended yet, 24 h clock like the other times.
@@ -429,14 +434,14 @@ function calendarText(c, aux) {
   if (!e) return T(aux === CAL_NAME ? 'No events' : '--', WHITE, MAIN);
   if (aux === CAL_START) return T(hhmm(e.start), WHITE, MAIN);
   if (aux === CAL_END) return T(hhmm(e.end), WHITE, MAIN);
-  return T(e.title || 'Event', WHITE, MAIN);
+  return scrollT(e.title || 'Event', WHITE);
 }
 
 // ---- encoding ---------------------------------------------------------------------------------------------------
 
 function utf8(str, maxBytes, keepSpaces) {
   var out = [];
-  str = keepSpaces ? String(str) : String(str).replace(/\s+/g, ' ').trim(); // a ticker's padding must survive
+  str = keepSpaces ? String(str) : String(str).replace(/\s+/g, ' ').trim(); // a ticker is already collapsed
   for (var i = 0; i < str.length; i++) {
     var c = str.charCodeAt(i);
     if (c >= 0xD800 && c <= 0xDBFF) { i++; c = 63; }

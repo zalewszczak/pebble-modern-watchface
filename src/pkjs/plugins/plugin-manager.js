@@ -127,15 +127,14 @@ function partOfKey(key) {
   return m ? Math.max(1, parseInt(m[1], 10)) : 1;
 }
 
-// Part 9 = the whole text, scrolled on shake: the lines are padded to the full line width and joined, so the
-// watch can slide a one-line window over them (a ticker). Without a shake only the first line shows.
+// Part 9 = the whole text, scrolled on shake: the text is sent as one unpadded line, so the
+// watch can slide a one-line window over it (a ticker). Without a shake only the first line shows.
 var SCROLL_PART = 9;
 var TICKER_MAX = (TEXT_LEN - 1) * 3;
 
 function tickerText(raw) {
-  var w = TEXT_LEN - 1, lines = wrapLines(raw, w).slice(0, 3);
-  if (!lines.length) return '--';
-  return lines.map(function (l, i) { return i < lines.length - 1 ? (l + '               ').slice(0, w) : l; }).join('').slice(0, TICKER_MAX);
+  var t = String(raw || '').replace(/\s+/g, ' ').trim();
+  return t ? t.slice(0, TICKER_MAX) : '--'; // one continuous line: no padding between the wrapped lines
 }
 
 function texts() {

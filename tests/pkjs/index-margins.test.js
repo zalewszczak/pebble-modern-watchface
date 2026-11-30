@@ -15,7 +15,7 @@ test('JS margin tables mirror BITMAP_STYLE_MARGINS in feature_layout.c (styles 3
   ['bw', 'round', 'square'].forEach((name, i) => {
     const fromC = {};
     for (const m of blocks[i].matchAll(/\{\s*(\d+), \{ (\d+), (\d+), (\d+), (\d+) \} \}/g)) fromC[m[1]] = [+m[2], +m[3], +m[4], +m[5]];
-    assert.deepStrictEqual(Object.keys(fromC), ['3', '4', '5'], name);
+    assert.deepStrictEqual(Object.keys(fromC), name === 'round' ? ['3', '6', '11'] : ['3', '4', '5'], name);
     const inApp = {};
     Object.keys(fromC).forEach((k) => { inApp[k] = tables[name][k]; });
     assert.deepStrictEqual(inApp, fromC, name);

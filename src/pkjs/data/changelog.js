@@ -18,6 +18,12 @@ module.exports = [
     'Fresh install no longer fills side and corner slots',
     'More indices are downloaded: smaller install',
     'Weather and forecasts only from plugins',
+    'Calendar and music text scrolls on shake',
+    'Second hand editable while disabled',
+    'Rain outlook counts snow, sleet',
+    'Baroque Beach moved out',
+    'Round: Modern, Bell, Modern Bold built in',
+    'Chimes bell only on watches with a speaker',
     'Fewer permissions, each explained'
   ] },
   { version: '4.0.8', items: [

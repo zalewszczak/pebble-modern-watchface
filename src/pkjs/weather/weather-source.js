@@ -119,6 +119,8 @@ function buildSnapshot(w, x, nowDate) {
     else { wx = wn.weatherDetailClass(-1, cloud); cond = 0; }
     var rain = pd.valueAt(hRain, tMs, 'num');
     if (rain === null && code && hCode) rain = WET[code] ? (snap.rainChancePct === null ? 50 : Math.max(30, snap.rainChancePct)) : 0;
+    // any precipitation counts (rain, snow, sleet): a wet hour never reads below the outlook's threshold
+    if (code && WET[code]) rain = Math.max(rain === null ? 0 : rain, (code === 'heavy_rain' || code === 'heavy_snow') ? 60 : 30);
     return { wx: wx, cond: cond, cloud: Math.round(cloud), rain: rain === null ? null : clampPct(rain),
       temp: pd.valueAt(hTemp, tMs, 'num', true) };
   }
@@ -171,7 +173,11 @@ function buildSnapshot(w, x, nowDate) {
   var rainHourly = { start: rainFrom, rain: [] };
   for (var rh = 0; rh < 90; rh++) {
     var t = rainFrom + rh * HOUR, r = hour(t).rain;
-    if (r === null) r = pd.valueAt(dRain, t, 'num');
+    if (r === null) {
+      r = pd.valueAt(dRain, t, 'num');
+      var dcode = pd.valueAt(dCode, t, 'text');
+      if (dcode && WET[dcode]) r = Math.max(r === null ? 0 : r, 30); // a snowy day counts like a rainy one
+    }
     rainHourly.rain.push(r === null ? null : clampPct(r));
   }
   while (rainHourly.rain.length && rainHourly.rain[rainHourly.rain.length - 1] === null) rainHourly.rain.pop();

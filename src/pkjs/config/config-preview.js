@@ -735,7 +735,7 @@ module.exports =
 '  ctx.clearRect(0, 0, w, h);' +
 '  var now = new Date();' +
 '  var secondsBox = document.getElementById("showSeconds");' +
-'  var showSeconds = secondsBox.checked && !secondsBox.disabled;' +
+'  var showSeconds = (secondsBox.checked && !secondsBox.disabled) || (typeof previewForceSeconds !== "undefined" && previewForceSeconds);' +
 
 '  ctx.fillStyle = colors.bg;' +
 '  ctx.fillRect(0, 0, w, h);' +

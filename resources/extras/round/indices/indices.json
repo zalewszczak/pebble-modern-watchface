@@ -110,15 +110,15 @@
       "added": "2026-11-23",
       "tags": ["thin", "ticks"],
       "margins": { "top": 38, "bottom": 37, "left": 42, "right": 39 }
-    }
-    "bell_background.png": {
-      "name": "Bell",
-      "description": "Classic pilot wristwatch style.",
+    },
+    "shadow_background.png": {
+      "name": "Shadow",
+      "description": "Shadow style indices.",
       "author": "zalew",
       "link": "https://github.com/zalewszczak",
       "license": "CC BY 4.0",
       "added": "2026-11-30",
-      "tags": ["thin", "ticks", "pilot"],
+      "tags": ["thin", "ticks", "shadow"],
       "margins": {
         "top": 58,
         "bottom": 59,
@@ -141,14 +141,14 @@
         "right": 33
       }
     },
-    "modern_bold_background.png": {
-      "name": "Modern Bold",
-      "description": "Bold version of pebble classic.",
+    "tally_background.png": {
+      "name": "Tally",
+      "description": "Tally style in pebble classic.",
       "author": "zalew",
       "link": "https://github.com/zalewszczak",
       "license": "CC BY 4.0",
       "added": "2026-11-30",
-      "tags": ["thin", "ticks", "bold", "modern"],
+      "tags": ["thin", "ticks", "tally"],
       "margins": {
         "top": 48,
         "bottom": 48,

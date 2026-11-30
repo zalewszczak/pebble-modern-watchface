@@ -18,6 +18,12 @@ var MOVED = {
   '18': { file: 'modern_wr_background.png', title: 'Modern W Round' },
   '19': { file: 'roman_background.png', title: 'Roman' }
 };
+// Round: Modern (3), Bell (6) and Modern Bold (11) stay inside the app; Simple (4) and Tally (5) are downloaded instead.
+if (platform.round) {
+  delete MOVED['6']; delete MOVED['11'];
+  MOVED['4'] = { file: 'shadow_background.png', title: 'Simple' };
+  MOVED['5'] = { file: 'tally_background.png', title: 'Tally' };
+}
 var TITLES = platform.round
   ? { '12': 'Roman Tall', '13': 'Bebas', '16': 'Segments', '18': 'Speed' }
   : (platform.bw ? { '11': 'Rays', '12': 'Heavy', '13': 'Classy', '15': 'Squared', '16': 'Maurice', '17': 'Quickie', '18': 'Speed' } : {});

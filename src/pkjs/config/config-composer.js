@@ -243,6 +243,7 @@ function composerClientBody() {
   }
 
   function composerSelectGroup(gi) {
+    if (document.getElementById("composerAddGroup").value === String(gi)) return; // same group: keep the chosen item
     document.getElementById("composerAddGroup").value = String(gi);
     composerOnAddGroupChange();
   }
