@@ -37,57 +37,24 @@ void feature_layout_recompute(FeaturesState *state) {
     {  3, { 28, 27, 28, 28 } }, // Modern
     {  4, { 31, 28, 27, 27 } }, // Shadow
     {  5, { 42, 41, 19, 21 } }, // Tally
-    {  6, { 42, 40, 36, 37 } }, // Bell
-    {  7, { 40, 40, 25, 25 } }, // Fancy
-    { 11, { 33, 32, 26, 26 } }, // Rays
-    { 12, { 35, 33, 33, 33 } }, // Heavy
-    { 13, { 38, 38, 25, 25 } }, // Classy
-    { 14, { 33, 32, 28, 27 } }, // Modern P
-    { 15, { 30, 28, 28, 28 } }, // Squared
-    { 16, { 30, 30, 31, 31 } }, // Maurice
-    { 17, { 31, 30, 34, 35 } }, // Quickie
-    { 18, { 42, 42, 22, 22 } }, // Speed
-    { 19, { 27, 27, 26, 26 } }, // Roman
   };
 #elif defined(PBL_ROUND)
   static const BitmapMarginRecord BITMAP_STYLE_MARGINS[] = {
     {  3, { 48, 48, 50, 50 } }, // Modern
     {  4, { 45, 45, 49, 49 } }, // Simple
     {  5, { 51, 51, 48, 48 } }, // Tally
-    {  6, { 58, 59, 65, 65 } }, // Bell
-    {  7, { 50, 45, 39, 33 } }, // Fancy
-    { 11, { 48, 48, 52, 52 } }, // Modern Bold
-    { 12, { 63, 63, 63, 63 } }, // Roman Tall
-    { 13, { 54, 54, 54, 54 } }, // Bebas
-    { 14, { 47, 47, 50, 49 } }, // Modern P
-    { 15, { 52, 52, 52, 50 } }, // Modern P Round
-    { 16, { 42, 42, 45, 45 } }, // Modern S
-    { 17, { 47, 47, 49, 49 } }, // Modern W
-    { 18, { 40, 40, 36, 36 } }, // Modern W Round
-    { 19, { 57, 57, 57, 57 } }, // Roman
   };
 #else
   static const BitmapMarginRecord BITMAP_STYLE_MARGINS[] = {
     {  3, { 38, 37, 42, 39 } }, // Modern
     {  4, { 37, 33, 38, 33 } }, // Shadow
     {  5, { 44, 42, 27, 20 } }, // Tally
-    {  6, { 46, 44, 45, 45 } }, // Bell
-    {  7, { 44, 40, 30, 26 } }, // Fancy
-    { 11, { 38, 38, 42, 39 } }, // Modern Bold
-    { 12, { 37, 37, 37, 35 } }, // Modern F
-    { 13, { 39, 39, 36, 35 } }, // Modern H
-    { 14, { 39, 39, 39, 38 } }, // Modern P
-    { 15, { 41, 41, 40, 39 } }, // Modern P Round
-    { 16, { 37, 37, 38, 36 } }, // Modern S
-    { 17, { 40, 40, 40, 38 } }, // Modern W
-    { 18, { 40, 40, 39, 38 } }, // Modern W Round
-    { 19, { 39, 39, 40, 40 } }, // Roman
   };
 #endif
   int16_t dyn_upper_offset = PL_DEFAULT_UPPER_OFFSET, dyn_bottom_shift = PL_DEFAULT_BOTTOM_SHIFT;
   int16_t dyn_left_inset = 0, dyn_right_inset = 0;
   if (marker_is_bitmap) {
-    const EdgeMargins *m = &BITMAP_STYLE_MARGINS[4].m; // fall back to Fancy
+    const EdgeMargins *m = &BITMAP_STYLE_MARGINS[0].m; // fall back to Modern (the phone sends the downloaded set's own spacing)
     for (size_t i = 0; i < sizeof(BITMAP_STYLE_MARGINS) / sizeof(BITMAP_STYLE_MARGINS[0]); i++) {
       if (BITMAP_STYLE_MARGINS[i].style == marker_style) { m = &BITMAP_STYLE_MARGINS[i].m; break; }
     }

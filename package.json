@@ -39,34 +39,88 @@
       "health"
     ],
     "usesPermissions": [
-      "Location",
+      {
+        "name": "Location",
+        "reason": "Needed to read weather from a weather plugin (plugins require it) and to work out sunrise, sunset, moon and sky data for where you are. The watchface never shares or stores it beyond your phone.",
+        "required": true
+      },
       {
         "name": "Calendar",
-        "reason": "To show your upcoming events in complications and the border ring",
+        "reason": "Shows your upcoming events in complications and the border ring. Optional: without it the calendar complications stay empty.",
         "required": false
       },
       {
         "name": "ReadMusic",
-        "reason": "To show the playing track and its progress in complications",
+        "reason": "Shows the playing track and its progress in complications. Optional: without it the music complication stays empty.",
         "required": false
       },
       {
         "name": "Internet",
+        "reason": "Lists the example styles and downloadable resources (extra indices) in the project's GitHub repository. Optional: only used by the settings page and the download buttons.",
+        "required": false,
         "parameters": {
           "domains": [
-            "api.open-meteo.com",
-            "air-quality-api.open-meteo.com",
-            "services.swpc.noaa.gov",
-            "celestrak.org",
-            "api.github.com",
-            "raw.githubusercontent.com",
-            "nominatim.openstreetmap.org",
-            "fonts.googleapis.com",
-            "fonts.gstatic.com",
-            "fonts.cdnfonts.com",
-            "static.wfonts.com",
-            "www.paypal.com",
-            "www.paypalobjects.com"
+            "api.github.com"
+          ]
+        }
+      },
+      {
+        "name": "Internet",
+        "reason": "Downloads the example style files and extra index images you choose in settings. Optional: only used when you download something.",
+        "required": false,
+        "parameters": {
+          "domains": [
+            "raw.githubusercontent.com"
+          ]
+        }
+      },
+      {
+        "name": "Internet",
+        "reason": "Looks up a place name when you search for a location in settings (OpenStreetMap). Optional: only used when you press the search button.",
+        "required": false,
+        "parameters": {
+          "domains": [
+            "nominatim.openstreetmap.org"
+          ]
+        }
+      },
+      {
+        "name": "Internet",
+        "reason": "Loads the font list shown in the settings page's font picker (Google Fonts). Optional: the page works with default fonts without it.",
+        "required": false,
+        "parameters": {
+          "domains": [
+            "fonts.googleapis.com"
+          ]
+        }
+      },
+      {
+        "name": "Internet",
+        "reason": "Delivers the font files for the settings page font picker (Google Fonts). Optional: cosmetic only.",
+        "required": false,
+        "parameters": {
+          "domains": [
+            "fonts.gstatic.com"
+          ]
+        }
+      },
+      {
+        "name": "Internet",
+        "reason": "Extra font previews in the settings page. Optional: cosmetic only.",
+        "required": false,
+        "parameters": {
+          "domains": [
+            "fonts.cdnfonts.com"
+          ]
+        }
+      },
+      {
+        "name": "Internet",
+        "reason": "Extra font previews in the settings page. Optional: cosmetic only.",
+        "required": false,
+        "parameters": {
+          "domains": [
+            "static.wfonts.com"
           ]
         }
       }
@@ -465,182 +519,6 @@
         },
         {
           "type": "bitmap",
-          "name": "BELL_BACKGROUND",
-          "file": "square/indices/bell_background.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BELL_BACKGROUND",
-          "file": "round/indices/bell_background.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "FANCY_BACKGROUND",
-          "file": "square/indices/fancy_background.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "FANCY_BACKGROUND",
-          "file": "round/indices/fancy_background.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_BOLD_BACKGROUND",
-          "file": "square/indices/modern_bold_background.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_BOLD_BACKGROUND",
-          "file": "round/indices/modern_bold_background.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_F_BACKGROUND",
-          "file": "square/indices/modern_f_background.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_F_BACKGROUND",
-          "file": "round/indices/modern_f_background.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_H_BACKGROUND",
-          "file": "square/indices/modern_h_background.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_H_BACKGROUND",
-          "file": "round/indices/modern_h_background.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_P_BACKGROUND",
-          "file": "square/indices/modern_p_background.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_P_BACKGROUND",
-          "file": "round/indices/modern_p_background.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_PR_BACKGROUND",
-          "file": "square/indices/modern_pr_background.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_PR_BACKGROUND",
-          "file": "round/indices/modern_pr_background.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_S_BACKGROUND",
-          "file": "square/indices/modern_s_background.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_S_BACKGROUND",
-          "file": "round/indices/modern_s_background.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_W_BACKGROUND",
-          "file": "square/indices/modern_w_background.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_W_BACKGROUND",
-          "file": "round/indices/modern_w_background.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_WR_BACKGROUND",
-          "file": "square/indices/modern_wr_background.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_WR_BACKGROUND",
-          "file": "round/indices/modern_wr_background.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "ROMAN_BACKGROUND",
-          "file": "square/indices/roman_background.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "ROMAN_BACKGROUND",
-          "file": "round/indices/roman_background.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
           "name": "ICON_ATLAS_SIMPLE",
           "file": "common/images/atlas_simple.png",
           "memoryFormat": "1BitPalette",
@@ -943,116 +821,6 @@
           "type": "bitmap",
           "name": "TALLY_BACKGROUND",
           "file": "legacy/indices/tally_background.png",
-          "memoryFormat": "1BitPalette",
-          "targetPlatforms": [
-            "flint",
-            "diorite"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BELL_BACKGROUND",
-          "file": "legacy/indices/bell_background.png",
-          "memoryFormat": "1BitPalette",
-          "targetPlatforms": [
-            "flint",
-            "diorite"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "FANCY_BACKGROUND",
-          "file": "legacy/indices/fancy_background.png",
-          "memoryFormat": "1BitPalette",
-          "targetPlatforms": [
-            "flint",
-            "diorite"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_BOLD_BACKGROUND",
-          "file": "legacy/indices/modern_bold_background.png",
-          "memoryFormat": "1BitPalette",
-          "targetPlatforms": [
-            "flint",
-            "diorite"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_F_BACKGROUND",
-          "file": "legacy/indices/modern_f_background.png",
-          "memoryFormat": "1BitPalette",
-          "targetPlatforms": [
-            "flint",
-            "diorite"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_H_BACKGROUND",
-          "file": "legacy/indices/modern_h_background.png",
-          "memoryFormat": "1BitPalette",
-          "targetPlatforms": [
-            "flint",
-            "diorite"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_P_BACKGROUND",
-          "file": "legacy/indices/modern_p_background.png",
-          "memoryFormat": "1BitPalette",
-          "targetPlatforms": [
-            "flint",
-            "diorite"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_PR_BACKGROUND",
-          "file": "legacy/indices/modern_pr_background.png",
-          "memoryFormat": "1BitPalette",
-          "targetPlatforms": [
-            "flint",
-            "diorite"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_S_BACKGROUND",
-          "file": "legacy/indices/modern_s_background.png",
-          "memoryFormat": "1BitPalette",
-          "targetPlatforms": [
-            "flint",
-            "diorite"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_W_BACKGROUND",
-          "file": "legacy/indices/modern_w_background.png",
-          "memoryFormat": "1BitPalette",
-          "targetPlatforms": [
-            "flint",
-            "diorite"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "MODERN_WR_BACKGROUND",
-          "file": "legacy/indices/modern_wr_background.png",
-          "memoryFormat": "1BitPalette",
-          "targetPlatforms": [
-            "flint",
-            "diorite"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "ROMAN_BACKGROUND",
-          "file": "legacy/indices/roman_background.png",
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",

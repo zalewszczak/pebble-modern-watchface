@@ -45,6 +45,9 @@ Tap a position in the layout preview to choose its content and appearance. The c
 
 Feature positions that do not fit the selected dial style are disabled unless the relevant compatibility override is enabled. The settings page also offers font, text-outline, icon-style, daily step-goal, and draw-order controls. Supported slots can have separate content for normal and shake states.
 
+### Scrolling long text
+A complication showing a multi-line plugin text has a "Scroll the whole text on shake" checkbox next to its "Show line" dropdown (colour watches only). Ticked, the dropdown resets to line 1 and is greyed out; the watch shows line 1 until a shake, waits 0.7 s, then slides a 15-character window across lines 2 and 3, one character per 0.25 s, and returns to line 1 when the shake window ends. Use a monospaced font and set the shake animation length to about 6 s (two lines) or 9 s (three lines). The ticker string is carried in the phone slot table (`PHONE_SLOT_TICKER`, `text_ticker.c`).
+
 ### Colors
 
 Edit the main and accent colors and choose from the available color presets. An optional night scheme provides separate background, text, and accent colors. Presets can be filtered in the picker; the selected scheme is previewed in the settings page.
@@ -277,3 +280,26 @@ If the watch app's storage is wiped, open the popup and save again to resend.
 The Downloaded popup also has "Your indices": PNGs the user uploads (exactly the screen size, white on transparent, no
 semi-transparency). They are checked and converted on the settings page, kept in the phone's storage (`DL_LIBRARY`,
 max 12, per platform, `marker-image-sync.js`) and only the selected one is sent to the watch.
+
+## Weather and data sources (plugins only)
+
+The watchface has no weather service, API key or account of its own. All weather comes from Pebble plugins:
+
+- **Weather plugin** (`weather/location`): current values plus the hourly and daily series used for forecast slots, the border ring and the rain outlook. Choose it in the Pebble app or in Settings > Weather. API keys, units and the weather location are that plugin's responsibility.
+- **Modern extras plugin** (optional, `weather/atmosphere`, `weather/air_quality`, `weather/space`): cloud cover, pressure and trend, dew point, detailed conditions (fog, thunder), air quality, aurora Kp and ISS orbit data. Without it those complications show N/A.
+- The sample extras plugin source lives in `extras-plugin/` of the delivered package.
+
+## Permissions
+
+| Permission | Required | Why |
+|---|---|---|
+| Location | yes | Plugins require it of any app reading `weather/*`; also used for sunrise/sunset, moon and sky maths. It cannot be dropped while those features exist. The settings page itself asks for the browser location only when you press the locate button. |
+| Calendar | no | Calendar complications and border ring. |
+| ReadMusic | no | Music complication. |
+| Internet: api.github.com | no | Lists example styles and downloadable extra indices. |
+| Internet: raw.githubusercontent.com | no | Downloads those files. |
+| Internet: nominatim.openstreetmap.org | no | Place search in settings. |
+| Internet: fonts.googleapis.com, fonts.gstatic.com | no | Font picker (Google Fonts). |
+| Internet: fonts.cdnfonts.com, static.wfonts.com | no | Extra font previews. |
+
+Removed in 4.0.9: Open-Meteo (2 domains), NOAA, CelesTrak (data now via the plugins) and PayPal (2 domains; the donate link just opens in your browser).

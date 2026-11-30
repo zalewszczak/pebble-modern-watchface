@@ -44,23 +44,31 @@ function weatherSourceHtml(current) {
   var cat = catalogueOf(current);
   var ok = cat.status === 'ok';
   var stored = String(current.weatherSource || 'plugin');
-  if (stored !== 'openmeteo' && !/^plugin(:\S+)?$/.test(stored)) stored = 'plugin';
-  var shown = ok ? stored : 'openmeteo';
+  if (!/^plugin(:\S+)?$/.test(stored)) stored = 'plugin';   // an old "Open-Meteo" choice now means the Pebble app's weather
   var providers = (cat.weatherProviders || []).slice();
-  var opts = '<option value="plugin"' + (shown === 'plugin' ? ' selected' : '') + '>Pebble app weather (default)</option>';
+  var opts = '<option value="plugin"' + (stored === 'plugin' ? ' selected' : '') + '>Pebble app weather (default)</option>';
   var known = false;
   providers.forEach(function (p) {
     var v = 'plugin:' + p.uuid;
-    if (v === shown) known = true;
-    opts += '<option value="' + esc(v) + '"' + (v === shown ? ' selected' : '') + '>' + esc(p.name) + ' (plugin)</option>';
+    if (v === stored) known = true;
+    opts += '<option value="' + esc(v) + '"' + (v === stored ? ' selected' : '') + '>' + esc(p.name) + ' (plugin)</option>';
   });
-  if (shown.indexOf('plugin:') === 0 && !known) opts += '<option value="' + esc(shown) + '" selected>Selected plugin (not installed)</option>';
-  opts += '<option value="openmeteo"' + (shown === 'openmeteo' ? ' selected' : '') + '>Open-Meteo</option>';
+  if (stored.indexOf('plugin:') === 0 && !known) opts += '<option value="' + esc(stored) + '" selected>Selected plugin (not installed)</option>';
+  var extras = cat.extras || {};
+  var extrasLine = (extras.atmosphere || extras.air_quality || extras.space)
+    ? '<span style="color:#3fa34d;">&#10003; Installed: ' + esc(extras.atmosphere || extras.air_quality || extras.space) + '</span>'
+    : '<span style="color:#d9822b;">Not installed: cloud cover, pressure, air quality, aurora and ISS complications show N/A.</span>';
   return '' +
-'    <div class="field-label-row"><label for="weatherSource" style="margin-top:10px;">Weather data source</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-weatherSource\')">?</button></div>' +
+'    <div class="weather-plugin-note">' +
+'      <b>Weather comes from Pebble plugins.</b> This watchface has no weather service, API key or account of its own, so there is nothing to enter here. ' +
+'      Choose the weather plugin and your weather location in the Pebble app (Settings &rarr; Weather) or below; ' +
+'      any access data, API key, unit or location setting of a weather service belongs to that plugin\'s own settings, and missing or wrong values are for its provider to fix.' +
+'    </div>' +
+'    <div class="field-label-row"><label for="weatherSource" style="margin-top:10px;">Weather plugin</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-weatherSource\')">?</button></div>' +
 '    <select id="weatherSource" data-stored="' + esc(stored) + '"' + (ok ? '' : ' disabled') + '>' + opts + '</select>' +
-'    <div class="help" id="help-weatherSource" style="display:none;">The Pebble app\'s weather (or the weather plugin you pick) supplies temperature, high/low, condition, UV and rain chance. Wind, humidity, pressure, cloud cover and the forecast still come from Open-Meteo. If the plugin cannot be read, Open-Meteo is used automatically.</div>' +
-(ok ? '' : '    <div class="help" id="pluginNotice" style="margin-top:6px; color:#d9822b;">' + esc(cat.message || 'Plugins are not enabled.') + ' Weather uses Open-Meteo.</div>');
+'    <div class="help" id="help-weatherSource" style="display:none;">The plugin supplies the temperature, high/low, condition, UV, rain chance, humidity, wind, sunrise/sunset and the hourly and daily forecasts (the complications, forecast icons, border ring and rain outlook). The watchface reads these values and does not fetch weather itself. If the plugin has no hourly rain chance yet, the rain outlook falls back to the day\'s chance.</div>' +
+'    <div class="help" style="margin-top:8px;"><b>Optional extras plugin</b> ("Modern extras"): cloud cover, pressure and its trend, dew point, detailed conditions such as fog and thunder, air quality, aurora Kp and ISS passes. ' + extrasLine + '</div>' +
+(ok ? '' : '    <div class="help" id="pluginNotice" style="margin-top:6px; color:#d9822b;">' + esc(cat.message || 'Plugins are not enabled.') + ' Weather needs plugins: update the Pebble app and turn plugins on.</div>');
 }
 
 function pluginScript(current, platformSuffix) {
@@ -71,6 +79,7 @@ function pluginScript(current, platformSuffix) {
 'var PLUGIN_INFO = ' + JSON.stringify({ status: cat.status, message: cat.message || '', sources: cat.sources || [] }) + ';\n' +
 'var PLUGIN_SLOTS = ' + JSON.stringify(slots) + ';\n' +
 'var PLUGIN_CONTENT_FIRST = 200, PLUGIN_SLOT_COUNT = 12;\n' +
+'var PLUGIN_CAN_SCROLL = ' + (platformSuffix === '_BW' ? 'false' : 'true') + ';\n' +
 'var PLUGIN_OTHER_USED = ' + JSON.stringify(otherPlatformSlotsInUse(platformSuffix)) + ';\n' +
 'var MEDIA_STATUS = ' + JSON.stringify(current.mediaStatus || {}).replace(/</g, '\\u003c') + ';\n' +
 'var LIVE_MODE = ' + (current.liveMode ? 'true' : 'false') + ';\n' +
@@ -99,9 +108,10 @@ function pluginScript(current, platformSuffix) {
 '  return null;\n' +
 '}\n' +
 'function pluginSourceSplits(src) { return src.shapes.indexOf("longText") !== -1; }\n' +
+'var PLUGIN_SCROLL_PART = 9;\n' +   // slot key "...~9" = the whole long text, scrolled on shake (see text_ticker.c)
 'function pluginIndexSuffix(key) {\n' +
 '  var kp = pluginKeyParts(key);\n' +
-'  return kp ? ((kp.index > 0 ? " #" + (kp.index + 1) : "") + (kp.part > 1 ? " (line " + kp.part + ")" : "")) : "";\n' +
+'  return kp ? ((kp.index > 0 ? " #" + (kp.index + 1) : "") + (kp.part === PLUGIN_SCROLL_PART ? " (scrolling)" : (kp.part > 1 ? " (line " + kp.part + ")" : ""))) : "";\n' +
 '}\n' +
 'function pluginHumanize(s) { return String(s || "").replace(/[_-]+/g, " ").replace(/^\\s*[a-z]/, function (c) { return c.toUpperCase(); }); }\n' +
 'function pluginSlotOf(key) { return PLUGIN_SLOTS.indexOf(key); }\n' +
@@ -210,6 +220,8 @@ function pluginScript(current, platformSuffix) {
 '  var prov = document.getElementById(dataSel.id + "Prov");\n' +
 '  if (prov) prov.style.display = "none";\n' +'  var ln = document.getElementById(dataSel.id + "Line");\n' +
 '  if (ln) ln.style.display = "none";\n' +
+'  var lb = document.getElementById(dataSel.id + "LineScrollBox");\n' +
+'  if (lb) lb.style.display = "none";\n' +
 
 '}\n' +
 'var PLUGIN_LINE = {};\n' +
@@ -231,7 +243,7 @@ function pluginScript(current, platformSuffix) {
 '  return bslot >= 0 ? String(content ? PLUGIN_CONTENT_FIRST + bslot : bslot) : null;\n' +
 '}\n' +
 'function pluginMarkPartSlots(seen, baseKey) {\n' +
-'  for (var part = 1; part <= 3; part++) { var ps = pluginSlotOf(part > 1 ? baseKey + "~" + part : baseKey); if (ps >= 0) seen[ps] = true; }\n' +
+'  [1, 2, 3, PLUGIN_SCROLL_PART].forEach(function (part) { var ps = pluginSlotOf(part > 1 ? baseKey + "~" + part : baseKey); if (ps >= 0) seen[ps] = true; });\n' +
 '}\n' +
 'function pluginLineSelect(dataSel) {\n' +
 '  var id = dataSel.id + "Line";\n' +
@@ -246,6 +258,17 @@ function pluginScript(current, platformSuffix) {
 '    line.style.display = "none";\n' +
 '    line.onchange = function () { pluginLineChanged(dataSel); };\n' +
 '    dataSel.parentNode.insertBefore(line, dataSel.nextSibling);\n' +
+'    if (PLUGIN_CAN_SCROLL) {\n' +
+'      var box = document.createElement("div");\n' +
+'      box.id = id + "ScrollBox";\n' +
+'      box.className = "plugin-scroll-box";\n' +
+'      if (dataSel.parentNode && dataSel.parentNode.className.indexOf("composer-row") >= 0) box.style.flex = "1 1 100%";\n' +
+'      box.style.display = "none";\n' +
+'      box.innerHTML = "<label><input type=\\"checkbox\\" id=\\"" + id + "Scroll\\"> Scroll the whole text on shake</label>" +\n' +
+'        "<div class=\\"plugin-scroll-warn\\">&#9888; Works best with a monospaced complication font. The text starts moving 0.7 s after the shake, one character every 0.25 s: set the shake animation duration to 6 s or more for two lines of text, 9 s or more for three.</div>";\n' +
+'      line.parentNode.insertBefore(box, line.nextSibling);\n' +
+'      box.getElementsByTagName("input")[0].onchange = function () { pluginScrollChanged(dataSel); };\n' +
+'    }\n' +
 '  }\n' +
 '  return line;\n' +
 '}\n' +
@@ -261,22 +284,35 @@ function pluginScript(current, platformSuffix) {
 '}\n' +
 'function pluginSyncLine(dataSel) {\n' +
 '  var line = pluginLineSelect(dataSel);\n' +
+'  var box = document.getElementById(line.id + "ScrollBox");\n' +
 '  var base = dataSel.style.display === "none" || dataSel.disabled ? "" : pluginBaseKeyOfValue(dataSel);\n' +
 '  var src = base ? pluginSourceByKey(base) : null;\n' +
-'  if (!src || !pluginSourceSplits(src)) { line.style.display = "none"; return; }\n' +
+'  if (!src || !pluginSourceSplits(src)) { line.style.display = "none"; if (box) box.style.display = "none"; return; }\n' +
 '  line.style.display = "";\n' +
-'  line.value = String(pluginLineOf(dataSel.id, base));\n' +
+'  var part = pluginLineOf(dataSel.id, base), scrolling = part === PLUGIN_SCROLL_PART;\n' +
+'  line.value = scrolling ? "1" : String(part);\n' +
+'  line.disabled = scrolling;\n' +
+'  if (box) { box.style.display = ""; document.getElementById(line.id + "Scroll").checked = scrolling; }\n' +
 '}\n' +
-'function pluginLineChanged(dataSel) {\n' +
+'function pluginApplyPart(dataSel, part) {\n' +
 '  var line = pluginLineSelect(dataSel), content = dataSel.id === "slotEditContent";\n' +
 '  var base = pluginBaseKeyOfValue(dataSel);\n' +
 '  if (!base) return;\n' +
-'  var part = parseInt(line.value, 10) || 1;\n' +
 '  var slot = pluginAllocSlot(part > 1 ? base + "~" + part : base);\n' +
-'  if (slot < 0) { alert(pluginUnavailableText()); line.value = String(pluginLineOf(dataSel.id, base)); return; }\n' +
+'  if (slot < 0) { alert(pluginUnavailableText()); pluginSyncLine(dataSel); return; }\n' +
 '  PLUGIN_LINE[dataSel.id + "|" + base] = part;\n' +
 '  if (dataSel.selectedIndex >= 0) dataSel.options[dataSel.selectedIndex].value = String(content ? PLUGIN_CONTENT_FIRST + slot : slot);\n' +
+'  pluginSyncLine(dataSel);\n' +
 '  if (dataSel.onchange) dataSel.onchange();\n' +
+'}\n' +
+'function pluginLineChanged(dataSel) {\n' +
+'  pluginApplyPart(dataSel, parseInt(pluginLineSelect(dataSel).value, 10) || 1);\n' +
+'}\n' +
+// ticking the box resets the line choice to 1 and greys the dropdown out; unticking goes back to line 1
+'function pluginScrollChanged(dataSel) {\n' +
+'  var line = pluginLineSelect(dataSel);\n' +
+'  var on = document.getElementById(line.id + "Scroll").checked;\n' +
+'  pluginApplyPart(dataSel, on ? PLUGIN_SCROLL_PART : 1);\n' +
 '}\n' +
 'function pluginParamOptions(providerKey, dataSelId) {\n' +
 '  var out = [], seen = {};\n' +

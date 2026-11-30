@@ -56,9 +56,10 @@ function sectionLegendHtml(sectionId, title) {
   );
 }
 
-function subsectionLegendHtml(id, title, previewHtml) {
+// `onclickJs` (optional) replaces the expand/collapse: the header then opens a popup instead of a body.
+function subsectionLegendHtml(id, title, previewHtml, onclickJs) {
   return (
-'    <div class="subsection-legend" onclick="toggleSubsection(\'' + id + '\')">' +
+'    <div class="subsection-legend" onclick="' + (onclickJs || ('toggleSubsection(\'' + id + '\')')) + '">' +
 '      <span class="subsection-legend-preview" id="subsecpreview-' + id + '">' + (previewHtml || '') + '</span>' +
 '      <span class="subsection-legend-text">' +
 '        <span class="subsection-legend-title">' + esc(title) + '</span>' +

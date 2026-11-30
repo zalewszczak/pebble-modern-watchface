@@ -3,6 +3,7 @@
 #include "../power/battery_saver.h"
 #include "./input.h"
 #include "../features/feature_controller.h"
+#include "../features/primitives/text_ticker.h"
 
 static WatchData *s_data;
 static InputCallbacks s_callbacks;
@@ -245,6 +246,7 @@ static void tap_handler(AccelAxisType axis, int32_t direction) {
   maybe_start_shake_features();
   maybe_start_shake_animation();
   maybe_start_compass_feature();
+  if (s_callbacks.text_ticker_refresh) text_ticker_shake(s_data, s_callbacks.text_ticker_refresh, s_callbacks.context);
 }
 
 void input_init(WatchData *data, InputCallbacks callbacks, void *context) {
@@ -253,6 +255,7 @@ void input_init(WatchData *data, InputCallbacks callbacks, void *context) {
 }
 
 void input_deinit(void) {
+  text_ticker_deinit();
   accel_tap_service_unsubscribe();
   if (s_compass_service_subscribed) {
     compass_service_unsubscribe();

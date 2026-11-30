@@ -16,17 +16,6 @@ static uint32_t marker_bitmap_resource_id(uint8_t style) {
     case 3: return RESOURCE_ID_MODERN_BACKGROUND;
     case 4: return RESOURCE_ID_SHADOW_BACKGROUND;
     case 5: return RESOURCE_ID_TALLY_BACKGROUND;
-    case 6: return RESOURCE_ID_BELL_BACKGROUND;
-    case 7: return RESOURCE_ID_FANCY_BACKGROUND;
-    case 11: return RESOURCE_ID_MODERN_BOLD_BACKGROUND;
-    case 12: return RESOURCE_ID_MODERN_F_BACKGROUND;
-    case 13: return RESOURCE_ID_MODERN_H_BACKGROUND;
-    case 14: return RESOURCE_ID_MODERN_P_BACKGROUND;
-    case 15: return RESOURCE_ID_MODERN_PR_BACKGROUND;
-    case 16: return RESOURCE_ID_MODERN_S_BACKGROUND;
-    case 17: return RESOURCE_ID_MODERN_W_BACKGROUND;
-    case 18: return RESOURCE_ID_MODERN_WR_BACKGROUND;
-    case 19: return RESOURCE_ID_ROMAN_BACKGROUND;
     default: return 0;
   }
 }

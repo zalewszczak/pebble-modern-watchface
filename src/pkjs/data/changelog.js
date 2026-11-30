@@ -9,7 +9,16 @@ module.exports = [
     'Rain outlook shortened (3H, 2D)',
     'Settings top buttons scroll sideways',
     'Full color icons: outline contrasts with the art',
-    'Forecast hour glyphs follow the text color'
+    'Forecast hour glyphs follow the text color',
+    'MORE example styles from GitHub',
+    'Hands style popup with live preview',
+    'Long complication text can scroll on shake',
+    'Round: indices follow the shrunk dial on notifications',
+    'Permissions explain why they are needed',
+    'Fresh install no longer fills side and corner slots',
+    'More indices are downloaded: smaller install',
+    'Weather and forecasts only from plugins',
+    'Fewer permissions, each explained'
   ] },
   { version: '4.0.8', items: [
     'Battery usage estimate',

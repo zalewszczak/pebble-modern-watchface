@@ -8,6 +8,8 @@ typedef struct {
   void (*compass_feature_refresh)(void *context);
   // The "show on shake" window opened or closed: show/hide those features.
   void (*shake_features_changed)(void *context);
+  // A scrolling long text moved (see text_ticker.h).
+  void (*text_ticker_refresh)(void *context);
   void *context;
 } InputCallbacks;
 

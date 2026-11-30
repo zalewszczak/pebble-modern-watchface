@@ -32,6 +32,15 @@ var ROUND_DIR = R.dir('round', 'indices');
 var LEGACY_DIR = R.dir('legacy', 'indices');
 var OUTPUT_FILE = path.join(__dirname, '..', 'src', 'pkjs', 'data', 'generated', 'marker-preview-images.js');
 var SUFFIX = '_background.png';
+// Bell, Fancy and the Modern/Roman variants no longer ship inside the app: their PNGs live in the GitHub folder
+// resources/extras/<shape>/indices (downloaded on demand). The previews still come from them, so each picture is
+// looked for in the app folder first and then in the extras folder.
+var EXTRAS = { square: R.dir('extras', 'square/indices'), round: R.dir('extras', 'round/indices'), legacy: R.dir('extras', 'legacy/indices') };
+var APP = { square: SOURCE_DIR, round: ROUND_DIR, legacy: LEGACY_DIR };
+function findPng(shape, file) {
+  var a = path.join(APP[shape], file), b = path.join(EXTRAS[shape], file);
+  return fs.existsSync(a) ? a : (fs.existsSync(b) ? b : null);
+}
 
 // Must match the big-analog bitmap marker style IDs used throughout
 // the app (see bigAnalogMarkerStyle in src/pkjs/config-page.js and
@@ -68,11 +77,12 @@ var unrecognized = [];
 var totalBytes = 0;
 
 var files = [];
-if (fs.existsSync(SOURCE_DIR)) {
-  files = fs.readdirSync(SOURCE_DIR).filter(function (f) {
-    return f.slice(-SUFFIX.length) === SUFFIX;
+[SOURCE_DIR, EXTRAS.square].forEach(function (dir) {
+  if (!fs.existsSync(dir)) return;
+  fs.readdirSync(dir).forEach(function (f) {
+    if (f.slice(-SUFFIX.length) === SUFFIX && files.indexOf(f) < 0) files.push(f);
   });
-}
+});
 
 files.forEach(function (file) {
   var name = file.slice(0, -SUFFIX.length);
@@ -81,11 +91,14 @@ files.forEach(function (file) {
     unrecognized.push(file);
     return;
   }
-  var buf = fs.readFileSync(path.join(SOURCE_DIR, file));
-  totalBytes += buf.length;
-  entries[styleId] = 'data:image/png;base64,' + buf.toString('base64');
-  if (fs.existsSync(path.join(ROUND_DIR, file))) entriesRound[styleId] = R.dataUri(path.join(ROUND_DIR, file));
-  if (fs.existsSync(path.join(LEGACY_DIR, file))) entriesBw[styleId] = R.dataUri(path.join(LEGACY_DIR, file));
+  var squarePng = findPng('square', file), roundPng = findPng('round', file), legacyPng = findPng('legacy', file);
+  if (squarePng) {
+    var buf = fs.readFileSync(squarePng);
+    totalBytes += buf.length;
+    entries[styleId] = 'data:image/png;base64,' + buf.toString('base64');
+  }
+  if (roundPng) entriesRound[styleId] = R.dataUri(roundPng);
+  if (legacyPng) entriesBw[styleId] = R.dataUri(legacyPng);
   found.push(name);
 });
 

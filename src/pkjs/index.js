@@ -16,6 +16,15 @@ var buildFullKeysetDict = messageEncoder.buildFullKeysetDict;
 var messageQueue = require('./comms/message-queue');
 var bgImageSync = require('./bg-image/bg-image-sync');
 var markerImageSync = require('./bg-image/marker-image-sync');
+var movedIndices = require('./bg-image/moved-indices');
+// Pushes the downloaded index image to the watch; a style that moved to the GitHub folder is fetched first.
+function syncMarkerImage() {
+  try {
+    movedIndices.resolve(function (changed) {
+      try { if (changed) sendFlatDict({}); markerImageSync.syncIfNeeded(); } catch (err) { console.log('modern: downloaded index sync failed - ' + err.message); }
+    });
+  } catch (err) { console.log('modern: downloaded index sync failed - ' + err.message); }
+}
 var pluginBg = require('./bg-image/plugin-bg');
 var enqueueFlatDict = messageQueue.enqueueFlatDict;
 var refreshManager = require('./refresh-manager');
@@ -41,6 +50,7 @@ function serveScheduledStyle() {
     sendFlatDict({});
     pluginBg.apply();
     bgImageSync.syncIfNeeded();
+    syncMarkerImage();
     refreshAndSend(false, false);
   }
   return r.applied;
@@ -72,6 +82,7 @@ Pebble.addEventListener('ready', function () {
   pluginBg.apply();
   applyFirstRunPreferences();
   serveScheduledStyle();
+  syncMarkerImage();
   refreshAndSend(false, false);
   scheduleRefresh();
   startBatterySaverHourlyCheck();
@@ -89,7 +100,7 @@ Pebble.addEventListener('appmessage', function (e) {
   if (e && e.payload && e.payload.REQUEST_UPDATE) {
     refreshAndSend(false, true);
     bgImageSync.syncIfNeeded();
-    try { markerImageSync.syncIfNeeded(); } catch (err) { console.log('modern: downloaded index sync failed - ' + err.message); }
+    syncMarkerImage();
   }
   if (e && e.payload && e.payload.BATTERY_SAVER_PHASE !== undefined) {
     refreshManager.setBatterySaverPhase(e.payload.BATTERY_SAVER_PHASE);
@@ -649,14 +660,14 @@ function applySettingsObject(settings) {
   setSetting('CONFIG_HOURLY_VIBE_END_TIME', settings.CONFIG_HOURLY_VIBE_END_TIME || '00:00');
   setSetting('CONFIG_HOURLY_VIBE_DAYS_MASK', settings.CONFIG_HOURLY_VIBE_DAYS_MASK || '127');
   setSetting('CONFIG_HOURLY_VIBE_OVERRIDE_QUIET', settings.CONFIG_HOURLY_VIBE_OVERRIDE_QUIET === false ? 'false' : 'true');
-  if (settings.CONFIG_WEATHER_SOURCE) setSetting('CONFIG_WEATHER_SOURCE', settings.CONFIG_WEATHER_SOURCE === 'openmeteo' ? 'openmeteo' : (/^plugin:[^\s]+$/.test(settings.CONFIG_WEATHER_SOURCE) ? settings.CONFIG_WEATHER_SOURCE : 'plugin'));
+  if (settings.CONFIG_WEATHER_SOURCE) setSetting('CONFIG_WEATHER_SOURCE', (/^plugin:[^\s]+$/.test(settings.CONFIG_WEATHER_SOURCE) ? settings.CONFIG_WEATHER_SOURCE : 'plugin'));
   if (settings.CONFIG_PLUGIN_SLOTS !== undefined) pluginManager.setSlots(settings.CONFIG_PLUGIN_SLOTS);
 
   borderData.sync();
   sendFlatDict({});
   pluginBg.apply();
   bgImageSync.syncIfNeeded();
-  try { markerImageSync.syncIfNeeded(); } catch (err) { console.log('modern: downloaded index sync failed - ' + err.message); }
+  syncMarkerImage();
 
   scheduleRefresh();
   // Changing the weather source must show its data now, not after the next scheduled fetch: force

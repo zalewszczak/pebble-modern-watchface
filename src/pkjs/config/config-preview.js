@@ -719,10 +719,13 @@ module.exports =
 '}' +
 'function updatePreview() {' +
 '  if (typeof CURRENT_SLOT_KEY !== "undefined" && CURRENT_SLOT_KEY && typeof renderSlotEditPreview === "function") { try { renderSlotEditPreview(); } catch (e) {} }' +
+'  if (typeof hpBeforePreview === "function") hpBeforePreview();' +
 '  var canvas = document.getElementById("previewCanvas");' +
 '  if (!canvas || !canvas.getContext) return;' +
 '  var nightActive = document.getElementById("nightEnabled").checked && isNightNowApprox();' +
-'  renderPreviewInto(canvas, nightActive ? nightColors() : dayColors());' +
+'  var activeColors = nightActive ? nightColors() : dayColors();' +
+'  renderPreviewInto(canvas, activeColors);' +
+'  if (typeof hpDrawPreview === "function") hpDrawPreview(activeColors);' +
 '}' +
 // Draws the whole watch preview (current settings) onto any canvas with the given {bg,text,accent} colors. The main
 // preview uses the active scheme; the color scheme picker calls it once per scheme to show realistic thumbnails.

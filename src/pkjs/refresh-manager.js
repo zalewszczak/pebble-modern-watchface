@@ -1,9 +1,8 @@
 // Data refresh coordination
 var astro = require('./astro');
-var weather = require('./weather/weather');
+var extrasSource = require('./weather/extras-source');
 var weatherSource = require('./weather/weather-source');
 var permissions = require('./settings/permissions');
-var geocode = require('./geocode');
 var iss = require('./iss');
 var servicelog = require('./servicelog');
 var settings = require('./settings/settings');
@@ -44,34 +43,11 @@ function getEffectiveNow() {
   return new Date();
 }
 
-var GEOCODE_MOVE_THRESHOLD_DEG = 0.05;
-
-function getLocationName(lat, lon, cb) {
-  var cachedLat = parseFloat(getSetting('CACHE_GEOCODE_LAT', ''));
-  var cachedLon = parseFloat(getSetting('CACHE_GEOCODE_LON', ''));
-  var cachedName = getSetting('CACHE_GEOCODE_NAME', '');
-
-  var moved = isNaN(cachedLat) || isNaN(cachedLon) ||
-    Math.abs(cachedLat - lat) > GEOCODE_MOVE_THRESHOLD_DEG ||
-    Math.abs(cachedLon - lon) > GEOCODE_MOVE_THRESHOLD_DEG;
-
-  if (!moved && cachedName) {
-    cb(cachedName);
-    return;
-  }
-
-  geocode.reverseGeocode(lat, lon, function (err, name) {
-    servicelog.recordAttempt('geocode', err);
-    if (err) {
-      console.log('modern: reverse geocode failed - ' + err.message);
-      cb(cachedName || '');
-      return;
-    }
-    setSetting('CACHE_GEOCODE_LAT', String(lat));
-    setSetting('CACHE_GEOCODE_LON', String(lon));
-    setSetting('CACHE_GEOCODE_NAME', name);
-    cb(name);
-  });
+// The place name is the one the weather plugin reports for its location; the last known name is kept when a refresh
+// has none. (The watchface no longer looks names up on the internet.)
+function rememberLocationName(name) {
+  if (name) { setSetting('CACHE_GEOCODE_NAME', name); return name; }
+  return getSetting('CACHE_GEOCODE_NAME', '');
 }
 
 function getLocation(cb) {
@@ -169,50 +145,44 @@ function resendLastFullData() {
   }
 }
 
-function fetchIssIfEnabled(lat, lon, cb) {
-  var nextPassInUse = AQI_SLOT_CONTENT_KEYS.some(function (key) { return getSetting(key, '0') === '83'; });
-  if (!nextPassInUse) {
-    return cb(null, 0);
-  }
-  iss.getIssPosition(lat, lon, function (err, pos) {
-    var cls = servicelog.recordAttempt('iss', err);
-    if (err) {
-      console.log('modern: ISS fetch failed - ' + err.message);
-      return cb(null, cls.code);
-    }
-    cb(pos, 0);
-  });
-}
-
 var AQI_SLOT_CONTENT_KEYS = ['CONFIG_CORNER_TL', 'CONFIG_CORNER_TR',
   'CONFIG_CORNER_BL', 'CONFIG_CORNER_BR',
   'CONFIG_UPPER_MIDDLE_LINE1_CONTENT', 'CONFIG_UPPER_MIDDLE_LINE2_CONTENT',
   'CONFIG_BOTTOM_MIDDLE_LINE1_CONTENT', 'CONFIG_BOTTOM_MIDDLE_LINE2_CONTENT',
   'CONFIG_MIDDLE_LEFT_LINE1_CONTENT', 'CONFIG_MIDDLE_LEFT_LINE2_CONTENT',
   'CONFIG_MIDDLE_RIGHT_LINE1_CONTENT', 'CONFIG_MIDDLE_RIGHT_LINE2_CONTENT'];
-function fetchAirQualityIfEnabled(lat, lon, cb) {
-  var inUse = AQI_SLOT_CONTENT_KEYS.some(function (key) { return getSetting(key, '0') === '36'; });
-  if (!inUse) return cb({ aqiUs: null, aqiEu: null });
-  weather.fetchAirQuality(lat, lon, function (err, aqi) {
+function contentInUse(id) { return AQI_SLOT_CONTENT_KEYS.some(function (key) { return getSetting(key, '0') === id; }); }
+
+function fetchAirQualityIfEnabled(cb) {
+  if (!contentInUse('36')) return cb({ aqiUs: null, aqiEu: null });
+  extrasSource.fetchAirQuality(function (err, aqi) {
     servicelog.recordAttempt('airquality', err);
     if (err) {
-      console.log('modern: air quality fetch failed - ' + err.message);
+      console.log('modern: air quality not available (Modern extras plugin) - ' + err.message);
       return cb({ aqiUs: null, aqiEu: null });
     }
     cb(aqi);
   });
 }
 
-function fetchAuroraIfEnabled(lat, lon, cb) {
-  var inUse = AQI_SLOT_CONTENT_KEYS.some(function (key) { return getSetting(key, '0') === '84'; });
-  if (!inUse) return cb({ kp: null }, 0);
-  weather.fetchAuroraKp(function (err, kp) {
-    var cls = servicelog.recordAttempt('aurora', err || (typeof kp !== 'number' ? new Error('no data') : null));
-    if (err || typeof kp !== 'number') {
-      console.log('modern: aurora Kp fetch failed - ' + (err ? err.message : 'no data'));
-      return cb({ kp: null }, cls.code);
+// Aurora Kp and the ISS orbit both come from the extras plugin's space source: asked once, only when one is in use.
+function fetchSpaceIfEnabled(lat, lon, cb) {
+  var wantIss = contentInUse('83'), wantAurora = contentInUse('84');
+  if (!wantIss && !wantAurora) return cb(0, 0, { kp: null }, 0);
+  extrasSource.fetchSpace(function (err, space) {
+    var issCode = 0, auroraCode = 0, kp = null;
+    if (wantAurora) {
+      var okKp = !err && space && typeof space.kp === 'number';
+      auroraCode = servicelog.recordAttempt('aurora', okKp ? null : (err || new Error('no data'))).code;
+      if (okKp) { kp = space.kp; auroraCode = 0; }
     }
-    cb({ kp: kp }, 0);
+    if (!wantIss) return cb(0, 0, { kp: kp }, auroraCode);
+    if (err || !space) { issCode = servicelog.recordAttempt('iss', err || new Error('no data')).code; return cb(null, issCode, { kp: kp }, auroraCode); }
+    iss.getIssPosition(space.issElements, lat, lon, function (issErr, pos) {
+      var cls = servicelog.recordAttempt('iss', issErr);
+      if (issErr) { console.log('modern: ISS not available - ' + issErr.message); return cb(null, cls.code, { kp: kp }, auroraCode); }
+      cb(pos, 0, { kp: kp }, auroraCode);
+    });
   });
 }
 
@@ -280,44 +250,38 @@ function refreshAndSend(force, resendOnSkip) {
       (astroData.moonPhase.waxing ? 'waxing' : 'waning') +
       (astroData.meteorShower ? ('; ' + astroData.meteorShower.name + ' intensity ' + astroData.meteorShower.intensity) : ''));
 
-    var outlookTo = new Date(now.getTime() + 3 * 3600000);
+    weatherSource.getSnapshot(lat, lon, now, function (snapErr, snapshot) {
+      var weatherCls = servicelog.recordAttempt('weather', snapErr);
+      if (snapErr) console.log('modern: weather fetch failed - ' + snapErr.message);
+      var locationName = rememberLocationName(snapshot.locationName);
+      // the headline cloud cover is the next three hours' average from the extras plugin (none without it)
+      var headlineCloud = snapshot.extrasOk && typeof snapshot.cloudOutlookPct === 'number' ? snapshot.cloudOutlookPct : 0;
+      var headlineSources = snapshot.extrasOk && typeof snapshot.cloudOutlookPct === 'number' ? 1 : 0;
 
-    getLocationName(lat, lon, function (locationName) {
-      weatherSource.getSnapshot(lat, lon, now, function (snapErr, snapshot) {
-        var weatherCls = servicelog.recordAttempt('weather', snapErr);
-        if (snapErr) console.log('modern: weather fetch failed - ' + snapErr.message);
-
-        weather.getCloudOutlook(lat, lon, now, outlookTo, function (w) {
-          var headlineCloud = (w.cloudCoverPct === 255) ? 0 : w.cloudCoverPct;
-
-          fetchIssIfEnabled(lat, lon, function (issPos, issErrorCode) {
-            fetchAirQualityIfEnabled(lat, lon, function (aqi) {
-              fetchAuroraIfEnabled(lat, lon, function (aurora, auroraErrorCode) {
-                if (isStale()) { console.log('modern: refresh superseded, discarding (final step)'); return; }
-                sendWeatherData({
-                  locationName: locationName,
-                  astro: astroData,
-                  issPos: issPos, issErrorCode: issErrorCode,
-                  headlineCloud: headlineCloud, headlineSources: w.sourceCount,
-                  weather: snapshot,
-                  weatherOk: !snapErr, weatherErrorCode: weatherCls.code,
-                  extraWeather: {
-                    windDirDeg: snapshot.windDirDeg, dewPointC: snapshot.dewPointC,
-                    pressureHpa: snapshot.pressureHpa, pressureTrend: snapshot.pressureTrend,
-                    aqiUs: aqi.aqiUs, aqiEu: aqi.aqiEu, altitudeMeters: altitudeMeters,
-                    auroraKpX10: (typeof aurora.kp === 'number') ? Math.round(aurora.kp * 10) : null,
-                    auroraErrorCode: auroraErrorCode,
-                    forecastTempC: snapshot.forecastTempC, forecastCondition: snapshot.forecastCondition, forecastCloud: snapshot.forecastCloud,
-                    forecastWx: snapshot.forecastWx, forecastRainPct: snapshot.forecastRainPct,
-                    borderHourly: snapshot.borderHourly,
-                    rainHourly: snapshot.rainHourly // hourly rain chance for the rain outlook complication
-                  }
-                });
-                markRefreshDone(lat, lon);
-              });
-            });
+      fetchSpaceIfEnabled(lat, lon, function (issPos, issErrorCode, aurora, auroraErrorCode) {
+        fetchAirQualityIfEnabled(function (aqi) {
+          if (isStale()) { console.log('modern: refresh superseded, discarding (final step)'); return; }
+          sendWeatherData({
+            locationName: locationName,
+            astro: astroData,
+            issPos: issPos, issErrorCode: issErrorCode,
+            headlineCloud: headlineCloud, headlineSources: headlineSources,
+            weather: snapshot,
+            weatherOk: !snapErr, weatherErrorCode: weatherCls.code,
+            extraWeather: {
+              windDirDeg: snapshot.windDirDeg, dewPointC: snapshot.dewPointC,
+              pressureHpa: snapshot.pressureHpa, pressureTrend: snapshot.pressureTrend,
+              aqiUs: aqi.aqiUs, aqiEu: aqi.aqiEu, altitudeMeters: altitudeMeters,
+              auroraKpX10: (typeof aurora.kp === 'number') ? Math.round(aurora.kp * 10) : null,
+              auroraErrorCode: auroraErrorCode,
+              forecastTempC: snapshot.forecastTempC, forecastCondition: snapshot.forecastCondition, forecastCloud: snapshot.forecastCloud,
+              forecastWx: snapshot.forecastWx, forecastRainPct: snapshot.forecastRainPct,
+              borderHourly: snapshot.borderHourly,
+              rainHourly: snapshot.rainHourly // hourly rain chance for the rain outlook complication
+            }
           });
-        }, function (source, srcErr) { servicelog.recordAttempt(source, srcErr); });
+          markRefreshDone(lat, lon);
+        });
       });
     });
   });

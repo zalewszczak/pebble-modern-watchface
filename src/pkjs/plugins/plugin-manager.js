@@ -41,7 +41,7 @@ function readCatalogue() {
     return { status: 'disabled', sources: [], imageSources: [],
       message: 'Plugins are not enabled in the Pebble app (' + ((e && e.message) || 'unavailable') + '). Turn on plugins in the app\'s settings.' };
   }
-  var sources = [], weatherProviders = [], imageSources = [];
+  var sources = [], weatherProviders = [], imageSources = [], extras = {};
   (plugins || []).forEach(function (plugin) {
     (plugin.sources || []).forEach(function (source) {
       var props = source.properties || {};
@@ -50,6 +50,7 @@ function readCatalogue() {
         weatherProviders.push({ uuid: plugin.uuid, name: plugin.name || 'Weather plugin' });
       }
       (source.items || []).forEach(function (item) {
+        if (source.category === 'weather' && (item === 'atmosphere' || item === 'air_quality' || item === 'space')) extras[item] = plugin.name || 'Modern extras';
         Object.keys(props).forEach(function (prop) {
           var shapes = props[prop] || [];
           if (shapes.indexOf('image') !== -1) {
@@ -74,7 +75,7 @@ function readCatalogue() {
       });
     });
   });
-  return { status: 'ok', sources: sources, imageSources: imageSources, weatherProviders: weatherProviders, message: sources.length ? '' : 'No plugin provides text data right now.' };
+  return { status: 'ok', sources: sources, imageSources: imageSources, weatherProviders: weatherProviders, extras: extras, message: sources.length ? '' : 'No plugin provides text data right now.' };
 }
 
 function status() { return readCatalogue().status; }
@@ -126,13 +127,31 @@ function partOfKey(key) {
   return m ? Math.max(1, parseInt(m[1], 10)) : 1;
 }
 
+// Part 9 = the whole text, scrolled on shake: the lines are padded to the full line width and joined, so the
+// watch can slide a one-line window over them (a ticker). Without a shake only the first line shows.
+var SCROLL_PART = 9;
+var TICKER_MAX = (TEXT_LEN - 1) * 3;
+
+function tickerText(raw) {
+  var w = TEXT_LEN - 1, lines = wrapLines(raw, w).slice(0, 3);
+  if (!lines.length) return '--';
+  return lines.map(function (l, i) { return i < lines.length - 1 ? (l + '               ').slice(0, w) : l; }).join('').slice(0, TICKER_MAX);
+}
+
 function texts() {
   var out = [];
   for (var s = 0; s < SLOT_COUNT; s++) {
     var raw = String(slotTexts[s] || '');
     if (slotKeys[s] && slotKeys[s].indexOf('text|') === 0) { out.push(raw.replace(/\s+/g, ' ').trim().slice(0, TEXT_LEN - 1)); continue; }
+    if (partOfKey(slotKeys[s]) === SCROLL_PART) { out.push(tickerText(raw)); continue; }
     out.push(wrapLines(raw, TEXT_LEN - 1)[partOfKey(slotKeys[s]) - 1] || (partOfKey(slotKeys[s]) > 1 ? ' ' : '--'));
   }
+  return out;
+}
+
+function scrollSlots() {
+  var out = [];
+  for (var s = 0; s < SLOT_COUNT; s++) out.push(!!slotKeys[s] && slotKeys[s].indexOf('text|') !== 0 && partOfKey(slotKeys[s]) === SCROLL_PART);
   return out;
 }
 
@@ -244,6 +263,10 @@ module.exports = {
   TEXT_LEN: TEXT_LEN,
   wrapLines: wrapLines,
   partOfKey: partOfKey,
+  tickerText: tickerText,
+  scrollSlots: scrollSlots,
+  SCROLL_PART: SCROLL_PART,
+  TICKER_MAX: TICKER_MAX,
   hasApi: hasApi,
   status: status,
   readCatalogue: readCatalogue,

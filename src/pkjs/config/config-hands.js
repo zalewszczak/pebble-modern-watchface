@@ -31,14 +31,11 @@ function handHiddenInputsHtml(current) {
 var HAND_COPY_SOURCE = { hour: 'min', min: 'hour', sec: 'min' };
 var HAND_COPY_SOURCE_LABEL = { hour: 'minute', min: 'hour', sec: 'minute' };
 
-function handEditorModalHtml(kind, title) {
+// The fields of one hand (diagram + sliders), shown in the matching tab of the Hands style popup.
+function handEditorBodyHtml(kind) {
   var p = 'he' + kind.charAt(0).toUpperCase() + kind.slice(1);
   return (
-'<div class="modal-overlay" id="handEditorModal-' + kind + '" onclick="if (event.target === this) closeHandEditor(\'' + kind + '\');">' +
-'  <div class="modal-box">' +
-'    <div class="modal-title">' + esc(title) + '</div>' +
 '    <img class="hand-editor-diagram" id="' + p + 'Diagram" src="" alt="">' +
-'    <div class="modal-scroll-body">' +
 
 '    <label>Shape</label>' +
 '    <select id="' + p + 'Style" style="display:none;" onchange="onCustomHandStyleChange(\'' + kind + '\')">' +
@@ -150,13 +147,7 @@ function handEditorModalHtml(kind, title) {
 
 '    <button type="button" class="marker-edit-btn" style="margin-top:8px;" onclick="copyHandConfig(\'' + kind + '\')">Copy ' + HAND_COPY_SOURCE_LABEL[kind] + ' hand settings</button>' +
 
-'    </div>' +
-'    <div class="modal-footer">' +
-'    <button type="button" onclick="saveHandEditor(\'' + kind + '\')" style="width:100%; box-sizing:border-box; padding:14px; font-size:16px; font-weight:600; color:#fff; background:#ff9200; border:none; border-radius:8px; margin-top:14px;">OK</button>' +
-'    <button type="button" class="modal-cancel-btn" onclick="closeHandEditor(\'' + kind + '\')">Cancel</button>' +
-'    </div>' +
-'  </div>' +
-'</div>'
+''
   );
 }
 
@@ -164,5 +155,5 @@ module.exports = {
   handHiddenInputsHtml: handHiddenInputsHtml,
   HAND_COPY_SOURCE: HAND_COPY_SOURCE,
   HAND_COPY_SOURCE_LABEL: HAND_COPY_SOURCE_LABEL,
-  handEditorModalHtml: handEditorModalHtml
+  handEditorBodyHtml: handEditorBodyHtml
 };

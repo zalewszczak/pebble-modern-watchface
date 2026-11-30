@@ -86,6 +86,7 @@ function shadowAngleCode() { return clampInt(getSetting('CONFIG_SHADOW_ANGLE', '
 
 var MARKER_STYLE_CUSTOM = 8;
 var MARKER_STYLE_DEFAULT = 3;
+var MARKER_STYLE_DOWNLOADED = 20;
 function storedMarkerStyleId() {
   var id = parseInt(getSetting('CONFIG_BIG_ANALOG_MARKER_STYLE', String(MARKER_STYLE_DEFAULT)), 10);
   if (isNaN(id) || id < 0 || id > 20) id = MARKER_STYLE_DEFAULT;
@@ -96,6 +97,7 @@ function activeMarkerPresetFields() {
 }
 function bigAnalogMarkerStyleCode() {
   var id = storedMarkerStyleId();
+  if (require('../data/moved-indices').isMoved(id)) return MARKER_STYLE_DOWNLOADED; // its picture is the downloaded copy
   return MARKER_STYLE_PRESET_FIELDS[String(id)] ? MARKER_STYLE_CUSTOM : id;
 }
 function bitmapMarkerInvertCode() { return getSetting('CONFIG_BITMAP_MARKER_INVERT', 'false') === 'true' ? 1 : 0; }
@@ -111,7 +113,9 @@ function indexMarginsBytes() {
     return [1, clamp(getSetting('CONFIG_INDEX_MARGIN_TOP', ''), fallback[0]), clamp(getSetting('CONFIG_INDEX_MARGIN_BOTTOM', ''), fallback[1]),
       clamp(getSetting('CONFIG_INDEX_MARGIN_LEFT', ''), fallback[2]), clamp(getSetting('CONFIG_INDEX_MARGIN_RIGHT', ''), fallback[3])];
   }
-  if (storedMarkerStyleId() === 20) {
+  var storedId = storedMarkerStyleId(), movedMargins = require('../data/moved-indices').isMoved(storedId) ? require('../data/index-margins').forStyle(storedId) : null;
+  if (movedMargins) return [1, movedMargins[0], movedMargins[1], movedMargins[2], movedMargins[3]]; // not downloaded yet: its old spacing
+  if (storedId === 20) {
     var cur = require('../bg-image/marker-image-sync').current();
     var m = cur && cur.meta && cur.meta.margins;
     if (!m) { var t = require('../data/index-margins'); m = t.forStyle(parseInt(getSetting('CONFIG_LAST_INDEX_STYLE', '3'), 10)) || t.forStyle(3); }

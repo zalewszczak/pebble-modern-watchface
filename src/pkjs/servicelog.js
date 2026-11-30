@@ -54,13 +54,12 @@ function serviceStatus(service) {
   return allFailed ? 'red' : 'yellow';
 }
 
-var SERVICES = ['weather', 'airquality', 'aurora', 'iss', 'geocode'];
+var SERVICES = ['weather', 'airquality', 'aurora', 'iss'];
 var SERVICE_LABELS = {
-  weather: 'Weather',
-  airquality: 'Air quality',
-  aurora: 'Aurora',
-  iss: 'ISS',
-  geocode: 'Geocoding'
+  weather: 'Weather plugin',
+  airquality: 'Air quality (extras plugin)',
+  aurora: 'Aurora (extras plugin)',
+  iss: 'ISS (extras plugin)'
 };
 
 function snapshotAll() {

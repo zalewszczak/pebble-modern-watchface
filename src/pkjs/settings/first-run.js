@@ -18,16 +18,17 @@ var WATCH_DEFAULTS = {
   CONFIG_CENTER_CIRCLE_RADIUS: '4', CONFIG_CENTER_CIRCLE_COLOR: '1', CONFIG_CENTER_CIRCLE_OUTLINE: 'off',
   CONFIG_BIG_ANALOG_MARKER_STYLE: '3',
   CONFIG_UPPER_MIDDLE_LINE1_CONTENT_ANALOG: '17',
-  CONFIG_BOTTOM_MIDDLE_LINE1_CONTENT_ANALOG: '32',
-  CONFIG_CORNER_TR: '23',
-  CONFIG_CORNER_BR: '22'
+  CONFIG_BOTTOM_MIDDLE_LINE1_CONTENT_ANALOG: '32'
+  // No corner or middle left / right defaults: the default dial style leaves those free on square watches
+  // and a fresh install should not fill slots the style does not use. "Load user preferences" in the
+  // settings page is what fills every slot.
 };
 
+// Only the upper and bottom middle lines are filled automatically on the first start (every dial style has
+// them); the side and corner slots are filled only when the user presses "Load user preferences".
 var COMPLICATION_SLOTS = [
   { content: 'CONFIG_UPPER_MIDDLE_LINE2_CONTENT_ANALOG', prims: 'CONFIG_UPPER_MIDDLE_LINE2_CUSTOM_PRIMS_ANALOG' },
-  { content: 'CONFIG_BOTTOM_MIDDLE_LINE1_CONTENT_ANALOG', prims: 'CONFIG_BOTTOM_MIDDLE_LINE1_CUSTOM_PRIMS_ANALOG' },
-  { content: 'CONFIG_MIDDLE_LEFT_LINE1_CONTENT_ANALOG', prims: 'CONFIG_MIDDLE_LEFT_LINE1_CUSTOM_PRIMS_ANALOG' },
-  { content: 'CONFIG_MIDDLE_RIGHT_LINE1_CONTENT_ANALOG', prims: 'CONFIG_MIDDLE_RIGHT_LINE1_CUSTOM_PRIMS_ANALOG' }
+  { content: 'CONFIG_BOTTOM_MIDDLE_LINE1_CONTENT_ANALOG', prims: 'CONFIG_BOTTOM_MIDDLE_LINE1_CUSTOM_PRIMS_ANALOG' }
 ];
 var PLUGIN_CONTENT_FIRST = 200;
 

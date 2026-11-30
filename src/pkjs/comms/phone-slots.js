@@ -20,7 +20,8 @@ var wn = require('../weather/weather-normalize');
 var fd = require('../astronomy/feature-display');
 var gcolor = require('./gcolor');
 
-var ICON = 0x01, MAIN = 0x02, FORCE = 0x04, PUNCT = 0x08, FLAG = 0x10, END = 0xFF;
+var ICON = 0x01, MAIN = 0x02, FORCE = 0x04, PUNCT = 0x08, FLAG = 0x10, TICKER = 0x20, END = 0xFF;
+var MAX_TICKER = 45;               // a TICKER record carries up to three 15-character lines; the watch shows a 15-character window
 var MAX_TEXT = 19;                 // PrimitiveResolved.text is 20 bytes, NUL included
 var MISSING = 255;                 // slot number meaning "no record" (the watch draws a grey "--")
 var SNAP_KEY = 'LAST_PHONE_DATA';
@@ -393,6 +394,7 @@ rule(PRIM.PRIM_PLUGIN_TEXT, function (c, aux) {
   if (aux === RAIN_OUTLOOK_TEXT) { var ro = rainOutlook(c.s); return ro ? T(ro.text, ro.color) : na(false); }
   if (aux >= 12) return null;
   var t = c.plugins && c.plugins[aux];
+  if (t && t.length > 15 && c.pluginScroll && c.pluginScroll[aux]) return T(t, WHITE, MAIN | TICKER);
   return T(t ? t : '--', WHITE, MAIN); // a blank (' ') is a later line of a long text that has run out: draws nothing
 });
 function phoneRule(isIcon) {
@@ -432,9 +434,9 @@ function calendarText(c, aux) {
 
 // ---- encoding ---------------------------------------------------------------------------------------------------
 
-function utf8(str, maxBytes) {
+function utf8(str, maxBytes, keepSpaces) {
   var out = [];
-  str = String(str).replace(/\s+/g, ' ').trim();
+  str = keepSpaces ? String(str) : String(str).replace(/\s+/g, ' ').trim(); // a ticker's padding must survive
   for (var i = 0; i < str.length; i++) {
     var c = str.charCodeAt(i);
     if (c >= 0xD800 && c <= 0xDBFF) { i++; c = 63; }
@@ -450,7 +452,7 @@ function utf8(str, maxBytes) {
 
 function recordBytes(r) {
   if (r.icon) return [r.flags | ICON, r.color & 255, r.kind & 255, r.aux & 255, (r.aux >> 8) & 255];
-  var b = utf8(r.text, MAX_TEXT);
+  var tk = (r.flags & TICKER) !== 0, b = utf8(r.text, tk ? MAX_TICKER : MAX_TEXT, tk);
   return [r.flags & 0x7F, r.color & 255, b.length].concat(b);
 }
 
@@ -466,6 +468,7 @@ function liveContext() {
     s: snap,
     u: { temp: codecs.tempUnitCode(), wind: codecs.windSpeedUnitCode(), aqi: codecs.aqiUnitCode(), alt: codecs.altitudeUnitCode() },
     plugins: pluginManager.texts(),
+    pluginScroll: pluginManager.scrollSlots(),
     phone: phoneMedia.phoneState(),
     music: phoneMedia.musicText(),
     calendar: phoneMedia.calendarInfo()
@@ -500,7 +503,7 @@ function compile(ids, aux, ctx) {
 function isPhoneOwned(id) { return !!RULES[id]; }
 
 module.exports = {
-  FLAGS: { ICON: ICON, MAIN: MAIN, FORCE: FORCE, PUNCT: PUNCT, FLAG: FLAG, END: END },
+  FLAGS: { ICON: ICON, MAIN: MAIN, FORCE: FORCE, PUNCT: PUNCT, FLAG: FLAG, TICKER: TICKER, END: END },
   applyWeather: applyWeather,
   applyFake: applyFake,
   applyInvalid: applyInvalid,

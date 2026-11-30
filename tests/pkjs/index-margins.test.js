@@ -7,7 +7,7 @@ const store = {};
 global.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 global.Pebble = { getActiveWatchInfo: () => ({ platform: 'emery' }), addEventListener() {} };
 
-test('JS margin tables mirror BITMAP_STYLE_MARGINS in feature_layout.c', () => {
+test('JS margin tables mirror BITMAP_STYLE_MARGINS in feature_layout.c (styles 3-5; the moved styles only exist in JS)', () => {
   const c = fs.readFileSync(path.join(__dirname, '../../src/c/features/feature_layout.c'), 'utf8');
   const blocks = [...c.matchAll(/static const BitmapMarginRecord BITMAP_STYLE_MARGINS\[\] = \{\n([\s\S]*?)\n  \};/g)].map((m) => m[1]);
   assert.strictEqual(blocks.length, 3);
@@ -15,7 +15,11 @@ test('JS margin tables mirror BITMAP_STYLE_MARGINS in feature_layout.c', () => {
   ['bw', 'round', 'square'].forEach((name, i) => {
     const fromC = {};
     for (const m of blocks[i].matchAll(/\{\s*(\d+), \{ (\d+), (\d+), (\d+), (\d+) \} \}/g)) fromC[m[1]] = [+m[2], +m[3], +m[4], +m[5]];
-    assert.deepStrictEqual(tables[name], fromC, name);
+    assert.deepStrictEqual(Object.keys(fromC), ['3', '4', '5'], name);
+    const inApp = {};
+    Object.keys(fromC).forEach((k) => { inApp[k] = tables[name][k]; });
+    assert.deepStrictEqual(inApp, fromC, name);
+    ['6', '7', '11', '19'].forEach((k) => assert.ok(tables[name][k], name + ' keeps the spacing of moved style ' + k));
   });
 });
 
