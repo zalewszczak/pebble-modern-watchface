@@ -101,6 +101,12 @@ void icon_atlas_draw(GContext *ctx, GPoint pos, uint8_t cell, IconAnim *anim, ui
   uint8_t st = norm_style(style);
 
   if (outline_style != 0) {
+#if defined(PBL_COLOR) && defined(ICON_FULLCOLOR_RIM_LIGHT_MASK)
+    // Full color art ignores the text color, so an outline contrasting with the text color can match the art itself
+    // (white cloud, white outline = invisible). The generator measured the rim of every cell's art (a bit per cell,
+    // set = light rim); the outline is simply the opposite. One shift and compare, no pixel reading at run time.
+    if (st == 2) outline_color = ((ICON_FULLCOLOR_RIM_LIGHT_MASK >> cell) & 1ULL) ? GColorBlack : GColorWhite;
+#endif
     // Full color art has no tintable ink: its outline uses the hollow art's silhouette.
     GBitmap *sil = atlas_view(st == 2 ? 1 : st, view);
     if (sil) {

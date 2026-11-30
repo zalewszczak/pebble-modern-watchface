@@ -19,7 +19,8 @@
 // same resource is reused for all three IconResourceSet fields rather than
 // tripling the number of image files for no visual benefit. The outline
 // pass and simple/hollow tinting in feature_icon_assets_draw_styled_with_outline()
-// still apply on top of that one piece of art, same as any other icon.
+// still apply on top of that one piece of art, same as any other icon (the
+// full color style draws it like Simple, see feature_forecast_offset_icons_draw_with_outline()).
 //
 // Index 0-5 = "+1h" through "+6h" (features_layer.c content ids 87-92),
 // 6-8 = "+1 day" through "+3 days" (content ids 93-95), 9-14 = "+7h" through "+12h" -- both computed as
@@ -43,6 +44,10 @@ void feature_forecast_offset_icons_draw_with_outline(GContext *ctx, GPoint top_l
                                                       uint8_t style, uint8_t outline_style,
                                                       GColor outline_color, GColor color) {
   if (idx > 14) return;
+  // The digit glyphs have no full color art: drawn as full color they were the raw black ink, untinted, while the
+  // outline still followed the text color (black on black = invisible). Full color therefore draws them like Simple,
+  // tinted with the text color, so glyph and outline contrast with each other like any text.
+  if (style == 2) style = 0;
   feature_icon_assets_draw_styled_with_outline(ctx, top_left, &FORECAST_OFFSET_ICON_SETS[idx], style,
                                                outline_style, outline_color, color, ICON_W, ICON_H);
 }

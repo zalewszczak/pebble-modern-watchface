@@ -311,6 +311,15 @@ configPresetSchedule.css +
 '  .color-preset-trigger { margin-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }' +
 '  .color-preset-trigger-text { display: flex; flex-direction: column; min-width: 0; }' +
 '  .color-preset-chevron { font-size: 24px; font-weight: 700; opacity: 0.5; flex-shrink: 0; }' +
+'  .color-picker-box { padding: 12px; }' +
+'  .cs-grid { display: grid; gap: 8px; padding: 2px; }' +
+'  .cs-cell { display: flex; flex-direction: column; min-width: 0; padding: 0; text-align: left; overflow: hidden; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; }' +
+'  .cs-cell.selected { border: 2px solid #ff9200; box-shadow: inset 0 2px 4px rgba(0,0,0,0.35); }' +
+'  .cs-thumb { display: block; width: 100%; height: auto; background: #000; }' +
+'  .cs-caption { display: flex; flex-direction: column; flex: 1 1 auto; padding: 4px 5px 5px; }' +
+(platform.round ? '  .cs-thumb { border-radius: 50%; width: 86%; margin: 6px auto 4px; }' : '') +
+'  .cs-name { display: block; font-size: 10px; font-weight: 700; line-height: 1.2; }' +
+'  .cs-sub { display: block; font-size: 8px; font-weight: 600; line-height: 1.2; margin-top: 1px; }' +
 '  .secondary-btn:active { background: var(--border-lighter); }' +
 '  .save-bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--page-bg); box-shadow: 0 -2px 6px rgba(0,0,0,0.1); }' +
 '  .save-bar button { width: 100%; padding: 14px; font-size: 16px; font-weight: 600; color: #fff; background: #ff9200; border: none; border-radius: 8px; }' +
@@ -1196,8 +1205,12 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '    </div>' +
 
 '    <div class="modal-overlay" id="colorPresetPickerModal" onclick="if (event.target === this) closeColorPresetPicker();">' +
-'      <div class="modal-box">' +
-'        <div class="modal-title" id="colorPresetPickerTitle">Color preset</div>' +
+'      <div class="modal-box color-picker-box">' +
+'        <div class="modal-title" id="colorPresetPickerTitle">Color scheme</div>' +
+'        <div class="mode-btn-group" id="colorPresetSchemeGroup" style="margin:0 0 8px; flex:0 0 auto;">' +
+'          <button type="button" class="mode-btn active" data-scheme="day" onclick="setColorPresetScheme(\'day\')">&#9728; Day</button>' +
+'          <button type="button" class="mode-btn" data-scheme="night" onclick="setColorPresetScheme(\'night\')">&#9790; Night</button>' +
+'        </div>' +
 '        <div class="modal-scroll-body" id="colorPresetPickerGrid"></div>' +
 '        <div class="checkbox-row" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">' +
 '          <input type="checkbox" id="showAllColorPresets" onchange="onShowAllColorPresetsToggle()">' +
@@ -1205,7 +1218,6 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '        </div>' +
 '      </div>' +
 '    </div>' +
-
 '    <div class="checkbox-row subsection">' +
 '      <input type="checkbox" id="nightEnabled" ' + (current.nightEnabled ? 'checked' : '') + ' onchange="onNightToggle()">' +
 '      <label for="nightEnabled" style="margin:0;">Use different colors at night</label>' +
@@ -3568,38 +3580,64 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '    if (accentLine) { accentLine.textContent = "Accent color"; accentLine.style.color = colors.accent; }' +
 '  }' +
 '}' +
+'var COLOR_PICKER_COLUMNS = 3;' +
 'var CURRENT_PRESET_SCHEME = "day";' +
 'var SHOW_ALL_COLOR_PRESETS = false;' +
+'var COLOR_PICKER_TOKEN = 0;' +
 'function openColorPresetPicker(scheme) {' +
-'  CURRENT_PRESET_SCHEME = scheme || "day";' +
+'  CURRENT_PRESET_SCHEME = scheme === "night" ? "night" : "day";' +
 '  var nightEnabled = document.getElementById("nightEnabled");' +
 '  SHOW_ALL_COLOR_PRESETS = nightEnabled ? !nightEnabled.checked : false;' +
-'  document.getElementById("colorPresetPickerTitle").textContent = (scheme === "night") ? "Night color preset" : "Color preset";' +
 '  var showAll = document.getElementById("showAllColorPresets");' +
 '  if (showAll) showAll.checked = SHOW_ALL_COLOR_PRESETS;' +
-'  renderColorPresetGrid();' +
 '  document.getElementById("colorPresetPickerModal").className = "modal-overlay open";' +
+'  renderColorPresetGrid();' +
 '}' +
 'function closeColorPresetPicker() {' +
+'  COLOR_PICKER_TOKEN++;' +
 '  document.getElementById("colorPresetPickerModal").className = "modal-overlay";' +
+'}' +
+'function setColorPresetScheme(scheme) {' +
+'  CURRENT_PRESET_SCHEME = scheme === "night" ? "night" : "day";' +
+'  renderColorPresetGrid();' +
 '}' +
 'function renderColorPresetGrid() {' +
 '  var scheme = CURRENT_PRESET_SCHEME;' +
+'  var tabs = document.getElementById("colorPresetSchemeGroup").getElementsByClassName("mode-btn");' +
+'  for (var t = 0; t < tabs.length; t++) tabs[t].className = "mode-btn" + (tabs[t].getAttribute("data-scheme") === scheme ? " active" : "");' +
 '  var colors = scheme === "night" ? nightColors() : dayColors();' +
 '  var matchId = matchingPresetId(colors);' +
-'  var html = "";' +
+'  var items = [];' +
 '  COLOR_SCHEMES.forEach(function (s) {' +
 '    if (!SHOW_ALL_COLOR_PRESETS && s.mode && s.mode !== "both" && s.mode !== scheme) return;' +
-'    var selected = matchId !== null && String(matchId) === String(s.id);' +
-'    html += \'<button type="button" class="color-preset-btn\' + (selected ? " selected" : "") + \'" style="background:\' + s.bg + \';" onclick="chooseColorPreset(\' + s.id + \')">\' +' +
-'      \'<span class="color-preset-main-line" style="color:\' + s.text + \';">\' + esc(s.label) + "</span>" +' +
-'      \'<span class="color-preset-accent-line" style="color:\' + s.accent + \';">\' + esc(s.altLabel) + "</span></button>";' +
+'    items.push({ id: s.id, label: s.label, sub: s.altLabel, c: { bg: s.bg, text: s.text, accent: s.accent }, selected: matchId !== null && String(matchId) === String(s.id) });' +
 '  });' +
-'  var customSelected = matchId === null;' +
-'  html += \'<button type="button" class="color-preset-btn\' + (customSelected ? " selected" : "") + \'" style="background:\' + colors.bg + \';" onclick="chooseColorPreset(null)">\' +' +
-'    \'<span class="color-preset-main-line" style="color:\' + colors.text + \';">(Custom)Main color</span>\' +' +
-'    \'<span class="color-preset-accent-line" style="color:\' + colors.accent + \';">Accent color</span></button>\';' +
-'  document.getElementById("colorPresetPickerGrid").innerHTML = html;' +
+'  items.push({ id: null, label: "Custom", sub: "Your current colors", c: colors, selected: matchId === null });' +
+'  var pc = document.getElementById("previewCanvas");' +
+'  var cw = pc ? pc.width : 176, ch = pc ? pc.height : 176;' +
+'  var html = \'<div class="cs-grid" style="grid-template-columns:repeat(\' + COLOR_PICKER_COLUMNS + \',minmax(0,1fr));">\';' +
+'  items.forEach(function (it) {' +
+'    html += \'<button type="button" class="cs-cell\' + (it.selected ? " selected" : "") + \'" onclick="chooseColorPreset(\' + (it.id === null ? "null" : it.id) + \')">\' +' +
+'      \'<canvas class="cs-thumb" width="\' + cw + \'" height="\' + ch + \'"></canvas>\' +' +
+'      \'<span class="cs-caption" style="background:\' + it.c.bg + \';">\' +' +
+'      \'<span class="cs-name" style="color:\' + it.c.text + \';">\' + esc(it.label) + "</span>" +' +
+'      \'<span class="cs-sub" style="color:\' + it.c.accent + \';">\' + esc(it.sub) + "</span></span></button>";' +
+'  });' +
+'  html += "</div>";' +
+'  var host = document.getElementById("colorPresetPickerGrid");' +
+'  host.innerHTML = html;' +
+'  var canvases = host.getElementsByTagName("canvas");' +
+'  var token = ++COLOR_PICKER_TOKEN, idx = 0;' +
+'  var later = window.requestAnimationFrame ? function (f) { window.requestAnimationFrame(f); } : function (f) { setTimeout(f, 16); };' +
+'  function step() {' +
+'    if (token !== COLOR_PICKER_TOKEN) return;' +
+'    var end = Math.min(idx + 4, canvases.length);' +
+'    for (; idx < end; idx++) { try { renderPreviewInto(canvases[idx], items[idx].c); } catch (e) { } }' +
+'    if (idx < canvases.length) later(step);' +
+'  }' +
+'  step();' +
+'  var sel = host.querySelector(".cs-cell.selected");' +
+'  if (sel && sel.scrollIntoView) { try { sel.scrollIntoView({ block: "center" }); } catch (e) { } }' +
 '}' +
 'function onShowAllColorPresetsToggle() {' +
 '  var checkbox = document.getElementById("showAllColorPresets");' +
@@ -3611,11 +3649,15 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '  closeColorPresetPicker();' +
 '  if (id === null || id === undefined) return;' +
 '  var preset = findPresetById(id);' +
+'  if (scheme === "night") {' +
+'    var ne = document.getElementById("nightEnabled");' +
+'    if (ne && !ne.checked) { ne.checked = true; onNightToggle(); }' +
+'  }' +
 '  document.getElementById(customHiddenIdFor("text", scheme)).value = hexToByte(preset.text);' +
 '  document.getElementById(customHiddenIdFor("accent", scheme)).value = hexToByte(preset.accent);' +
 '  document.getElementById(customHiddenIdFor("bg", scheme)).value = hexToByte(preset.bg);' +
 '  updateColorRoleButtons(scheme);' +
-'  if (scheme !== "night") updatePreview();' +
+'  updatePreview();' +
 '}' +
 
 'var CURRENT_PICKER_ROLE = null;' +

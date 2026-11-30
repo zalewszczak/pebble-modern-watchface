@@ -5,10 +5,14 @@
 // Keep every bullet to a few words. The version at index 0 is what the NEW! button pulses for.
 module.exports = [
   { version: '4.0.9', items: [
-    'TBD'
+    'Color scheme picker with live watch previews',
+    'Rain outlook shortened (3H, 2D)',
+    'Settings top buttons scroll sideways',
+    'Full color icons: outline contrasts with the art',
+    'Forecast hour glyphs follow the text color'
   ] },
   { version: '4.0.8', items: [
-    'Battery usage estimate button',
+    'Battery usage estimate',
     'Smarter data update triggers',
     'Separate settings per platform',
     'Calendar complications',

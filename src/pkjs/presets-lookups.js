@@ -864,8 +864,8 @@ CORNER_CATEGORIES.filter(function (c) { return c.id === 'phone'; })[0].items.pus
 
 // Rain outlook (weather) and combined status icons with the hourly beep bell (utilities).
 CORNER_CATEGORIES.filter(function (c) { return c.id === 'weather'; })[0].items.push(
-  { id: 242, label: 'Rain outlook: icon + next rain', preview: '(rain) 30% in 3 hours' },
-  { id: 243, label: 'Rain outlook: next rain', preview: '30% in 3 hours' }
+  { id: 242, label: 'Rain outlook: icon + next rain', preview: '(rain) 30% in 3H' },
+  { id: 243, label: 'Rain outlook: next rain', preview: '30% in 3H' }
 );
 CORNER_CATEGORIES.filter(function (c) { return c.id === 'utilities'; })[0].items.push(
   { id: 244, label: 'Battery + Bluetooth + Quiet Time + Hourly chimes (icons only)', preview: '(batt)(bt)(quiet)(bell)' },

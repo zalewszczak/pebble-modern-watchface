@@ -295,7 +295,7 @@ function forecastConditionIcon(c, i) {
   }
   return I(14, wn.weatherIconCategory(cond, cloud), wn.weatherConditionColorByte(cond, cloud, rain), night ? FLAG : 0);
 }
-// Rain outlook ("30% in 3 hours", "No rain for 2 days") from the hourly rain chance; shown by the forecast icon
+// Rain outlook ("30% in 3H", "No rain for 2D") from the hourly rain chance; shown by the forecast icon
 // primitive with aux 31 and the plugin-text primitive with aux 16, so no new primitive is needed.
 var RAIN_OUTLOOK_ICON = 31, RAIN_OUTLOOK_TEXT = 16, RAIN_MIN_PCT = 30;
 function rainOutlook(s) {
@@ -308,13 +308,13 @@ function rainOutlook(s) {
     avail++;
     if (rh.rain[i] >= RAIN_MIN_PCT) {
       var h = i - first, pct = rh.rain[i];
-      var when = h === 0 ? 'now' : (h < 48 ? 'in ' + h + (h === 1 ? ' hour' : ' hours') : 'in ' + Math.floor(h / 24) + ' days');
+      var when = h === 0 ? 'now' : (h < 48 ? 'in ' + h + 'H' : 'in ' + Math.floor(h / 24) + 'D');
       return { text: pct + '% ' + when, color: wn.percentGradientColorByte(pct) };
     }
   }
   if (avail < 6) return null;
   var days = Math.floor(avail / 24);
-  return { text: days >= 1 ? 'No rain for ' + days + (days === 1 ? ' day' : ' days') : 'No rain for ' + avail + ' h', color: wn.percentGradientColorByte(0) };
+  return { text: days >= 1 ? 'No rain for ' + days + 'D' : 'No rain for ' + avail + 'H', color: wn.percentGradientColorByte(0) };
 }
 function forecastRule(isIcon) {
   return function (c, aux) {
