@@ -111,6 +111,171 @@
       "tags": ["thin", "ticks"],
       "margins": { "top": 38, "bottom": 37, "left": 42, "right": 39 }
     }
+    "bell_background.png": {
+      "name": "Bell",
+      "description": "Classic pilot wristwatch style.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "pilot"],
+      "margins": {
+        "top": 58,
+        "bottom": 59,
+        "left": 65,
+        "right": 65
+      }
+    },
+    "fancy_background.png": {
+      "name": "Fancy",
+      "description": "Fancy watch look.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "fancy"],
+      "margins": {
+        "top": 50,
+        "bottom": 45,
+        "left": 39,
+        "right": 33
+      }
+    },
+    "modern_bold_background.png": {
+      "name": "Modern Bold",
+      "description": "Bold version of pebble classic.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "bold", "modern"],
+      "margins": {
+        "top": 48,
+        "bottom": 48,
+        "left": 52,
+        "right": 52
+      }
+    },
+    "modern_f_background.png": {
+      "name": "Roman Tall",
+      "description": "Roman look in tall style.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "roman", "tall"],
+      "margins": {
+        "top": 63,
+        "bottom": 63,
+        "left": 63,
+        "right": 63
+      }
+    },
+    "modern_h_background.png": {
+      "name": "Bebas",
+      "description": "Bebas font style.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "bebas"],
+      "margins": {
+        "top": 54,
+        "bottom": 54,
+        "left": 54,
+        "right": 54
+      }
+    },
+    "modern_p_background.png": {
+      "name": "Modern P",
+      "description": "Modern protype P.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "modern"],
+      "margins": {
+        "top": 47,
+        "bottom": 47,
+        "left": 50,
+        "right": 49
+      }
+    },
+    "modern_pr_background.png": {
+      "name": "Modern P Round",
+      "description": "Modern protype P round.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "modern"],
+      "margins": {
+        "top": 52,
+        "bottom": 52,
+        "left": 52,
+        "right": 50
+      }
+    },
+    "modern_s_background.png": {
+      "name": "Segments",
+      "description": "Segments V1.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "segments"],
+      "margins": {
+        "top": 42,
+        "bottom": 42,
+        "left": 45,
+        "right": 45
+      }
+    },
+    "modern_w_background.png": {
+      "name": "Modern W",
+      "description": "Modern protype W.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "modern"],
+      "margins": {
+        "top": 47,
+        "bottom": 47,
+        "left": 49,
+        "right": 49
+      }
+    },
+    "modern_wr_background.png": {
+      "name": "Speed",
+      "description": "Speedometer style.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "speedometer"],
+      "margins": {
+        "top": 40,
+        "bottom": 40,
+        "left": 36,
+        "right": 36
+      }
+    },
+    "roman_background.png": {
+      "name": "Roman",
+      "description": "Roman numerals classic.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "roman"],
+      "margins": {
+        "top": 57,
+        "bottom": 57,
+        "left": 57,
+        "right": 57
+      }
+    }
   }
 }
 

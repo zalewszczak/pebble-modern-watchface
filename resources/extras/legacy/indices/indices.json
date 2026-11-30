@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "indices": {
+    "bell_background.png": {
+      "name": "Bell",
+      "description": "Classic pilot wristwatch look.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "pilot"],
+      "margins": {
+        "top": 42,
+        "bottom": 40,
+        "left": 36,
+        "right": 37
+      }
+    },
+    "fancy_background.png": {
+      "name": "Fancy",
+      "description": "Fancy look.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "fancy"],
+      "margins": {
+        "top": 40,
+        "bottom": 40,
+        "left": 25,
+        "right": 25
+      }
+    },
+    "modern_bold_background.png": {
+      "name": "Rays",
+      "description": "Not raytracing but simple perspective based numerals.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "rays"],
+      "margins": {
+        "top": 33,
+        "bottom": 32,
+        "left": 26,
+        "right": 26
+      }
+    },
+    "modern_f_background.png": {
+      "name": "Heavy",
+      "description": "Heavy look numerals.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "heavy"],
+      "margins": {
+        "top": 35,
+        "bottom": 33,
+        "left": 33,
+        "right": 33
+      }
+    },
+    "modern_h_background.png": {
+      "name": "Classy",
+      "description": "Classic simple wristwatch.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "classic"],
+      "margins": {
+        "top": 38,
+        "bottom": 38,
+        "left": 25,
+        "right": 25
+      }
+    },
+    "modern_p_background.png": {
+      "name": "Modern P",
+      "description": "Modern prototype P.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "modern"],
+      "margins": {
+        "top": 33,
+        "bottom": 32,
+        "left": 28,
+        "right": 27
+      }
+    },
+    "modern_pr_background.png": {
+      "name": "Squared",
+      "description": "Squared numerals.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "squared"],
+      "margins": {
+        "top": 30,
+        "bottom": 28,
+        "left": 28,
+        "right": 28
+      }
+    },
+    "modern_s_background.png": {
+      "name": "Maurice",
+      "description": "Pebble steel classic.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "maurice"],
+      "margins": {
+        "top": 30,
+        "bottom": 30,
+        "left": 31,
+        "right": 31
+      }
+    },
+    "modern_w_background.png": {
+      "name": "Quickie",
+      "description": "Speedometer prototype.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "quickie"],
+      "margins": {
+        "top": 31,
+        "bottom": 30,
+        "left": 34,
+        "right": 35
+      }
+    },
+    "modern_wr_background.png": {
+      "name": "Speed",
+      "description": "Spedometer prototype V2.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "speed"],
+      "margins": {
+        "top": 42,
+        "bottom": 42,
+        "left": 22,
+        "right": 22
+      }
+    },
+    "roman_background.png": {
+      "name": "Roman",
+      "description": "Roman numerals.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "roman"],
+      "margins": {
+        "top": 27,
+        "bottom": 27,
+        "left": 26,
+        "right": 26
+      }
+    }
+  }
+}

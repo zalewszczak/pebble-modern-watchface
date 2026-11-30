@@ -10,6 +10,171 @@
       "added": "2026-11-23",
       "tags": ["thin", "ticks"],
       "margins": { "top": 38, "bottom": 37, "left": 42, "right": 39 }
+    },
+    "bell_background.png": {
+      "name": "Bell",
+      "description": "Classic pilot wristwatch style.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "pilot"],
+      "margins": {
+        "top": 46,
+        "bottom": 44,
+        "left": 45,
+        "right": 45
+      }
+    },
+    "fancy_background.png": {
+      "name": "Fancy",
+      "description": "Fancy style.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "fancy"],
+      "margins": {
+        "top": 44,
+        "bottom": 40,
+        "left": 30,
+        "right": 26
+      }
+    },
+    "modern_bold_background.png": {
+      "name": "Modern Bold",
+      "description": "Bolder version of pebble classic.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "modern", "bold"],
+      "margins": {
+        "top": 38,
+        "bottom": 38,
+        "left": 42,
+        "right": 39
+      }
+    },
+    "modern_f_background.png": {
+      "name": "Modern F",
+      "description": "Prototype F.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "modern"],
+      "margins": {
+        "top": 37,
+        "bottom": 37,
+        "left": 37,
+        "right": 35
+      }
+    },
+    "modern_h_background.png": {
+      "name": "Modern H",
+      "description": "Prototype H.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "modern"],
+      "margins": {
+        "top": 39,
+        "bottom": 39,
+        "left": 36,
+        "right": 35
+      }
+    },
+    "modern_p_background.png": {
+      "name": "Modern P",
+      "description": "Prototype P.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "modern"],
+      "margins": {
+        "top": 39,
+        "bottom": 39,
+        "left": 39,
+        "right": 38
+      }
+    },
+    "modern_pr_background.png": {
+      "name": "Modern P Round",
+      "description": "Prototype P Round.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "modern"],
+      "margins": {
+        "top": 41,
+        "bottom": 41,
+        "left": 40,
+        "right": 39
+      }
+    },
+    "modern_s_background.png": {
+      "name": "Modern S",
+      "description": "Prototype S.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "modern"],
+      "margins": {
+        "top": 37,
+        "bottom": 37,
+        "left": 38,
+        "right": 36
+      }
+    },
+    "modern_w_background.png": {
+      "name": "Modern W",
+      "description": "Prototype W.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "modern"],
+      "margins": {
+        "top": 40,
+        "bottom": 40,
+        "left": 40,
+        "right": 38
+      }
+    },
+    "modern_wr_background.png": {
+      "name": "Modern W Round",
+      "description": "Prototype W Round.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "modern"],
+      "margins": {
+        "top": 40,
+        "bottom": 40,
+        "left": 39,
+        "right": 38
+      }
+    },
+    "roman_background.png": {
+      "name": "Roman",
+      "description": "Roman numerals.",
+      "author": "zalew",
+      "link": "https://github.com/zalewszczak",
+      "license": "CC BY 4.0",
+      "added": "2026-11-30",
+      "tags": ["thin", "ticks", "modern"],
+      "margins": {
+        "top": 39,
+        "bottom": 39,
+        "left": 40,
+        "right": 40
+      }
     }
   }
 }
