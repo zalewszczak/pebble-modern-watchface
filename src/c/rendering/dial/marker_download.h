@@ -18,3 +18,19 @@ void marker_download_abort(void);
 uint32_t marker_download_stamp(void);
 // Draws the stored image (nothing when there is none) centred in `bounds`, in `color`, without allocating memory.
 void marker_download_draw(GContext *ctx, GRect bounds, GColor color, bool translucent);
+
+// Size an index picture of bw x bh is drawn at inside `bounds` (the unobstructed area). A bottom notification shrinks
+// the area: round scales the whole picture down uniformly (it must stay a circle), square squeezes it vertically only,
+// so the indices at the top and bottom stay visible. Full size when nothing is in the way.
+static inline void marker_fit_size(int16_t bw, int16_t bh, GRect bounds, int16_t *dw, int16_t *dh) {
+  *dw = bw; *dh = bh;
+  if (bounds.size.h >= bh && bounds.size.w >= bw) return;
+#ifdef PBL_ROUND
+  int32_t s = 1000;
+  if (bounds.size.w * 1000 / bw < s) s = bounds.size.w * 1000 / bw;
+  if (bounds.size.h * 1000 / bh < s) s = bounds.size.h * 1000 / bh;
+  *dw = (int16_t)(bw * s / 1000); *dh = (int16_t)(bh * s / 1000);
+#else
+  if (bounds.size.h < bh) *dh = bounds.size.h;
+#endif
+}

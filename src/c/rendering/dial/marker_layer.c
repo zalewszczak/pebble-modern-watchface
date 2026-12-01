@@ -268,7 +268,7 @@ void marker_layer_draw(GContext *ctx, MarkerLayerState *state, GPoint center, GR
   if (is_bitmap_style) {
     marker_bitmap_tint(state->bitmap, &state->bitmap_tinted, &state->bitmap_tint_color,
                        &state->bitmap_tint_transparent, main_color, d->bitmap_marker_transparent);
-    marker_bitmap_draw(ctx, state->bitmap, screen, anim_active, anim_progress_1000);
+    marker_bitmap_draw(ctx, state->bitmap, screen, state->draw_origin, anim_active, anim_progress_1000);
     return;
   }
 

@@ -29,6 +29,8 @@ var CODE_INFO = {
   heavy_snow: { wx: 7, cond: 3, cloud: 95 },
   rain_and_snow: { wx: 9, cond: 2, cloud: 90 }
 };
+// Kind of precipitation per condition code: 0 rain, 1 snow, 2 sleet (rain and snow mixed)
+var PRECIP_KIND = { light_rain: 0, heavy_rain: 0, light_snow: 1, heavy_snow: 1, rain_and_snow: 2 };
 var WET = { light_rain: 1, heavy_rain: 1, light_snow: 1, heavy_snow: 1, rain_and_snow: 1 };
 
 function sourceSetting() { return String(getSetting('CONFIG_WEATHER_SOURCE', 'plugin')); }
@@ -122,6 +124,7 @@ function buildSnapshot(w, x, nowDate) {
     // any precipitation counts (rain, snow, sleet): a wet hour never reads below the outlook's threshold
     if (code && WET[code]) rain = Math.max(rain === null ? 0 : rain, (code === 'heavy_rain' || code === 'heavy_snow') ? 60 : 30);
     return { wx: wx, cond: cond, cloud: Math.round(cloud), rain: rain === null ? null : clampPct(rain),
+      kind: code && PRECIP_KIND.hasOwnProperty(code) ? PRECIP_KIND[code] : null,
       temp: pd.valueAt(hTemp, tMs, 'num', true) };
   }
 
@@ -170,17 +173,22 @@ function buildSnapshot(w, x, nowDate) {
   // hourly rain chance from the hour that contains "now" for the "rain in N hours / days" complication: the
   // hourly series while it lasts, the day's chance for the hours after it
   var rainFrom = nearest > nowMs ? nearest - HOUR : nearest;
-  var rainHourly = { start: rainFrom, rain: [] };
+  // rain: chance of rain only (snow hours count 0); precip: chance of any precipitation; kind: 0 rain, 1 snow, 2 sleet
+  var rainHourly = { start: rainFrom, rain: [], precip: [], kind: [] };
   for (var rh = 0; rh < 90; rh++) {
-    var t = rainFrom + rh * HOUR, r = hour(t).rain;
+    var t = rainFrom + rh * HOUR, hh = hour(t), r = hh.rain, kind = hh.kind;
     if (r === null) {
       r = pd.valueAt(dRain, t, 'num');
       var dcode = pd.valueAt(dCode, t, 'text');
+      if (dcode && PRECIP_KIND.hasOwnProperty(dcode)) kind = PRECIP_KIND[dcode];
       if (dcode && WET[dcode]) r = Math.max(r === null ? 0 : r, 30); // a snowy day counts like a rainy one
     }
-    rainHourly.rain.push(r === null ? null : clampPct(r));
+    var pct = r === null ? null : clampPct(r);
+    rainHourly.precip.push(pct);
+    rainHourly.rain.push(pct !== null && kind === 1 ? 0 : pct);
+    rainHourly.kind.push(kind === null ? 0 : kind);
   }
-  while (rainHourly.rain.length && rainHourly.rain[rainHourly.rain.length - 1] === null) rainHourly.rain.pop();
+  while (rainHourly.precip.length && rainHourly.precip[rainHourly.precip.length - 1] === null) { rainHourly.precip.pop(); rainHourly.rain.pop(); rainHourly.kind.pop(); }
   snap.rainHourly = rainHourly;
 
   // average cloud over the next three hours (the headline "cloud cover" and the sky visibility)

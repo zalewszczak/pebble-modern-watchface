@@ -864,8 +864,10 @@ CORNER_CATEGORIES.filter(function (c) { return c.id === 'phone'; })[0].items.pus
 
 // Rain outlook (weather) and combined status icons with the hourly beep bell (utilities).
 CORNER_CATEGORIES.filter(function (c) { return c.id === 'weather'; })[0].items.push(
-  { id: 242, label: 'Rain outlook: icon + next rain', preview: '(rain) 30% in 3H' },
-  { id: 243, label: 'Rain outlook: next rain', preview: '30% in 3H' }
+  { id: 242, label: 'Rain outlook (rain only): icon + next rain', preview: '(rain) 30% in 3H' },
+  { id: 243, label: 'Rain outlook (rain only): next rain', preview: '30% in 3H' },
+  { id: 248, label: 'Precipitation outlook (rain, snow, sleet): icon + next', preview: '(rain) 30% snow in 3H' },
+  { id: 249, label: 'Precipitation outlook (rain, snow, sleet): next', preview: '30% snow in 3H' }
 );
 CORNER_CATEGORIES.filter(function (c) { return c.id === 'utilities'; })[0].items.push(
   { id: 244, label: 'Battery + Bluetooth + Quiet Time + Hourly chimes (icons only)', preview: '(batt)(bt)(quiet)(bell)' },
@@ -912,7 +914,8 @@ var CONTENT_GROUPS = {
     ['Atmosphere', [8, 37, 34, 9, 35, 14, 15, 36]],
     ['Forecast: next hours', [87, 88, 89, 90, 91, 92]],
     ['Forecast: next days', [93, 94, 95]],
-    ['Rain outlook', [242, 243]]
+    ['Rain outlook (rain only)', [242, 243]],
+    ['Precipitation outlook (any kind)', [248, 249]]
   ],
   astro: [
     ['Sun & Moon', [16, 11]],

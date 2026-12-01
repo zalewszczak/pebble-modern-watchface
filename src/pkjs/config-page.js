@@ -500,6 +500,15 @@ configChangelog.css() +
 '  #hpBody, #hpBody .hp-pane { box-sizing: border-box; max-width: 100%; }' +
 '  #hpBody * { min-width: 0; max-width: 100%; box-sizing: border-box; }' +
 '  #hpBody .slider-step-btn { min-width: 34px; }' +
+'  .cs-title-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }' +
+'  .wc-switch { position: relative; flex: 0 0 auto; cursor: pointer; display: block; }' +
+'  .wc-switch input { position: absolute; opacity: 0; width: 0; height: 0; }' +
+'  .wc-track { position: relative; display: block; width: 62px; height: 30px; border-radius: 15px; background: var(--btn-bg); border: 1px solid var(--border); box-sizing: border-box; transition: background .2s; }' +
+'  .wc-ico { position: absolute; top: 0; line-height: 28px; font-size: 14px; width: 28px; text-align: center; pointer-events: none; }' +
+'  .wc-ico-phone { left: 1px; } .wc-ico-watch { right: 1px; }' +
+'  .wc-knob { position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent, #ff9200); opacity: .85; transition: transform .2s; }' +
+'  .wc-switch input:checked + .wc-track .wc-knob { transform: translateX(32px); }' +
+'  .wc-switch input:focus-visible + .wc-track { outline: 2px solid var(--accent, #ff9200); }' +
 '  .hp-warn { background: rgba(255,146,0,.15); border: 1px solid #ff9200; color: var(--text); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.4; margin-bottom: 10px; }' +
 '  .modal-footer { flex: 0 0 auto; }' +
 '  .hex-grid { position: relative; width: 260px; height: 255px; margin: 0 auto; }' +
@@ -1225,7 +1234,14 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 
 '    <div class="modal-overlay" id="colorPresetPickerModal" onclick="if (event.target === this) closeColorPresetPicker();">' +
 '      <div class="modal-box color-picker-box">' +
-'        <div class="modal-title" id="colorPresetPickerTitle">Color scheme</div>' +
+'        <div class="cs-title-row">' +
+'          <label class="wc-switch" title="Phone screen / Pebble screen: shows the previews as the watch screen really renders the colors">' +
+'            <input type="checkbox" id="watchColorView" onchange="onWatchColorViewToggle()">' +
+'            <span class="wc-track"><span class="wc-ico wc-ico-phone" aria-label="Phone screen">&#128241;</span><span class="wc-ico wc-ico-watch" aria-label="Watch screen">&#8986;</span><span class="wc-knob"></span></span>' +
+'          </label>' +
+'          <div class="modal-title" id="colorPresetPickerTitle" style="margin:0;">Color scheme</div>' +
+'        </div>' +
+'        <div class="help" id="watchColorNote" style="display:none; margin:0 0 6px;">Previews are toned down to match how the Pebble screen shows colors (muted, low contrast). Only the previews change, not your colors.</div>' +
 '        <div class="mode-btn-group" id="colorPresetSchemeGroup" style="margin:0 0 8px; flex:0 0 auto;">' +
 '          <button type="button" class="mode-btn active" data-scheme="day" onclick="setColorPresetScheme(\'day\')">&#9728; Day</button>' +
 '          <button type="button" class="mode-btn" data-scheme="night" onclick="setColorPresetScheme(\'night\')">&#9790; Night</button>' +
@@ -3694,11 +3710,39 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '  COLOR_PICKER_TOKEN++;' +
 '  document.getElementById("colorPresetPickerModal").className = "modal-overlay";' +
 '}' +
+// How the Pebble screen really shows colors (reflective, low-saturation LCD with a grey black and a dim white).
+'var WATCH_LOOK = { sat: 0.55, black: 34, white: 200 };' +
+'var WATCH_COLOR_VIEW = false;' +
+'try { WATCH_COLOR_VIEW = localStorage.getItem("modernWatchColorView") === "1"; } catch (e) { }' +
+'function applyWatchLook(canvas) {' +
+'  try {' +
+'    var ctx = canvas.getContext("2d"), id = ctx.getImageData(0, 0, canvas.width, canvas.height), d = id.data;' +
+'    var span = WATCH_LOOK.white - WATCH_LOOK.black;' +
+'    for (var q = 0; q < d.length; q += 4) {' +
+'      var l = 0.299 * d[q] + 0.587 * d[q + 1] + 0.114 * d[q + 2];' +
+'      for (var k = 0; k < 3; k++) {' +
+'        var c = l + (d[q + k] - l) * WATCH_LOOK.sat;' +
+'        d[q + k] = Math.round(WATCH_LOOK.black + Math.max(0, Math.min(255, c)) * span / 255);' +
+'      }' +
+'    }' +
+'    ctx.putImageData(id, 0, 0);' +
+'  } catch (e) { }' +
+'}' +
+'function onWatchColorViewToggle() {' +
+'  WATCH_COLOR_VIEW = !!document.getElementById("watchColorView").checked;' +
+'  try { localStorage.setItem("modernWatchColorView", WATCH_COLOR_VIEW ? "1" : "0"); } catch (e) { }' +
+'  renderColorPresetGrid();' +
+'}' +
 'function setColorPresetScheme(scheme) {' +
 '  CURRENT_PRESET_SCHEME = scheme === "night" ? "night" : "day";' +
 '  renderColorPresetGrid();' +
 '}' +
 'function renderColorPresetGrid() {' +
+'  var wcBox = document.getElementById("watchColorView");' +
+'  if (SCREEN_BW) { WATCH_COLOR_VIEW = false; if (wcBox) wcBox.parentNode.style.display = "none"; }' + // 1-bit screens have no colors to tone down
+'  if (wcBox) wcBox.checked = WATCH_COLOR_VIEW;' +
+'  var wcNote = document.getElementById("watchColorNote");' +
+'  if (wcNote) wcNote.style.display = WATCH_COLOR_VIEW ? "block" : "none";' +
 '  var scheme = CURRENT_PRESET_SCHEME;' +
 '  var tabs = document.getElementById("colorPresetSchemeGroup").getElementsByClassName("mode-btn");' +
 '  for (var t = 0; t < tabs.length; t++) tabs[t].className = "mode-btn" + (tabs[t].getAttribute("data-scheme") === scheme ? " active" : "");' +
@@ -3729,7 +3773,7 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '  function step() {' +
 '    if (token !== COLOR_PICKER_TOKEN) return;' +
 '    var end = Math.min(idx + 4, canvases.length);' +
-'    for (; idx < end; idx++) { try { renderPreviewInto(canvases[idx], items[idx].c); } catch (e) { } }' +
+'    for (; idx < end; idx++) { try { renderPreviewInto(canvases[idx], items[idx].c); if (WATCH_COLOR_VIEW) applyWatchLook(canvases[idx]); } catch (e) { } }' +
 '    if (idx < canvases.length) later(step);' +
 '  }' +
 '  step();' +

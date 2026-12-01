@@ -90,7 +90,8 @@ function applyWeather(d) {
     if (Array.isArray(e.forecastCondition)) snap.fcc = e.forecastCondition.slice(0, 15);
     if (Array.isArray(e.forecastCloud)) snap.fcl = e.forecastCloud.slice(0, 15);
     if (Array.isArray(e.forecastRainPct)) snap.fcr = e.forecastRainPct.slice(0, 15);
-    if (e.rainHourly && Array.isArray(e.rainHourly.rain) && isNum(e.rainHourly.start)) snap.rh = { start: e.rainHourly.start, rain: e.rainHourly.rain.slice(0, 90) };
+    if (e.rainHourly && Array.isArray(e.rainHourly.rain) && isNum(e.rainHourly.start)) snap.rh = { start: e.rainHourly.start, rain: e.rainHourly.rain.slice(0, 90),
+      precip: (e.rainHourly.precip || e.rainHourly.rain).slice(0, 90), kind: (e.rainHourly.kind || []).slice(0, 90) };
   }
   var a = d.astro;
   if (a) {
@@ -301,29 +302,37 @@ function forecastConditionIcon(c, i) {
   }
   return I(14, wn.weatherIconCategory(cond, cloud), wn.weatherConditionColorByte(cond, cloud, rain), night ? FLAG : 0);
 }
-// Rain outlook ("30% in 3H", "Dry for 2D") from the hourly chance of any precipitation (rain, snow, sleet); shown by the forecast icon
-// primitive with aux 31 and the plugin-text primitive with aux 16, so no new primitive is needed.
-var RAIN_OUTLOOK_ICON = 31, RAIN_OUTLOOK_TEXT = 16, RAIN_MIN_PCT = 30;
-function rainOutlook(s) {
+// Rain outlook ("30% in 3H", "No rain for 2D") counts rain only (snow hours are ignored; a rain and snow mix is
+// named "sleet"). Precipitation outlook ("30% snow in 3H", "Dry for 2D") counts any kind of precipitation and names
+// the kind when it is not plain rain. Both are shown by the forecast icon primitive (aux 31 / 32) and the plugin-text
+// primitive (aux 16 / 17), filled here, so the watch never knows what it displays.
+var RAIN_OUTLOOK_ICON = 31, RAIN_OUTLOOK_TEXT = 16, PRECIP_OUTLOOK_ICON = 32, PRECIP_OUTLOOK_TEXT = 17, RAIN_MIN_PCT = 30;
+var KIND_NAMES = ['', 'snow ', 'sleet '];
+function outlook(s, anyKind) {
   var rh = s.rh;
-  if (!rh || !isNum(rh.start) || !rh.rain.length) return null;
+  var arr = rh && (anyKind ? (rh.precip || rh.rain) : rh.rain);
+  if (!rh || !isNum(rh.start) || !arr || !arr.length) return null;
   var first = Math.max(0, Math.floor((Date.now() - rh.start) / 3600000)); // the hour that contains "now"
   var avail = 0, i;
-  for (i = first; i < rh.rain.length; i++) {
-    if (!isNum(rh.rain[i])) break;
+  for (i = first; i < arr.length; i++) {
+    if (!isNum(arr[i])) break;
     avail++;
-    if (rh.rain[i] >= RAIN_MIN_PCT) {
-      var h = i - first, pct = rh.rain[i];
+    if (arr[i] >= RAIN_MIN_PCT) {
+      var h = i - first, pct = arr[i], kind = rh.kind && rh.kind[i] || 0;
       var when = h === 0 ? 'now' : (h < 48 ? 'in ' + h + 'H' : 'in ' + Math.floor(h / 24) + 'D');
-      return { text: pct + '% ' + when, color: wn.percentGradientColorByte(pct) };
+      var name = (anyKind || kind === 2) ? KIND_NAMES[kind] || '' : '';
+      return { text: pct + '% ' + name + when, color: wn.percentGradientColorByte(pct) };
     }
   }
   if (avail < 6) return null;
-  var days = Math.floor(avail / 24);
-  return { text: days >= 1 ? 'Dry for ' + days + 'D' : 'Dry for ' + avail + 'H', color: wn.percentGradientColorByte(0) };
+  var days = Math.floor(avail / 24), none = anyKind ? 'Dry for ' : 'No rain for ';
+  return { text: none + (days >= 1 ? days + 'D' : avail + 'H'), color: wn.percentGradientColorByte(0) };
 }
+function rainOutlook(s) { return outlook(s, false); }
+function precipOutlook(s) { return outlook(s, true); }
 function forecastRule(isIcon) {
   return function (c, aux) {
+    if (isIcon && aux === PRECIP_OUTLOOK_ICON) { var po = precipOutlook(c.s); return po ? I(5, 0, po.color) : na(true, 5); }
     if (isIcon && aux === RAIN_OUTLOOK_ICON) { var ro = rainOutlook(c.s); return ro ? I(5, 0, ro.color) : na(true, 5); }
     if (isIcon && aux >= 16 && aux <= 30) return forecastConditionIcon(c, aux - 16);
     if (aux >= 15) return null;
@@ -396,7 +405,8 @@ rule(PRIM.PRIM_AURORA_KP_VALUE, auroraRule(false, true));
 rule(PRIM.PRIM_PLUGIN_TEXT, function (c, aux) {
   if (aux === CAL_ICON) return I(39, 0, WHITE, MAIN);
   if (aux >= CAL_START && aux <= CAL_END) return calendarText(c, aux);
-  if (aux === RAIN_OUTLOOK_TEXT) { var ro = rainOutlook(c.s); return ro ? T(ro.text, ro.color) : na(false); }
+  if (aux === RAIN_OUTLOOK_TEXT) { var ro = rainOutlook(c.s); return ro ? scrollT(ro.text, ro.color) : na(false); }
+  if (aux === PRECIP_OUTLOOK_TEXT) { var po = precipOutlook(c.s); return po ? scrollT(po.text, po.color) : na(false); }
   if (aux >= 12) return null;
   var t = c.plugins && c.plugins[aux];
   if (t && t.length > 15 && c.pluginScroll && c.pluginScroll[aux]) return T(t, WHITE, MAIN | TICKER);

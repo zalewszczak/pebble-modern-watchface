@@ -24,6 +24,9 @@ module.exports = [
     'Baroque Beach moved out',
     'Round: Modern, Bell, Modern Bold built in',
     'Chimes bell only on watches with a speaker',
+    'Watch-screen colors toggle in scheme picker',
+    'Indices scale down with bottom notification',
+    'Rain and Precipitation outlook split',
     'Fewer permissions, each explained'
   ] },
   { version: '4.0.8', items: [

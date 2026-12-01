@@ -65,25 +65,30 @@ bool marker_download_commit(uint32_t stamp) {
 // Draws the image centred in `bounds` as runs of 1-pixel-high rectangles, straight from persistent storage through a
 // small buffer: no bitmap is ever allocated (the colour watches have little heap to spare for a full-screen picture).
 // One run of ink. `half`: the semi-transparent option -- a checkerboard on 1-bit screens, 50% alpha on colour ones.
-static void fill_run(GContext *ctx, int16_t x, int16_t y, int16_t w, bool half) {
+static void fill_run(GContext *ctx, int16_t x, int16_t y, int16_t w, int16_t h, bool half) {
 #if defined(PBL_BW)
   if (half) {
-    for (int16_t i = 0; i < w; i++) {
-      if (((x + i + y) & 1) == 0) graphics_fill_rect(ctx, GRect(x + i, y, 1, 1), 0, GCornerNone);
+    for (int16_t j = 0; j < h; j++) {
+      for (int16_t i = 0; i < w; i++) {
+        if (((x + i + y + j) & 1) == 0) graphics_fill_rect(ctx, GRect(x + i, y + j, 1, 1), 0, GCornerNone);
+      }
     }
     return;
   }
 #endif
   (void)half;
-  graphics_fill_rect(ctx, GRect(x, y, w, 1), 0, GCornerNone);
+  graphics_fill_rect(ctx, GRect(x, y, w, h), 0, GCornerNone);
 }
 
 void marker_download_draw(GContext *ctx, GRect bounds, GColor color, bool translucent) {
   load();
   if (!s_hdr.stamp) return;
   const uint32_t stride = stride_of(s_hdr.w), total = stride * s_hdr.h;
-  const int16_t ox = bounds.origin.x + (bounds.size.w - (int16_t)s_hdr.w) / 2;
-  const int16_t oy = bounds.origin.y + (bounds.size.h - (int16_t)s_hdr.h) / 2;
+  // A bottom notification shrinks `bounds`: the picture is scaled to fit (round) or squeezed vertically (square).
+  int16_t dw, dh;
+  marker_fit_size((int16_t)s_hdr.w, (int16_t)s_hdr.h, bounds, &dw, &dh);
+  const int16_t ox = bounds.origin.x + (bounds.size.w - dw) / 2;
+  const int16_t oy = bounds.origin.y + (bounds.size.h - dh) / 2;
 #if !defined(PBL_BW)
   if (translucent) {
     color.argb = (uint8_t)(0x80 | (color.argb & 0x3F));
@@ -109,7 +114,9 @@ void marker_download_draw(GContext *ctx, GRect bounds, GColor color, bool transl
         if (ink && run_start < 0) run_start = x;
         if (run_start >= 0 && (!ink || x == (int16_t)s_hdr.w - 1)) {
           const int16_t end = ink ? x + 1 : x;
-          fill_run(ctx, ox + run_start, oy + y, end - run_start, translucent);
+          const int16_t x0 = (int16_t)(ox + run_start * dw / (int16_t)s_hdr.w), x1 = (int16_t)(ox + end * dw / (int16_t)s_hdr.w);
+          const int16_t y0 = (int16_t)(oy + y * dh / (int16_t)s_hdr.h), y1 = (int16_t)(oy + (y + 1) * dh / (int16_t)s_hdr.h);
+          fill_run(ctx, x0, y0, x1 > x0 ? x1 - x0 : 1, y1 > y0 ? y1 - y0 : 1, translucent);
           run_start = -1;
         }
       }
