@@ -120,10 +120,10 @@
       "added": "2026-11-30",
       "tags": ["thin", "ticks", "shadow"],
       "margins": {
-        "top": 58,
-        "bottom": 59,
-        "left": 65,
-        "right": 65
+        "top": 45,
+        "bottom": 45,
+        "left": 49,
+        "right": 49
       }
     },
     "fancy_background.png": {
@@ -150,10 +150,10 @@
       "added": "2026-11-30",
       "tags": ["thin", "ticks", "tally"],
       "margins": {
-        "top": 48,
-        "bottom": 48,
-        "left": 52,
-        "right": 52
+        "top": 51,
+        "bottom": 51,
+        "left": 48,
+        "right": 48
       }
     },
     "modern_f_background.png": {
