@@ -48,6 +48,17 @@ void startup_flip_start(const WatchData *data, Layer *features_layer) {
   layer_mark_dirty(s_layer);
 }
 
+void startup_flip_trigger(Layer *features_layer) {
+  if (!features_layer || s_active) return;
+  if (s_timer) { app_timer_cancel(s_timer); s_timer = NULL; }
+  s_active = true;
+  s_layer = features_layer;
+  s_elapsed_ms = 0;
+  s_start_ms = now_ms();
+  s_timer = app_timer_register(FLIP_FRAME_MS, frame, NULL);
+  layer_mark_dirty(s_layer);
+}
+
 void startup_flip_deinit(void) {
   if (s_timer) { app_timer_cancel(s_timer); s_timer = NULL; }
   s_active = false;

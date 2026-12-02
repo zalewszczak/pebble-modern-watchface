@@ -70,6 +70,16 @@ function popupHtml(current) {
 '      <div class="ms-view" id="msView-more">' + configDownloaded.moreViewHtml() + '</div>' +
 '      <div class="ms-view" id="msView-upload">' + configDownloaded.uploadViewHtml() + '</div>' +
 '    </div>' +
+'    <div id="msOptions" style="display:none; flex:0 0 auto;">' +
+'      <div class="checkbox-row" id="bitmapMarkerTransparentRow" style="margin-top:8px;">' +
+'        <input type="checkbox" id="bitmapMarkerTransparent" ' + (current.bitmapMarkerTransparent ? 'checked' : '') + ' onchange="onBitmapMarkerTransparentChange()">' +
+'        <label for="bitmapMarkerTransparent" style="margin:0;">Semi transparent markers (see the background through them)</label>' +
+'      </div>' +
+'      <div class="checkbox-row" id="bitmapMarkerInvertRow" style="margin-top:8px;">' +
+'        <input type="checkbox" id="bitmapMarkerInvert" ' + (current.bitmapMarkerInvert && !platform.bw ? 'checked' : '') + ' onchange="updatePreview()">' +
+'        <label for="bitmapMarkerInvert" style="margin:0;">Inverted blend (markers turn black or white for contrast with the background)</label>' +
+'      </div>' +
+'    </div>' +
 '    <div class="modal-footer" id="msFooter" style="display:none;">' +
 '      <div class="ms-upload-row" id="msUploadRow" style="display:none;">' +
 '        <button type="button" class="secondary-btn" onclick="dlPickFile()">UPLOAD</button>' +
@@ -190,6 +200,7 @@ function browserCode() {
     for (var i = 0; i < btns.length; i++) btns[i].className = 'mode-btn' + (btns[i].getAttribute('data-tab') === tab ? ' active' : '');
     var dl = (tab === 'more' || tab === 'upload');
     document.getElementById('msPinned').style.display = dl ? '' : 'none';
+    document.getElementById('msOptions').style.display = (tab === 'bitmaps' || dl) ? '' : 'none';
     document.getElementById('msEditPinned').style.display = (tab === 'edit') ? '' : 'none';
     document.getElementById('msFooter').style.display = (dl || tab === 'edit' || tab === 'none') ? '' : 'none';
     document.getElementById('msSaveBtn').style.display = dl ? '' : 'none';

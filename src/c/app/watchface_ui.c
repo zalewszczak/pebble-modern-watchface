@@ -7,6 +7,7 @@
 #include "../features/features_layer.h"
 #include "../input/input.h"
 #include "../power/battery_saver.h"
+#include "../features/primitives/startup_flip.h"
 
 static WatchData *s_data;
 
@@ -56,6 +57,8 @@ static void input_shake_features_changed_handler(void *context) {
   if (layout_controller_dial_layer()) layer_mark_dirty(layout_controller_dial_layer());
   Layer *features = layout_controller_features_layer();
   if (!features) return;
+  // Shake animation option "complications" (bit 1): the shown-on-shake complications appear like at startup.
+  if (s_data && (s_data->shake_anim_mode & 2) && input_shake_features_active()) startup_flip_trigger(features);
   features_layer_refresh_values(features); // values of hidden slots were not kept fresh
 }
 

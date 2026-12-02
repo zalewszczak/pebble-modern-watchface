@@ -9,6 +9,8 @@
 void startup_flip_start(const WatchData *data, Layer *features_layer);
 void startup_flip_deinit(void);
 bool startup_flip_active(void);
+// Plays the animation again ("show only on shake" complications that appear on a shake); the length is fixed.
+void startup_flip_trigger(Layer *features_layer);
 
 // Text to draw for a complication text of `src` while the animation runs: `buf` (scrambled/partial) or NULL when
 // the text must not be drawn yet. Returns `src` itself when the animation is not running. `salt` tells apart texts

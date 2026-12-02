@@ -202,16 +202,19 @@ void weather_border_draw(GContext *ctx, const WeatherBorderLook *look, GRect bou
 #endif
 #ifdef PBL_ROUND
     // Circular ring: depth is the distance inward from the circle edge. Doubled
-    // coordinates again, so the circle radius is w (= 2 * w / 2).
-    const int inner2 = w - 2 * t;
+    // coordinates again, so the circle radius is dia (= 2 * dia / 2). A bottom notification makes the area
+    // shorter than wide: the ring then shrinks to the smaller side (like the background picture) and stays a circle.
+    const int dia = w < h ? w : h;
+    if (dy2 <= -dia || dy2 >= dia) continue;
+    const int inner2 = dia - 2 * t;
     const int ax_in = (inner2 > 0 && dy2 > -inner2 && dy2 < inner2)
       ? (int)border_isqrt((int32_t)inner2 * inner2 - (int32_t)dy2 * dy2) : 0; // interior half-width
     for (int x = 0; x < w; x++) {
       const int dx2 = 2 * x + 1 - w;
       if (ax_in > 0 && dx2 > -ax_in && dx2 < ax_in) { x = (w + ax_in) / 2 - 1; continue; } // skip the interior
       const int d2 = (int)border_isqrt((int32_t)dx2 * dx2 + (int32_t)dy2 * dy2);
-      if (d2 >= w) continue; // outside the circle
-      const int depth = (w - d2) / 2;
+      if (d2 >= dia) continue; // outside the circle
+      const int depth = (dia - d2) / 2;
       if (depth >= t) continue;
 #else
     const int dist_y = y < h - 1 - y ? y : h - 1 - y;

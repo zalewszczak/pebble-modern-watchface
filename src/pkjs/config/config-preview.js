@@ -198,7 +198,19 @@ module.exports =
 '  var margins = { top: 44 * scale, bottom: 40 * scale, left: 30 * scale, right: 30 * scale };' +
 '  var markerStyle = parseInt(document.getElementById("bigAnalogMarkerStyle").value, 10);' +
 '  var isBitmapStyle = isBitmapMarkerStyleId(markerStyle);' +
-'  if (isBitmapStyle) return margins;' +
+'  if (isBitmapStyle) {' +
+// The watch pads the complications by the margins of the chosen bitmap indices (or the manual sliders).
+'    var auto = document.getElementById("indexMarginAuto");' +
+'    var mv = null;' +
+'    try {' +
+'      if (auto && !auto.checked) mv = INDEX_MARGIN_IDS.map(function (id) { return parseInt(document.getElementById(id).value, 10); });' +
+'      else mv = indexMarginPreset();' +
+'    } catch (e) { mv = null; }' +
+'    if (mv && mv.length === 4 && mv.every(function (v) { return !isNaN(v); })) {' +
+'      margins = { top: mv[0] * scale, bottom: mv[1] * scale, left: mv[2] * scale, right: mv[3] * scale };' +
+'    }' +
+'    return margins;' +
+'  }' +
 '  var pct, ecc;' +
 '  var hourCfg = readCustomMarkerConfig("hour");' +
 '  pct = hourCfg.innerBorderPct; ecc = hourCfg.innerEccentricity;' +
@@ -726,6 +738,7 @@ module.exports =
 '  var activeColors = nightActive ? nightColors() : dayColors();' +
 '  renderPreviewInto(canvas, activeColors);' +
 '  if (typeof hpDrawPreview === "function") hpDrawPreview(activeColors);' +
+'  if (typeof rpDrawPreview === "function") rpDrawPreview(activeColors);' +
 '}' +
 // Draws the whole watch preview (current settings) onto any canvas with the given {bg,text,accent} colors. The main
 // preview uses the active scheme; the color scheme picker calls it once per scheme to show realistic thumbnails.

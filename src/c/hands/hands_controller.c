@@ -75,6 +75,16 @@ static void hands_controller_update_proc(Layer *layer, GContext *ctx) {
 
   GRect bounds = layer_get_unobstructed_bounds(layer);
   GPoint center = GPoint(bounds.origin.x + bounds.size.w / 2, bounds.origin.y + bounds.size.h / 2);
+  // Round: while a bottom notification shrinks the dial, the hands shrink with it (like the background picture).
+  int32_t shrink_1000 = 1000;
+#ifdef PBL_ROUND
+  {
+    const GRect full = layer_get_bounds(layer);
+    const int16_t full_min = full.size.w < full.size.h ? full.size.w : full.size.h;
+    const int16_t now_min = bounds.size.w < bounds.size.h ? bounds.size.w : bounds.size.h;
+    if (full_min > 0 && now_min < full_min) shrink_1000 = (int32_t)now_min * 1000 / full_min;
+  }
+#endif
 
   time_t now = time(NULL);
   struct tm *t = localtime(&now);
@@ -90,7 +100,7 @@ static void hands_controller_update_proc(Layer *layer, GContext *ctx) {
   // In battery saver sleep the second hand is not drawn at all: it would not move anyway (no second ticks) and
   // it could cover the complications, so the hands then behave as if "show seconds" were off.
   const bool awake = battery_saver_phase() == BATTERY_SAVER_AWAKE;
-  const bool smooth_shake = awake && input_shake_animation_active() && s_data->shake_anim_mode == 1;
+  const bool smooth_shake = awake && input_shake_animation_active() && (s_data->shake_anim_mode & 1);
   // With the second hand switched off, the smooth-seconds shake effect shows it for the length of the animation only.
   const bool show_second_hand = (s_data->show_seconds && awake) || smooth_shake;
   const int hands_sec = (s_data->show_seconds && awake) ? t->tm_sec : 0;
@@ -121,6 +131,10 @@ static void hands_controller_update_proc(Layer *layer, GContext *ctx) {
     compute_startup_hand_anim(target_min_angle, s_startup_anim_elapsed_ms, &min_angle, &min_length_scale_1000);
     compute_startup_hand_anim(target_sec_angle, s_startup_anim_elapsed_ms, &sec_angle, &sec_length_scale_1000);
   }
+
+  hour_length_scale_1000 = (uint16_t)(hour_length_scale_1000 * shrink_1000 / 1000);
+  min_length_scale_1000 = (uint16_t)(min_length_scale_1000 * shrink_1000 / 1000);
+  sec_length_scale_1000 = (uint16_t)(sec_length_scale_1000 * shrink_1000 / 1000);
 
   HandConfig hour_cfg = s_data->hand_hour;
   HandConfig min_cfg = s_data->hand_minute;
@@ -154,7 +168,7 @@ static void hands_controller_update_proc(Layer *layer, GContext *ctx) {
     hand_layer_draw(ctx, center, sec_angle, &sec_cfg, main_color, accent_color, bg, s_data->shadow_translucent, s_data->shadow_angle_deg, sec_length_scale_1000, thick_outline);
   }
 
-  hand_layer_draw_center_circle_outlined(ctx, center, s_data->center_circle_radius, s_data->center_circle_color,
+  hand_layer_draw_center_circle_outlined(ctx, center, (uint8_t)(s_data->center_circle_radius * shrink_1000 / 1000), s_data->center_circle_color,
                                          s_data->center_circle_outline, thick_outline ? 2 : 1,
                                          main_color, accent_color, bg);
 }

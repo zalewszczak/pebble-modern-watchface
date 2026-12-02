@@ -95,7 +95,7 @@ typedef struct {
   uint16_t shake_only_mask;
   uint8_t startup_clock_anim_mode; // Bit mask: 1=hands sweep in on launch, 2=complications flip in on launch, 0=off.
   uint8_t bg_anim_mode;    // 0=off, 1=hour markers animate in on launch, 2=also the second marks appear one by one.
-  uint8_t shake_anim_mode; // 0=off, 1=smooth second hand on shake.
+  uint8_t shake_anim_mode; // bit 0: smooth second hand on shake; bit 1: animate the shown-on-shake complications.
 
   uint8_t outline_style;   // 0=none, 1=thin, 2=thick.
 

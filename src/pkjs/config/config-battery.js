@@ -45,6 +45,10 @@ function css(previewShown) {
 '  .batt-head-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }\n' +
 '  .batt-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; }\n' +
 '  .batt-row { padding: 7px 0; border-bottom: 1px solid var(--border-light); }\n' +
+'  .batt-jump { cursor: pointer; }\n' +
+'  .batt-jump:active { background: var(--border-light); }\n' +
+'  @keyframes battFlash { 0%, 60% { box-shadow: 0 0 0 3px var(--accent, #ff4700); } 100% { box-shadow: 0 0 0 3px transparent; } }\n' +
+'  .batt-flash { animation: battFlash 1.8s ease-out; border-radius: 8px; }\n' +
 '  .batt-row:last-child { border-bottom: none; }\n' +
 '  .batt-row-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; color: var(--text-strong); }\n' +
 '  .batt-row-pct { flex: 0 0 auto; font-variant-numeric: tabular-nums; }\n' +
@@ -134,7 +138,7 @@ function script(platform, primitiveSequences) {
 '    if (r.cut < 0.05) return;\n' +
 '    var mark = "";\n' +
 '    if (r.star) { var idx = stars.indexOf(r.star); if (idx < 0) { stars.push(r.star); idx = stars.length - 1; } mark = " " + new Array(idx + 2).join("*"); }\n' +
-'    html += \'<div class="batt-row"><div class="batt-row-top"><span>\' + esc(r.label) + mark + \'</span><span class="batt-row-pct">\' + battPct(r.cut) + \'%</span></div>\' +\n' +
+'    html += \'<div class="batt-row batt-jump" onclick="battJump(&quot;\' + r.id + \'&quot;)"><div class="batt-row-top"><span>\' + esc(r.label) + mark + \'</span><span class="batt-row-pct">\' + battPct(r.cut) + \'%</span></div>\' +\n' +
 '      \'<div class="batt-bar"><span style="width:\' + Math.max(2, Math.min(100, r.pct)) + \'%"></span></div>\' +\n' +
 '      \'<div class="batt-row-why">\' + esc(r.why) + \'</div></div>\';\n' +
 '  });\n' +
@@ -145,6 +149,29 @@ function script(platform, primitiveSequences) {
 '  foot += "<p>A relative estimate from your settings, not a measurement. " + (est.scale < 1 ? "" : "") + "The percentages show how much shorter the battery lasts than without that item, and add up to the total above. Items are listed from the most to the least demanding.</p>";\n' +
 '  document.getElementById("battFoot").innerHTML = foot;\n' +
 '  document.getElementById("batteryModal").className = "modal-overlay open";\n' +
+'}\n' +
+'var BATT_JUMP = {\n' +
+'  seconds: ["style", "showSecondsRow"], hand_translucent: ["hands"], hand_outline: ["hands"], hand_shadow: ["hands"], hand_hollow: ["hands"],\n' +
+'  bg_image: ["background"], bg_translucent: ["background"], bg_nocache: ["background"],\n' +
+'  border: ["border"], complications: ["style", "subhead-style"], comp_outline: ["style", "subhead-style"],\n' +
+'  shake_smooth: ["animation", "shakeAnimModeGroup"], shake_translucent: ["animation", "shakeAnimModeGroup"], shake_only: ["animation", "shakeAnimModeGroup"],\n' +
+'  startup_flip: ["animation", "startupClockAnimModeGroup"], startup_hands: ["animation", "startupClockAnimModeGroup"], startup_index: ["animation", "startupClockAnimModeGroup"],\n' +
+'  refresh: ["updates", "updateMins"], refresh_extra: ["updates", "updateMins"], loc_check: ["location", "locCheckMins"], loc_trigger: ["location", "locTriggerEnabled"],\n' +
+'  vibe: ["other", "hourlyVibeSubOptions"], bt_vibe: ["other", "btLostVibeGroup"], no_saver: ["other", "batterySaverEnabled"]\n' +
+'};\n' +
+'function battJump(id) {\n' +
+'  var t = BATT_JUMP[id]; closeBatteryModal(); if (!t) return;\n' +
+'  if (t[0] === "hands") { if (typeof openHandsPopup === "function") openHandsPopup(); return; }\n' +
+'  if (t[0] === "background" || t[0] === "border") { window.setTimeout(function () { openRelocPopup(t[0]); }, 60); return; }\n' +
+'  var body = document.getElementById("section-" + t[0]);\n' +
+'  if (body && body.style.display === "none") toggleSection(t[0]);\n' +
+'  var el = document.getElementById(t[1]) || body; if (!el) return;\n' +
+'  var box = el.closest ? (el.closest(".field, .mode-btn-group-vertical, .row") || el) : el;\n' +
+'  window.setTimeout(function () {\n' +
+'    el.scrollIntoView({ behavior: "smooth", block: "center" });\n' +
+'    box.classList.remove("batt-flash"); void box.offsetWidth; box.classList.add("batt-flash");\n' +
+'    window.setTimeout(function () { box.classList.remove("batt-flash"); }, 2000);\n' +
+'  }, 60);\n' +
 '}\n' +
 'function closeBatteryModal() { document.getElementById("batteryModal").className = "modal-overlay"; }\n' +
 'document.addEventListener("click", scheduleBatteryEstimate);\n' +

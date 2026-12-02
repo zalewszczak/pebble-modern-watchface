@@ -345,6 +345,9 @@ configPresetSchedule.css +
 '  .about-btn:active { background: var(--border-light); transform: scale(0.96); }' +
 configBattery.css(!(platform.bw || current.liveMode)) +
 configChangelog.css() +
+'  .slot-color-legend { margin-top:8px; font-size:12px; color:var(--text-muted); }' +
+'  .slot-color-legend .scl-bar { height:12px; border-radius:6px; border:1px solid var(--border-light); margin:4px 0 2px; }' +
+'  .slot-color-legend .scl-ends { display:flex; justify-content:space-between; gap:8px; font-size:11px; }' +
 '  .donate-btn { padding: 6px 10px; font-size: 13px; font-weight: 700; color: #6b5a72; background: linear-gradient(135deg, #ffd6e0, #ffe8c2, #eaf6c8, #c8ecec, #d6d6f5, #ffd6e0); background-size: 300% 300%; animation: donateGradientShift 18s ease-in-out infinite; border: none; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }' +
 '  @keyframes donateGradientShift { 0% { background-position: 0% 50%; } 25% { background-position: 50% 100%; } 50% { background-position: 100% 50%; } 75% { background-position: 50% 0%; } 100% { background-position: 0% 50%; } }' +
 '  .donate-btn:active { filter: brightness(0.94); }' +
@@ -766,6 +769,7 @@ configChangelog.modalHtml() +
 '      <button type="button" class="mode-btn" onclick="slotEditorSelectColor(2)">PILL</button>' +
 '      <button type="button" class="mode-btn" style="' + (platform.bw ? 'display:none;' : '') + '" onclick="slotEditorSelectColor(3)">COLOR</button>' +
 '    </div>' +
+'    <div id="slotColorLegend" class="slot-color-legend" style="display:none;"></div>' +
 (platform.bw ? '    <div class="help"><b>MONO</b> = plain text, <b>PILL</b> = solid capsule behind the text in the inverted color.</div>' :
 '    <div class="help"><b>MONO</b> = your main color, <b>ACC</b> = accent color, <b>PILL</b> = solid background-color capsule behind main-color content, <b>COLOR</b> = dynamic (changes with the value shown).</div>') +
 '    <div class="checkbox-row" style="margin-top:12px;">' +
@@ -787,6 +791,17 @@ configChangelog.modalHtml() +
 '</div>' +
 
 configMarkerPopup.popupHtml(current) +
+'<div class="modal-overlay" id="relocModal" onclick="if (event.target === this) cancelRelocPopup();">' +
+'  <div class="modal-box">' +
+'    <div class="modal-title" id="rpTitle">Style</div>' +
+'    <div class="hp-preview"><canvas id="rpPreviewCanvas" width="176" height="' + Math.round(176 * platform.h / platform.w) + '"></canvas></div>' +
+'    <div class="modal-scroll-body" id="rpBody"></div>' +
+'    <div class="modal-footer">' +
+'      <button type="button" class="modal-confirm-btn" onclick="saveRelocPopup()">Save</button>' +
+'      <button type="button" class="modal-cancel-btn" onclick="cancelRelocPopup()">Cancel</button>' +
+'    </div>' +
+'  </div>' +
+'</div>' +
 configBackground.backgroundModalHtml() +
 
 '<div class="modal-overlay" id="handsModal" onclick="if (event.target === this) cancelHandsPopup();">' +
@@ -995,7 +1010,7 @@ configStylesMore.moreStylesModalHtml() +
       subsectionLegendHtml('hands', 'Hands style', '', 'openHandsPopup()') +
 '      <div id="customHandSection" style="display:none;">' + handHiddenInputsHtml(current) + '</div>' +
 
-      subsectionLegendHtml('indices', 'Indices style') +
+      subsectionLegendHtml('indices', 'Indices style', '', 'openMarkerStyleModal()') +
 '      <div class="subsection-body" id="subsec-indices" style="display:none;">' +
 '      <div class="field-label-row"><label>Hour/seconds indices style</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-indicesStyle\')">?</button></div>' +
 '      <button type="button" class="marker-edit-btn" id="markerStyleTriggerBtn" style="margin-top:8px;" onclick="openMarkerStyleModal()">Indices style: <span id="markerStyleTriggerLabel"></span> &rsaquo;</button>' +
@@ -1014,14 +1029,6 @@ configStylesMore.moreStylesModalHtml() +
 '        <option value="8"' + (current.bigAnalogMarkerStyle === '8' ? ' selected' : '') + '>Custom</option>' +
         MARKER_VARIANT_STYLES.map(function (s) { return '<option value="' + s.value + '"' + (current.bigAnalogMarkerStyle === s.value ? ' selected' : '') + '>' + s.title + '</option>'; }).join('') +
 '      </select>' +
-'      <div class="checkbox-row" id="bitmapMarkerTransparentRow" style="margin-top:12px;">' +
-'        <input type="checkbox" id="bitmapMarkerTransparent" ' + (current.bitmapMarkerTransparent ? 'checked' : '') + ' onchange="onBitmapMarkerTransparentChange()">' +
-'        <label for="bitmapMarkerTransparent" style="margin:0;">Semi transparent markers (see the background through them)</label>' +
-'      </div>' +
-'      <div class="checkbox-row" id="bitmapMarkerInvertRow" style="margin-top:8px;">' +
-'        <input type="checkbox" id="bitmapMarkerInvert" ' + (current.bitmapMarkerInvert && !platform.bw ? 'checked' : '') + ' onchange="updatePreview()">' +
-'        <label for="bitmapMarkerInvert" style="margin:0;">Inverted blend (markers turn black or white for contrast with the background)</label>' +
-'      </div>' +
 '      <div class="help" id="help-indicesStyle" style="display:none;">Choose the hour/second markers around the analog face, or design your own. Greyed-out options do not work with the selected indices: semi transparent needs indices (not none), and inverted blend only works with bitmap indices on colour watches.</div>' +
 
 '      <div id="customMarkerSection" style="display:none;">' +
@@ -1031,13 +1038,13 @@ configStylesMore.moreStylesModalHtml() +
 '    </div>' +
 
 '    <div' + (platform.bw ? ' style="display:none;"' : '') + '>' +  // no picture backgrounds on the B&W watches
-      subsectionLegendHtml('background', 'Background style') +
+      subsectionLegendHtml('background', 'Background style', '', 'openRelocPopup(\'background\')') +
 '      <div class="subsection-body" id="subsec-background" style="display:none;">' +
         configBackground.backgroundSectionHtml(current) +
 '      </div>' +
 '    </div>' +
 '    <div>' +
-      subsectionLegendHtml('border', 'Border style') +
+      subsectionLegendHtml('border', 'Border style', '', 'openRelocPopup(\'border\')') +
 '      <div class="subsection-body" id="subsec-border" style="display:none;">' +
         configBorder.borderSectionHtml(current) +
 '      </div>' +
@@ -1240,6 +1247,7 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '            <span class="wc-track"><span class="wc-ico wc-ico-phone" aria-label="Phone screen">&#128241;</span><span class="wc-ico wc-ico-watch" aria-label="Watch screen">&#8986;</span><span class="wc-knob"></span></span>' +
 '          </label>' +
 '          <div class="modal-title" id="colorPresetPickerTitle" style="margin:0;">Color scheme</div>' +
+'          <button type="button" class="help-btn" id="watchColorInfoBtn" aria-label="About the phone and watch screen switch" onclick="toggleHelp(\'watchColorNote\')">i</button>' +
 '        </div>' +
 '        <div class="help" id="watchColorNote" style="display:none; margin:0 0 6px;">Previews are toned down to match how the Pebble screen shows colors (muted, low contrast). Only the previews change, not your colors.</div>' +
 '        <div class="mode-btn-group" id="colorPresetSchemeGroup" style="margin:0 0 8px; flex:0 0 auto;">' +
@@ -1310,7 +1318,7 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '    <div class="help" id="help-startupClockAnim" style="display:none;"><b>Animate hands</b>: when the watchface starts the hands grow out of the centre and swing to the current time (about 1.4 seconds). <b>Animate complications</b>: the complications first show only their icons, then the text flips through letters and settles on its value. The two can be used together or on their own, and play once per start. Off shows everything in place right away.</div>' +
 
 '    <div class="subsection">' +
-'      <div class="field-label-row"><label>Animate hour indices on start</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-bgAnimMode\')">?</button></div>' +
+'      <div class="field-label-row"><label>Animate indices on start</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-bgAnimMode\')">?</button></div>' +
       verticalButtonGroupHtml('bgAnimModeGroup', 'bgAnimMode', [
         { value: '0', label: 'Off' },
         { value: '1', label: 'Hour indices' },
@@ -1321,22 +1329,19 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '    <div class="help" id="help-bgAnimMode" style="display:none;">Choose whether the indices animate in when the watchface appears. Only the drawn (procedural) indices can animate; bitmap indices, downloaded indices and "None" cannot.</div>' +
 
 '    <div class="subsection">' +
-'      <div class="field-label-row"><label>On shake animation</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-shakeAnimMode\')">?</button></div>' +
-      verticalButtonGroupHtml('shakeAnimModeGroup', 'shakeAnimMode', [
-        { value: '0', label: 'Off' },
-        { value: '1', label: 'Smooth second hand' }
-      ], current.shakeAnimMode || '0') +
+'      <div class="field-label-row"><label>On shake animation</label></div>' +
+      (function () {
+        var sm = parseInt(current.shakeAnimMode, 10); sm = isNaN(sm) ? 0 : (sm & 3);
+        var tr = current.shakeHandsTranslucent ? 4 : 0, v = sm | tr;
+        return '<div class="mode-btn-group-vertical" id="shakeAnimModeGroup">' +
+          '<button type="button" class="mode-btn-vertical' + (v === 0 ? ' active' : '') + '" data-bit="0" onclick="shakeAnimToggle(0)">Off</button>' +
+          '<button type="button" class="mode-btn-vertical' + (v & 1 ? ' active' : '') + '" data-bit="1" onclick="shakeAnimToggle(1)">Smooth second hand</button>' +
+          '<button type="button" class="mode-btn-vertical' + (v & 4 ? ' active' : '') + '" data-bit="4" onclick="shakeAnimToggle(4)">Semi-transparent hands</button>' +
+          '<button type="button" class="mode-btn-vertical' + (v & 2 ? ' active' : '') + '" data-bit="2" onclick="shakeAnimToggle(2)">Animate "show on shake" complications</button>' +
+          '</div><input type="hidden" id="shakeAnimMode" value="' + sm + '">' +
+          '<input type="checkbox" id="shakeHandsTranslucent" style="display:none;" ' + (tr ? 'checked' : '') + '>';
+      })() +
 '    </div>' +
-'    <div class="help" id="help-shakeAnimMode" style="display:none;">Choose what happens when you shake the watch.</div>' +
-
-'    <div class="subsection">' +
-'      <div class="checkbox-row">' +
-'        <input type="checkbox" id="shakeHandsTranslucent" ' + (current.shakeHandsTranslucent ? 'checked' : '') + ' onchange="updatePreview(); try { refreshAllSectionSubheaders(); } catch (e) {}">' +
-'        <label for="shakeHandsTranslucent" style="margin:0;">Semi-transparent hands on shake</label>' +
-'        <button type="button" class="help-btn" onclick="toggleHelp(\'help-shakeHandsTranslucent\')">?</button>' +
-'      </div>' +
-'    </div>' +
-'    <div class="help" id="help-shakeHandsTranslucent" style="display:none;">The hands turn semi-transparent for the duration of the shake animation (see the duration slider below), so you can see the dial and complications underneath them. Works with or without the smooth second hand.</div>' +
 
 '    <div class="subsection">' +
 '      <div class="slider-row">' +
@@ -2310,12 +2315,32 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  var customOn = document.getElementById("slotEditCustomPrimsToggle").checked;' +
 '  document.getElementById("slotEditColorGroup").style.display = (contentVal === "0" && !customOn) ? "none" : "flex";' +
 '}' +
+'var SLOT_LEGEND_SEVEN = "linear-gradient(90deg,#40e0d0,#add8e6,#00c800,#ffdc00,#ff8c00,#dc1414,#9400d3)";' +
+'var SLOT_LEGEND_DEFS = [' +
+'  { ids: [12,22,23,24,21,25,26,27,28,29,30,98,99,19,105,106], title: "Progress of the year", bar: SLOT_LEGEND_SEVEN, ends: ["1 Jan", "31 Dec"] },' +
+'  { ids: [18,63,43,42,101,104], title: "Time of day", bar: "linear-gradient(90deg,#000,#fff,#fff,#000)", ends: ["Night: black", "Day: white (blends over the hour around sunrise/sunset)"] },' +
+'  { ids: [64,65,66,67,68,69,70,71,72], title: "Value of the number", bar: "linear-gradient(90deg,#fff,#000)", ends: ["Lowest: white", "Highest: black"] },' +
+'  { ids: [1,100], title: "Heart rate", bar: "linear-gradient(90deg,#ff69b4 0%,#dc1414 33%,#9400d3 100%)", ends: ["60 bpm or less: pink", "120: red", "180+: violet"] },' +
+'  { ids: [3,10,228,230,17,41,102,103,236,112,113], title: "Charge / progress", bar: "linear-gradient(90deg,#dc1414,#00c800)", ends: ["0%: red", "100%: green (charging battery is green)"] },' +
+'  { ids: [40], title: "Restful sleep", bar: "linear-gradient(90deg,#9400d3,#dc1414,#ff8c00,#ffdc00,#00c800,#add8e6,#40e0d0)", ends: ["Little: violet", "Plenty: turquoise"] },' +
+'  { ids: [96,97], title: "Age of the weather data", bar: "linear-gradient(90deg,#fff,#dc1414)", ends: ["Just updated: white", "2 h or older: red"] }' +
+'];' +
+'function slotColorLegendUpdate() {' +
+'  var el = document.getElementById("slotColorLegend"); if (!el) return;' +
+'  var cv = parseInt((document.getElementById("slotEditContent") || {}).value, 10);' +
+'  var def = null;' +
+'  for (var i = 0; i < SLOT_LEGEND_DEFS.length && !def; i++) if (SLOT_LEGEND_DEFS[i].ids.indexOf(cv) >= 0) def = SLOT_LEGEND_DEFS[i];' +
+'  if (SLOT_EDITOR_DRAFT_COLOR !== 3 || !def) { el.style.display = "none"; el.innerHTML = ""; return; }' +
+'  el.style.display = "";' +
+'  el.innerHTML = "<b>COLOR legend: " + def.title + "</b><div class=\'scl-bar\' style=\'background:" + def.bar + "\'></div><div class=\'scl-ends\'>" + def.ends.map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("") + "</div>";' +
+'}' +
 'function setSlotEditorColorButtons(value) {' +
 '  SLOT_EDITOR_DRAFT_COLOR = parseInt(value, 10) || 0;' +
 '  var buttons = document.getElementById("slotEditColorGroup").getElementsByClassName("mode-btn");' +
 '  for (var i = 0; i < buttons.length; i++) {' +
 '    buttons[i].className = "mode-btn" + (i === SLOT_EDITOR_DRAFT_COLOR ? " active" : "");' +
 '  }' +
+'  slotColorLegendUpdate();' +
 '}' +
 'function slotEditorSelectColor(value) {' +
 '  setSlotEditorColorButtons(value);' +
@@ -2325,6 +2350,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  pluginResolveContentSelect(document.getElementById("slotEditContent"));' +'  pluginSyncLine(document.getElementById("slotEditContent"));' +
 '  var contentVal = document.getElementById("slotEditContent").value;' +
 '  setSlotEditorColorGroupVisibility(contentVal);' +
+'  slotColorLegendUpdate();' +
 '  slotEditOddUpdate();' +
 '  permissionWarningUpdate();' +
 '  renderSlotEditPrimitiveStrip(contentVal);' +
@@ -3027,7 +3053,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  startupAnimSync();' +
 '  selectVerticalOption("bgAnimModeGroup", "bgAnimMode", document.getElementById("bgAnimMode").value);' +
 '  bgAnimSupportSync();' +
-'  selectVerticalOption("shakeAnimModeGroup", "shakeAnimMode", document.getElementById("shakeAnimMode").value);' +
+'  shakeAnimSync();' +
 '  bgAfterStyleApplied();' +
 '  borderAfterStyleApplied();' +
 '  onMarkerStyleChange();' +
@@ -3505,6 +3531,74 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '  refreshEditButtonLabels();' +
 '  updatePreview();' +
 '}' +
+'var RP = { kind: "", snap: null, home: null, next: null, extra: null };' +
+'var RP_TITLES = { background: "Background style", border: "Border style" };' +
+// These two popups reuse the section\'s own controls: the body is moved into the popup while it is open (so every id and handler keeps working) and back on close.
+'function rpControls(root) { return root.querySelectorAll("input[id], select[id], textarea[id]"); }' +
+'function rpTake(kind) {' +
+'  var snap = { v: {}, g: {} };' +
+'  var root = document.getElementById("subsec-" + kind);' +
+'  Array.prototype.forEach.call(rpControls(root), function (el) { snap.v[el.id] = (el.type === "checkbox" || el.type === "radio") ? el.checked : el.value; });' +
+'  if (kind === "background") {' +
+'    var ne = document.getElementById("nightEnabled"); if (ne) snap.v.nightEnabled = ne.checked;' +
+'    try { snap.g.slots = JSON.stringify(BG_USER_SLOTS); snap.g.updates = JSON.stringify(bgSlotUpdates); } catch (e) { }' +
+'  }' +
+'  return snap;' +
+'}' +
+'function rpRestore(kind, snap) {' +
+'  Object.keys(snap.v).forEach(function (id) {' +
+'    var el = document.getElementById(id); if (!el) return;' +
+'    if (el.type === "checkbox" || el.type === "radio") el.checked = !!snap.v[id]; else el.value = snap.v[id];' +
+'  });' +
+'  if (kind === "background") {' +
+'    try {' +
+'      var slots = JSON.parse(snap.g.slots), cur = BG_USER_SLOTS;' +
+'      Object.keys(cur).forEach(function (k) { delete cur[k]; });' +
+'      Object.keys(slots).forEach(function (k) { cur[k] = slots[k]; });' +
+'      var ups = JSON.parse(snap.g.updates);' +
+'      Object.keys(bgSlotUpdates).forEach(function (k) { delete bgSlotUpdates[k]; });' +
+'      Object.keys(ups).forEach(function (k) { bgSlotUpdates[k] = ups[k]; });' +
+'    } catch (e) { }' +
+'    try { onNightToggle(); } catch (e) { }' +
+'    bgRefresh();' +
+'  } else {' +
+'    borderApply();' +
+'  }' +
+'}' +
+'function openRelocPopup(kind) {' +
+'  var root = document.getElementById("subsec-" + kind);' +
+'  if (!root || RP.kind) return;' +
+'  RP.kind = kind; RP.home = root.parentNode; RP.next = root.nextSibling;' +
+'  RP.snap = rpTake(kind);' +
+'  document.getElementById("rpTitle").textContent = RP_TITLES[kind];' +
+'  var body = document.getElementById("rpBody");' +
+'  body.appendChild(root);' +
+'  root.style.display = "";' +
+'  body.scrollTop = 0;' +
+'  document.getElementById("relocModal").className = "modal-overlay open";' +
+'  if (kind === "border") { try { renderBorderDiagram(); } catch (e) { } }' +
+'  updatePreview();' +
+'}' +
+'function rpClose() {' +
+'  var root = document.getElementById("subsec-" + RP.kind);' +
+'  document.getElementById("relocModal").className = "modal-overlay";' +
+'  if (root && RP.home) { root.style.display = "none"; RP.home.insertBefore(root, RP.next && RP.next.parentNode === RP.home ? RP.next : null); }' +
+'  RP.kind = ""; RP.snap = null;' +
+'  try { refreshAllSectionSubheaders(); } catch (e) { }' +
+'  updatePreview();' +
+'}' +
+'function saveRelocPopup() { rpClose(); }' +
+'function cancelRelocPopup() {' +
+'  if (!RP.kind) return;' +
+'  var kind = RP.kind, snap = RP.snap;' +
+'  rpClose();' +
+'  if (snap) rpRestore(kind, snap);' +
+'}' +
+'function rpDrawPreview(colors) {' +
+'  if (!RP.kind) return;' +
+'  var cv = document.getElementById("rpPreviewCanvas");' +
+'  if (cv) renderPreviewInto(cv, colors);' +
+'}' +
 'function copyHandConfig(kind) {' +
 '  var srcHp = heHiddenPrefix(HAND_COPY_SOURCE[kind]);' +
 '  var p = hePopupPrefix(kind);' +
@@ -3555,6 +3649,26 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '  for (var i = 0; i < bs.length; i++) { bs[i].disabled = !ok; bs[i].style.opacity = ok ? "" : "0.45"; }' +
 '  var note = document.getElementById("bgAnimNote");' +
 '  if (note) note.style.display = ok ? "none" : "block";' +
+'}' +
+// "On shake animation": several options at once. Bits 1 (smooth second hand) and 2 (animate "show on shake"
+// complications) are stored in shakeAnimMode; bit 4 (semi-transparent hands) is the hidden shakeHandsTranslucent box.
+'function shakeAnimSync() {' +
+'  var el = document.getElementById("shakeAnimMode"), tr = document.getElementById("shakeHandsTranslucent");' +
+'  var v = ((parseInt(el.value, 10) || 0) & 3) | (tr.checked ? 4 : 0);' +
+'  var bs = document.getElementById("shakeAnimModeGroup").getElementsByClassName("mode-btn-vertical");' +
+'  for (var i = 0; i < bs.length; i++) {' +
+'    var bit = parseInt(bs[i].getAttribute("data-bit"), 10);' +
+'    bs[i].className = "mode-btn-vertical" + ((bit === 0 ? v === 0 : (v & bit) !== 0) ? " active" : "");' +
+'  }' +
+'}' +
+'function shakeAnimToggle(bit) {' +
+'  var el = document.getElementById("shakeAnimMode"), tr = document.getElementById("shakeHandsTranslucent");' +
+'  var v = ((parseInt(el.value, 10) || 0) & 3) | (tr.checked ? 4 : 0);' +
+'  v = bit === 0 ? 0 : (v ^ bit);' +
+'  el.value = String(v & 3); tr.checked = (v & 4) !== 0;' +
+'  shakeAnimSync();' +
+'  updatePreview();' +
+'  if (typeof refreshAllSectionSubheaders === "function") refreshAllSectionSubheaders();' +
 '}' +
 'function startupAnimToggle(bit) {' +
 '  var el = document.getElementById("startupClockAnimMode");' +
@@ -3704,16 +3818,34 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '  var showAll = document.getElementById("showAllColorPresets");' +
 '  if (showAll) showAll.checked = SHOW_ALL_COLOR_PRESETS;' +
 '  document.getElementById("colorPresetPickerModal").className = "modal-overlay open";' +
+'  var firstOpen = !WATCH_VIEW_DEMO_DONE && !SCREEN_BW;' +
+'  WATCH_COLOR_VIEW = true;' +
+'  if (firstOpen) { WATCH_VIEW_DEMO_DONE = true; COLOR_PICKER_ON_DONE = function () { watchViewDemo(); }; }' +
 '  renderColorPresetGrid();' +
 '}' +
+// Once per settings-page session the picker flips phone <-> watch colours so the switch explains itself.
+'function watchViewDemo() {' +
+'  var open = function () { return document.getElementById("colorPresetPickerModal").className.indexOf("open") >= 0; };' +
+'  window.setTimeout(function () {' +
+'    if (!open()) return;' +
+'    WATCH_COLOR_VIEW = false; COLOR_PICKER_ON_DONE = function () {' +
+'      window.setTimeout(function () {' +
+'        if (!open()) return;' +
+'        WATCH_COLOR_VIEW = true; COLOR_PICKER_ON_DONE = null; renderColorPresetGrid();' +
+'      }, 900);' +
+'    };' +
+'    renderColorPresetGrid();' +
+'  }, 900);' +
+'}' +
 'function closeColorPresetPicker() {' +
-'  COLOR_PICKER_TOKEN++;' +
+'  COLOR_PICKER_TOKEN++; COLOR_PICKER_ON_DONE = null;' +
 '  document.getElementById("colorPresetPickerModal").className = "modal-overlay";' +
 '}' +
 // How the Pebble screen really shows colors (reflective, low-saturation LCD with a grey black and a dim white).
 'var WATCH_LOOK = { sat: 0.55, black: 34, white: 200 };' +
-'var WATCH_COLOR_VIEW = false;' +
-'try { WATCH_COLOR_VIEW = localStorage.getItem("modernWatchColorView") === "1"; } catch (e) { }' +
+'var WATCH_COLOR_VIEW = true;' +
+'var WATCH_VIEW_DEMO_DONE = false;' +
+'var COLOR_PICKER_ON_DONE = null;' +
 'function applyWatchLook(canvas) {' +
 '  try {' +
 '    var ctx = canvas.getContext("2d"), id = ctx.getImageData(0, 0, canvas.width, canvas.height), d = id.data;' +
@@ -3730,7 +3862,6 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '}' +
 'function onWatchColorViewToggle() {' +
 '  WATCH_COLOR_VIEW = !!document.getElementById("watchColorView").checked;' +
-'  try { localStorage.setItem("modernWatchColorView", WATCH_COLOR_VIEW ? "1" : "0"); } catch (e) { }' +
 '  renderColorPresetGrid();' +
 '}' +
 'function setColorPresetScheme(scheme) {' +
@@ -3742,7 +3873,13 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '  if (SCREEN_BW) { WATCH_COLOR_VIEW = false; if (wcBox) wcBox.parentNode.style.display = "none"; }' + // 1-bit screens have no colors to tone down
 '  if (wcBox) wcBox.checked = WATCH_COLOR_VIEW;' +
 '  var wcNote = document.getElementById("watchColorNote");' +
-'  if (wcNote) wcNote.style.display = WATCH_COLOR_VIEW ? "block" : "none";' +
+'  var wcInfo = document.getElementById("watchColorInfoBtn");' +
+'  if (wcInfo) wcInfo.style.display = SCREEN_BW ? "none" : "";' +
+'  var gridHost = document.getElementById("colorPresetPickerGrid");' +
+'  var darkGrid = CURRENT_PRESET_SCHEME === "night";' +
+'  gridHost.style.background = darkGrid ? "#15161a" : "#f3f3f1";' +
+'  gridHost.style.borderRadius = "10px";' +
+'  gridHost.style.transition = "background 260ms";' +
 '  var scheme = CURRENT_PRESET_SCHEME;' +
 '  var tabs = document.getElementById("colorPresetSchemeGroup").getElementsByClassName("mode-btn");' +
 '  for (var t = 0; t < tabs.length; t++) tabs[t].className = "mode-btn" + (tabs[t].getAttribute("data-scheme") === scheme ? " active" : "");' +
@@ -3775,6 +3912,7 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '    var end = Math.min(idx + 4, canvases.length);' +
 '    for (; idx < end; idx++) { try { renderPreviewInto(canvases[idx], items[idx].c); if (WATCH_COLOR_VIEW) applyWatchLook(canvases[idx]); } catch (e) { } }' +
 '    if (idx < canvases.length) later(step);' +
+'    else if (COLOR_PICKER_ON_DONE) { var cb = COLOR_PICKER_ON_DONE; COLOR_PICKER_ON_DONE = null; cb(); }' +
 '  }' +
 '  step();' +
 '  var sel = host.querySelector(".cs-cell.selected");' +
@@ -4120,7 +4258,8 @@ require('./config/config-runtime') +
 '  if (sam & 2) parts.push("animated complications on start");' +
 '  if (document.getElementById("bgAnimMode").value === "1") parts.push("indices on start");' +
 '  if (document.getElementById("bgAnimMode").value === "2") parts.push("indices and seconds on start");' +
-'  if (document.getElementById("shakeAnimMode").value === "1") parts.push("smooth second hand on shake");' +
+'  if ((parseInt(document.getElementById("shakeAnimMode").value, 10) || 0) & 1) parts.push("smooth second hand on shake");' +
+'  if ((parseInt(document.getElementById("shakeAnimMode").value, 10) || 0) & 2) parts.push("complications animate on shake");' +
 '  if (document.getElementById("shakeHandsTranslucent").checked) parts.push("semi-transparent hands on shake");' +
 '  if (!parts.length) return "No animations active";' +
 '  var s = parts.join(", ");' +

@@ -419,7 +419,7 @@ function bgAnimModeCode() {
 }
 function shakeAnimModeCode() {
   var v = parseInt(getSetting('CONFIG_SHAKE_ANIM_MODE', '0'), 10);
-  return (v === 1 || v === 3) ? 1 : 0;
+  return isNaN(v) ? 0 : (v & 3); // bit 0: smooth second hand, bit 1: animate "show on shake" complications
 }
 function outlineEnabledCode() {
   var raw = getSetting('CONFIG_OUTLINE_ENABLED', '1');
