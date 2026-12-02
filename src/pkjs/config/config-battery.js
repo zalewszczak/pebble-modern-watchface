@@ -151,26 +151,47 @@ function script(platform, primitiveSequences) {
 '  document.getElementById("batteryModal").className = "modal-overlay open";\n' +
 '}\n' +
 'var BATT_JUMP = {\n' +
-'  seconds: ["style", "showSecondsRow"], hand_translucent: ["hands"], hand_outline: ["hands"], hand_shadow: ["hands"], hand_hollow: ["hands"],\n' +
-'  bg_image: ["background"], bg_translucent: ["background"], bg_nocache: ["background"],\n' +
-'  border: ["border"], complications: ["style", "subhead-style"], comp_outline: ["style", "subhead-style"],\n' +
-'  shake_smooth: ["animation", "shakeAnimModeGroup"], shake_translucent: ["animation", "shakeAnimModeGroup"], shake_only: ["animation", "shakeAnimModeGroup"],\n' +
-'  startup_flip: ["animation", "startupClockAnimModeGroup"], startup_hands: ["animation", "startupClockAnimModeGroup"], startup_index: ["animation", "startupClockAnimModeGroup"],\n' +
-'  refresh: ["updates", "updateMins"], refresh_extra: ["updates", "updateMins"], loc_check: ["location", "locCheckMins"], loc_trigger: ["location", "locTriggerEnabled"],\n' +
-'  vibe: ["other", "hourlyVibeSubOptions"], bt_vibe: ["other", "btLostVibeGroup"], no_saver: ["other", "batterySaverEnabled"]\n' +
+// [place, element id, optional hint]. place = a section id, or a popup: hands / background / border.
+'  seconds: ["section", "style", "showSecondsRow"],\n' +
+'  hand_translucent: ["hands", "Translucent"], hand_outline: ["hands", "OutlineEnabled"], hand_hollow: ["hands", "Hollow"], hand_shadow: ["hands", "ShadowEnabled", "shadow"],\n' +
+'  bg_image: ["background", "bgKindGroup"], bg_translucent: ["background", "bgTranslucentRow"], bg_nocache: ["background", "pluginBgCache"],\n' +
+'  border: ["border", "borderSourceGroup"],\n' +
+'  complications: ["section", "corners", "slotPickerDiagram"], health: ["section", "corners", "slotPickerDiagram"], compass: ["section", "corners", "slotPickerDiagram"],\n' +
+'  plugin_text: ["section", "corners", "slotPickerDiagram"], phone_battery: ["section", "corners", "slotPickerDiagram"], music: ["section", "corners", "slotPickerDiagram"],\n' +
+'  comp_outline: ["section", "corners", "outlineStyleGroup"],\n' +
+'  shake_smooth: ["section", "animation", "shakeAnimModeGroup"], shake_translucent: ["section", "animation", "shakeAnimModeGroup"], shake_only: ["section", "animation", "shakeAnimModeGroup"],\n' +
+'  startup_flip: ["section", "animation", "startupClockAnimModeGroup"], startup_hands: ["section", "animation", "startupClockAnimModeGroup"], startup_index: ["section", "animation", "startupClockAnimModeGroup"],\n' +
+'  refresh: ["section", "updates", "updateMins"], refresh_extra: ["section", "updates", "updateMins"], loc_check: ["section", "location", "locCheckMins"], loc_trigger: ["section", "location", "locTriggerEnabled"],\n' +
+'  vibe: ["section", "other", "hourlyVibeSubOptions"], bt_vibe: ["section", "other", "btLostVibeGroup"], no_saver: ["section", "other", "batterySaverEnabled"]\n' +
 '};\n' +
+'function battFlash(el) {\n' +
+'  if (!el) return;\n' +
+'  var box = el.closest ? (el.closest(".field, .mode-btn-group-vertical, .checkbox-row, .slider-row, .subsection") || el) : el;\n' +
+'  try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { }\n' +
+'  box.classList.remove("batt-flash"); void box.offsetWidth; box.classList.add("batt-flash");\n' +
+'  window.setTimeout(function () { box.classList.remove("batt-flash"); }, 2000);\n' +
+'}\n' +
 'function battJump(id) {\n' +
 '  var t = BATT_JUMP[id]; closeBatteryModal(); if (!t) return;\n' +
-'  if (t[0] === "hands") { if (typeof openHandsPopup === "function") openHandsPopup(); return; }\n' +
-'  if (t[0] === "background" || t[0] === "border") { window.setTimeout(function () { openRelocPopup(t[0]); }, 60); return; }\n' +
-'  var body = document.getElementById("section-" + t[0]);\n' +
-'  if (body && body.style.display === "none") toggleSection(t[0]);\n' +
-'  var el = document.getElementById(t[1]) || body; if (!el) return;\n' +
-'  var box = el.closest ? (el.closest(".field, .mode-btn-group-vertical, .row") || el) : el;\n' +
 '  window.setTimeout(function () {\n' +
-'    el.scrollIntoView({ behavior: "smooth", block: "center" });\n' +
-'    box.classList.remove("batt-flash"); void box.offsetWidth; box.classList.add("batt-flash");\n' +
-'    window.setTimeout(function () { box.classList.remove("batt-flash"); }, 2000);\n' +
+'    if (t[0] === "hands") {\n' +
+'      openHandsPopup();\n' +
+// Hands: the effect is set per hand, so open the tab of the first hand that has it enabled.
+'      var tab = t[2] || "hour", names = [["hour", "Hour"], ["min", "Min"], ["sec", "Sec"]];\n' +
+'      if (!t[2]) for (var i = 0; i < names.length; i++) { var c = document.getElementById("he" + names[i][1] + t[1]); if (c && c.checked) { tab = names[i][0]; break; } }\n' +
+'      hpShow(tab);\n' +
+'      var tgt = t[2] ? document.getElementById("hpPane-shadow") : document.getElementById("he" + tab.charAt(0).toUpperCase() + tab.slice(1) + t[1]);\n' +
+'      window.setTimeout(function () { battFlash(tgt); }, 120);\n' +
+'      return;\n' +
+'    }\n' +
+'    if (t[0] === "background" || t[0] === "border") {\n' +
+'      openRelocPopup(t[0]);\n' +
+'      window.setTimeout(function () { var e = document.getElementById(t[1]); if (e && e.offsetParent === null) e = document.getElementById("rpBody"); battFlash(e); }, 160);\n' +
+'      return;\n' +
+'    }\n' +
+'    var body = document.getElementById("section-" + t[1]);\n' +
+'    if (body && body.style.display === "none") toggleSection(t[1]);\n' +
+'    window.setTimeout(function () { battFlash(document.getElementById(t[2]) || body); }, 80);\n' +
 '  }, 60);\n' +
 '}\n' +
 'function closeBatteryModal() { document.getElementById("batteryModal").className = "modal-overlay"; }\n' +

@@ -332,3 +332,13 @@ test('rain outlook ignores snow; precipitation outlook names the kind', () => {
   kind[4] = 0;
   assert.strictEqual(one(PRIM.PRIM_PLUGIN_TEXT, mk(precip, kind), 17).text, '70% in 4H');
 });
+
+test('without the Modern extras plugin its values show ERR; with it (but no data) they stay N/A', () => {
+  for (const [id, src] of [[PRIM.PRIM_PRESSURE_VALUE, 'atmosphere'], [PRIM.PRIM_DEW_POINT_TEXT, 'atmosphere'], [PRIM.PRIM_AQI_VALUE, 'air_quality'], [PRIM.PRIM_AURORA_KP, 'space']]) {
+    const missing = decode(slots.compile([id], [0], ctx({ extras: {} })).bytes)[0];
+    assert.strictEqual(missing.text, 'ERR', 'prim ' + id);
+    assert.strictEqual(missing.color, RED);
+    const installed = decode(slots.compile([id], [0], ctx({ extras: { [src]: 'Modern extras' } })).bytes)[0];
+    assert.strictEqual(installed.text, 'N/A', 'prim ' + id);
+  }
+});

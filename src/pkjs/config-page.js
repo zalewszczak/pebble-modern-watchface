@@ -185,6 +185,7 @@ function buildConfigHtml(current) {
   var isBitmapMarkerStyle = configState.isBitmapMarkerStyle;
   var bitmapCornerOverride = configState.bitmapCornerOverride;
   var indexMarginTables = require('./data/index-margins');
+  var colorLegends = require('./settings/color-legends');
   var indexMarginStored = (current.indexMargins || []).map(function (v) { return parseInt(v, 10); });
   var indexMarginFallback = indexMarginTables.forStyle(3) || [40, 40, 40, 40];
   var indexMarginInit = [0, 1, 2, 3].map(function (i) { return isNaN(indexMarginStored[i]) ? indexMarginFallback[i] : indexMarginStored[i]; });
@@ -347,7 +348,11 @@ configBattery.css(!(platform.bw || current.liveMode)) +
 configChangelog.css() +
 '  .slot-color-legend { margin-top:8px; font-size:12px; color:var(--text-muted); }' +
 '  .slot-color-legend .scl-bar { height:12px; border-radius:6px; border:1px solid var(--border-light); margin:4px 0 2px; }' +
-'  .slot-color-legend .scl-ends { display:flex; justify-content:space-between; gap:8px; font-size:11px; }' +
+'  .slot-color-legend .scl-title { margin-top:8px; font-weight:600; }' +
+'  .slot-color-legend .scl-labels { position:relative; height:16px; }' +
+'  .slot-color-legend .scl-labels span { position:absolute; top:0; font-size:11px; white-space:nowrap; }' +
+'  .slot-color-legend .scl-segs { display:flex; font-size:11px; }' +
+'  .slot-color-legend .scl-segs span { flex:1; text-align:center; }' +
 '  .donate-btn { padding: 6px 10px; font-size: 13px; font-weight: 700; color: #6b5a72; background: linear-gradient(135deg, #ffd6e0, #ffe8c2, #eaf6c8, #c8ecec, #d6d6f5, #ffd6e0); background-size: 300% 300%; animation: donateGradientShift 18s ease-in-out infinite; border: none; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }' +
 '  @keyframes donateGradientShift { 0% { background-position: 0% 50%; } 25% { background-position: 50% 100%; } 50% { background-position: 100% 50%; } 75% { background-position: 50% 0%; } 100% { background-position: 0% 50%; } }' +
 '  .donate-btn:active { filter: brightness(0.94); }' +
@@ -488,7 +493,7 @@ configChangelog.css() +
 '  .donate-header-content { position: relative; z-index: 2; text-align: center; }' +
 '  .donate-header-title { font-family: monospace; font-size: 19px; font-weight: 800; letter-spacing: .3px; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.35); }' +
 '  .donate-header-subtitle { margin-top: 3px; font-size: 11px; color: rgba(255,255,255,.72); }' +
-'  #handsModal .modal-box { height: 92vh; max-height: 92vh; }' +
+'  #handsModal .modal-box, #relocModal .modal-box { height: 92vh; max-height: 92vh; }' +
 '  .hp-preview { flex: 0 0 auto; display: flex; justify-content: center; margin: 2px 0 8px; }' +
 '  .hp-preview canvas { height: 20vh; width: auto; max-width: 70%; border: 1px solid var(--border); border-radius: ' + (platform.round ? '50%' : '8px') + '; background: #000; }' +
 '  .hp-tabs { flex-wrap: nowrap; flex: 0 0 auto; margin-bottom: 6px; }' +
@@ -727,6 +732,7 @@ configChangelog.modalHtml() +
 '    <select id="slotEditContent" onchange="onSlotEditContentChange()">' + cornerContentOptionsHtml(0) + '</select>' +
 '    <div class="primitive-strip" id="slotEditPrimitives" style="display:none !important;"></div>' +
 '    <div class="perm-warning" id="slotEditPermWarn" style="display:none;"></div>' +
+'    <div class="perm-warning" id="slotEditExtrasWarn" style="display:none;"></div>' +
 '    <div class="help" id="slotEditCategoryHelp" style="display:none;">Shows the time-zone option used for the selected location. Daylight saving rules may vary by location.</div>' +
 '    </div>' +
 '    <div id="slotEditCustomPrimsSection" style="display:none;">' +
@@ -1072,6 +1078,7 @@ configStylesMore.moreStylesModalHtml() +
 '      <button type="button" class="slot-btn slot-middle-right-l1" id="slotBtn-middleRightLine1" onclick="openSlotEditor(\'middleRightLine1\')"></button>' +
 '      <button type="button" class="slot-btn slot-middle-right-l2" id="slotBtn-middleRightLine2" onclick="openSlotEditor(\'middleRightLine2\')"></button>' +
 '    </div>' +
+'    <div class="perm-warning" id="extrasNotice" style="display:none;"></div>' +
 '    <div class="slot-legend" id="slotShakeLegend" style="display:none;"><span class="slot-legend-sample">&nbsp;&nbsp;&nbsp;</span> Complications with an orange dashed border are hidden until you shake the watch.</div>' +
 
 '    <div class="checkbox-row" id="bitmapCornerOverrideRow" style="margin-top:12px;' + ((isBitmapMarkerStyle && markerStyleNum !== 5) ? '' : ' display:none;') + '">' +
@@ -2279,6 +2286,33 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  if (chips && chips.length) return chips.map(function (c) { return (c.kind === "icon" && c.text !== "LOGO") ? "(i)" : c.text; }).join("");' +
 '  return slotIconLabels(CORNER_PREVIEW_LABELS[idNum] || "");' +
 '}' +
+'var EXTRAS_NEED = { 34: ["atmosphere", "Pressure"], 37: ["atmosphere", "Dew point"], 36: ["air_quality", "Air quality"], 84: ["space", "Aurora Kp"], 83: ["space", "ISS pass"] };' +
+'function extrasMissingLabel(contentId) {' +
+'  var need = EXTRAS_NEED[contentId];' +
+'  if (!need || typeof PLUGIN_INFO === "undefined") return "";' +
+'  var have = PLUGIN_INFO.extras || {};' +
+'  return have[need[0]] ? "" : need[1];' +
+'}' +
+'function extrasWarnText(labels) {' +
+'  return "The \\"Modern extras\\" plugin data source is needed for " + labels.join(", ") + ". It is not installed, so " + (labels.length > 1 ? "these complications show" : "this complication shows") + " ERR on the watch.";' +
+'}' +
+'function refreshExtrasNotice() {' +
+'  var el = document.getElementById("extrasNotice"); if (!el) return;' +
+'  var labels = [];' +
+'  Object.keys(SLOT_DEFS).forEach(function (key) {' +
+'    var v = parseInt((document.getElementById(SLOT_DEFS[key].contentId) || {}).value, 10);' +
+'    var l = extrasMissingLabel(v);' +
+'    if (l && labels.indexOf(l) < 0) labels.push(l);' +
+'  });' +
+'  el.style.display = labels.length ? "" : "none";' +
+'  el.textContent = labels.length ? extrasWarnText(labels) : "";' +
+'}' +
+'function refreshSlotExtrasWarn() {' +
+'  var el = document.getElementById("slotEditExtrasWarn"); if (!el) return;' +
+'  var l = extrasMissingLabel(parseInt(document.getElementById("slotEditContent").value, 10));' +
+'  el.style.display = l ? "" : "none";' +
+'  el.textContent = l ? extrasWarnText([l]) : "";' +
+'}' +
 'function renderSlotPicker() {' +
 '  var avail = computeSlotAvailability();' +
 '  var anyShake = false;' +
@@ -2310,29 +2344,37 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  }' +
 '  var legendEl = document.getElementById("slotShakeLegend");' +
 '  if (legendEl) legendEl.style.display = anyShake ? "" : "none";' +
+'  refreshExtrasNotice();' +
 '}' +
 'function setSlotEditorColorGroupVisibility(contentVal) {' +
 '  var customOn = document.getElementById("slotEditCustomPrimsToggle").checked;' +
 '  document.getElementById("slotEditColorGroup").style.display = (contentVal === "0" && !customOn) ? "none" : "flex";' +
 '}' +
-'var SLOT_LEGEND_SEVEN = "linear-gradient(90deg,#40e0d0,#add8e6,#00c800,#ffdc00,#ff8c00,#dc1414,#9400d3)";' +
-'var SLOT_LEGEND_DEFS = [' +
-'  { ids: [12,22,23,24,21,25,26,27,28,29,30,98,99,19,105,106], title: "Progress of the year", bar: SLOT_LEGEND_SEVEN, ends: ["1 Jan", "31 Dec"] },' +
-'  { ids: [18,63,43,42,101,104], title: "Time of day", bar: "linear-gradient(90deg,#000,#fff,#fff,#000)", ends: ["Night: black", "Day: white (blends over the hour around sunrise/sunset)"] },' +
-'  { ids: [64,65,66,67,68,69,70,71,72], title: "Value of the number", bar: "linear-gradient(90deg,#fff,#000)", ends: ["Lowest: white", "Highest: black"] },' +
-'  { ids: [1,100], title: "Heart rate", bar: "linear-gradient(90deg,#ff69b4 0%,#dc1414 33%,#9400d3 100%)", ends: ["60 bpm or less: pink", "120: red", "180+: violet"] },' +
-'  { ids: [3,10,228,230,17,41,102,103,236,112,113], title: "Charge / progress", bar: "linear-gradient(90deg,#dc1414,#00c800)", ends: ["0%: red", "100%: green (charging battery is green)"] },' +
-'  { ids: [40], title: "Restful sleep", bar: "linear-gradient(90deg,#9400d3,#dc1414,#ff8c00,#ffdc00,#00c800,#add8e6,#40e0d0)", ends: ["Little: violet", "Plenty: turquoise"] },' +
-'  { ids: [96,97], title: "Age of the weather data", bar: "linear-gradient(90deg,#fff,#dc1414)", ends: ["Just updated: white", "2 h or older: red"] }' +
-'];' +
+'var SLOT_LEGEND_DEFS = ' + JSON.stringify(colorLegends.defs) + ';' +
+'function slotLegendBarHtml(def) {' +
+'  var css, i;' +
+'  if (def.segs) {' +
+'    var n = def.segs.length, parts = [];' +
+'    for (i = 0; i < n; i++) parts.push(def.segs[i][0] + " " + (i * 100 / n) + "% " + ((i + 1) * 100 / n) + "%");' +
+'    css = "linear-gradient(90deg," + parts.join(",") + ")";' +
+'  } else {' +
+'    css = "linear-gradient(90deg," + def.grad.map(function (g) { return g[1] + " " + Math.round(g[0] * 100) + "%"; }).join(",") + ")";' +
+'  }' +
+'  var html = "<div class=\\"scl-title\\">" + esc(def.title) + "</div><div class=\\"scl-bar\\" style=\\"background:" + css + "\\"></div>";' +
+'  if (def.segs) {' +
+'    html += "<div class=\\"scl-segs\\">" + def.segs.map(function (s) { return "<span>" + esc(s[1]) + "</span>"; }).join("") + "</div>";' +
+'  } else {' +
+'    html += "<div class=\\"scl-labels\\">" + def.labels.map(function (l) { return "<span style=\\"left:" + (l[0] * 100) + "%;transform:translateX(-" + (l[0] * 100) + "%)\\">" + esc(l[1]) + "</span>"; }).join("") + "</div>";' +
+'  }' +
+'  return html;' +
+'}' +
 'function slotColorLegendUpdate() {' +
 '  var el = document.getElementById("slotColorLegend"); if (!el) return;' +
 '  var cv = parseInt((document.getElementById("slotEditContent") || {}).value, 10);' +
-'  var def = null;' +
-'  for (var i = 0; i < SLOT_LEGEND_DEFS.length && !def; i++) if (SLOT_LEGEND_DEFS[i].ids.indexOf(cv) >= 0) def = SLOT_LEGEND_DEFS[i];' +
-'  if (SLOT_EDITOR_DRAFT_COLOR !== 3 || !def) { el.style.display = "none"; el.innerHTML = ""; return; }' +
+'  var defs = SLOT_LEGEND_DEFS.filter(function (d) { return d.ids.indexOf(cv) >= 0; });' +
+'  if (SLOT_EDITOR_DRAFT_COLOR !== 3 || !defs.length) { el.style.display = "none"; el.innerHTML = ""; return; }' +
 '  el.style.display = "";' +
-'  el.innerHTML = "<b>COLOR legend: " + def.title + "</b><div class=\'scl-bar\' style=\'background:" + def.bar + "\'></div><div class=\'scl-ends\'>" + def.ends.map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("") + "</div>";' +
+'  el.innerHTML = "<b>COLOR legend</b>" + defs.map(slotLegendBarHtml).join("");' +
 '}' +
 'function setSlotEditorColorButtons(value) {' +
 '  SLOT_EDITOR_DRAFT_COLOR = parseInt(value, 10) || 0;' +
@@ -2347,6 +2389,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  renderSlotEditPreview();' +
 '}' +
 'function onSlotEditContentChange() {' +
+'  window.setTimeout(refreshSlotExtrasWarn, 0);' +
 '  pluginResolveContentSelect(document.getElementById("slotEditContent"));' +'  pluginSyncLine(document.getElementById("slotEditContent"));' +
 '  var contentVal = document.getElementById("slotEditContent").value;' +
 '  setSlotEditorColorGroupVisibility(contentVal);' +
@@ -2392,6 +2435,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  if (!has) document.getElementById("slotEditOdd").checked = false;' +
 '}' +
 'function openSlotEditor(slotKey) {' +
+'  window.setTimeout(refreshSlotExtrasWarn, 50);' +
 '  var def = SLOT_DEFS[slotKey];' +
 '  if (!def) return;' +
 '  CURRENT_SLOT_KEY = slotKey;' +
