@@ -681,7 +681,9 @@ module.exports =
 '  var cx = w / 2, cy = h / 2;' +
 '  var scale = w / BG_W;' +
 '  var markerStyle = parseInt(document.getElementById("bigAnalogMarkerStyle").value, 10);' +
-'  if (!isBitmapMarkerStyleId(markerStyle)) {' +
+'  if (previewHandsOnly) {' +
+'    /* thumbnail: hands only, no indices */' +
+'  } else if (!isBitmapMarkerStyleId(markerStyle)) {' +
 '    var secCfg = readCustomMarkerConfig("sec"), hourCfg = readCustomMarkerConfig("hour");' +
 '    drawMarkerRing(ctx, cx, cy, w, h, secCfg, 60, 5, colors);' +
 '    drawMarkerRing(ctx, cx, cy, w, h, hourCfg, 12, 0, colors);' +
@@ -729,13 +731,39 @@ module.exports =
 '  }' +
 '  return img;' +
 '}' +
+// Day/night colors as the plain clock would pick them (what the simple preview shows).
+'function plainPreviewColors() {' +
+'  var nightActive = document.getElementById("nightEnabled").checked && isNightNowApprox();' +
+'  return nightActive ? nightColors() : dayColors();' +
+'}' +
+// "Day/night colors from picture brightness": bright pictures use the day colors, dark ones the night colors.
+'function previewPictureIsBright() {' +
+'  var pb = document.getElementById("usePluginBg"), cb = document.getElementById("useCustomBg");' +
+'  var auto = (pb && pb.checked && (document.getElementById("pluginBgAutoScheme") || {}).checked) || (cb && cb.checked && (document.getElementById("bgAutoScheme") || {}).checked);' +
+'  if (!auto) return null;' +
+'  var src = null;' +
+'  try { src = bgActiveSource(); } catch (e) { }' +
+'  if (!src) return null;' +
+'  try {' +
+'    var c = document.createElement("canvas"); c.width = 16; c.height = 16;' +
+'    var x = c.getContext("2d"); x.drawImage(src, 0, 0, 16, 16);' +
+'    var d = x.getImageData(0, 0, 16, 16).data, sum = 0;' +
+'    for (var i = 0; i < d.length; i += 4) sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];' +
+'    return sum / 256 >= 110;' +
+'  } catch (e) { return null; }' +
+'}' +
+'function realPreviewColors() {' +
+'  var bright = previewPictureIsBright();' +
+'  if (bright === null) return plainPreviewColors();' +
+'  return bright ? dayColors() : nightColors();' +
+'}' +
 'function updatePreview() {' +
 '  if (typeof CURRENT_SLOT_KEY !== "undefined" && CURRENT_SLOT_KEY && typeof renderSlotEditPreview === "function") { try { renderSlotEditPreview(); } catch (e) {} }' +
 '  if (typeof hpBeforePreview === "function") hpBeforePreview();' +
 '  var canvas = document.getElementById("previewCanvas");' +
 '  if (!canvas || !canvas.getContext) return;' +
-'  var nightActive = document.getElementById("nightEnabled").checked && isNightNowApprox();' +
-'  var activeColors = nightActive ? nightColors() : dayColors();' +
+'  var activeColors = realPreviewColors();' +
+'  previewSimple = false;' +
 '  renderPreviewInto(canvas, activeColors);' +
 '  if (typeof hpDrawPreview === "function") hpDrawPreview(activeColors);' +
 '  if (typeof rpDrawPreview === "function") rpDrawPreview(activeColors);' +
@@ -752,8 +780,7 @@ module.exports =
 
 '  ctx.fillStyle = colors.bg;' +
 '  ctx.fillRect(0, 0, w, h);' +
-'  drawCustomBackgroundPreview(ctx, w, h);' +
-'  drawWeatherBorderPreview(ctx, w, h);' +
+'  if (!previewSimple) { drawCustomBackgroundPreview(ctx, w, h); drawWeatherBorderPreview(ctx, w, h); }' +
 '  var markerStyleVal = document.getElementById("bigAnalogMarkerStyle").value;' +
 '  var markerStyleInt = parseInt(markerStyleVal, 10);' +
 '  var markerTint = colors.text;' +
@@ -763,9 +790,9 @@ module.exports =
 '    var bgLum = bgRgb ? (0.3 * bgRgb.r + 0.59 * bgRgb.g + 0.11 * bgRgb.b) : 0;' +
 '    markerTint = bgLum > 127 ? "#000000" : "#FFFFFF";' +
 '  }' +
-'  var markerImageDrawn = isBitmapMarkerStyleId(markerStyleInt) && drawTintedMarkerBitmap(ctx, markerStyleVal, w, h, markerTint);' +
+'  var markerImageDrawn = !previewHandsOnly && isBitmapMarkerStyleId(markerStyleInt) && drawTintedMarkerBitmap(ctx, markerStyleVal, w, h, markerTint);' +
 '  drawBigAnalogPreview(ctx, colors, now, showSeconds, w, h, markerImageDrawn);' +
-'  drawCornersAndEdges(ctx, w, h, colors, h);' +
+'  if (!previewHandsOnly) drawCornersAndEdges(ctx, w, h, colors, h);' +
 '  if (typeof SCREEN_BW !== "undefined" && SCREEN_BW) {' +
 '    try {' +
 '      var id = ctx.getImageData(0, 0, w, h), d = id.data;' +

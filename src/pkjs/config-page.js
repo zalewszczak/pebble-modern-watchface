@@ -495,6 +495,8 @@ configChangelog.css() +
 '  .donate-header-subtitle { margin-top: 3px; font-size: 11px; color: rgba(255,255,255,.72); }' +
 '  #handsModal .modal-box, #relocModal .modal-box { height: 92vh; max-height: 92vh; }' +
 '  .hp-preview { flex: 0 0 auto; display: flex; justify-content: center; margin: 2px 0 8px; }' +
+'  .hp-preview { gap: 12px; align-items: center; }' +
+'  .pv-switch { flex: 0 0 auto; }' +
 '  .hp-preview canvas { height: 20vh; width: auto; max-width: 70%; border: 1px solid var(--border); border-radius: ' + (platform.round ? '50%' : '8px') + '; background: #000; }' +
 '  .hp-tabs { flex-wrap: nowrap; flex: 0 0 auto; margin-bottom: 6px; }' +
 '  .hp-tabs .mode-btn { flex: 1 1 auto; min-width: 0; padding: 9px 2px; font-size: 10px; letter-spacing: 0; white-space: nowrap; }' +
@@ -800,7 +802,7 @@ configMarkerPopup.popupHtml(current) +
 '<div class="modal-overlay" id="relocModal" onclick="if (event.target === this) cancelRelocPopup();">' +
 '  <div class="modal-box">' +
 '    <div class="modal-title" id="rpTitle">Style</div>' +
-'    <div class="hp-preview"><canvas id="rpPreviewCanvas" width="176" height="' + Math.round(176 * platform.h / platform.w) + '"></canvas></div>' +
+'    <div class="hp-preview"><canvas id="rpPreviewCanvas" width="176" height="' + Math.round(176 * platform.h / platform.w) + '"></canvas>' + '<label class="wc-switch pv-switch" title="Simple preview / realistic preview: the realistic one also shows the background picture, border and automatic day/night colors"><input type="checkbox" class="pv-mode-input" checked onchange="onPreviewModeToggle(this.checked)"><span class="wc-track"><span class="wc-ico wc-ico-phone" aria-label="Simple preview">&#9711;</span><span class="wc-ico wc-ico-watch" aria-label="Realistic preview">&#127748;</span><span class="wc-knob"></span></span></label>' + '</div>' +
 '    <div class="modal-scroll-body" id="rpBody"></div>' +
 '    <div class="modal-footer">' +
 '      <button type="button" class="modal-confirm-btn" onclick="saveRelocPopup()">Save</button>' +
@@ -813,7 +815,7 @@ configBackground.backgroundModalHtml() +
 '<div class="modal-overlay" id="handsModal" onclick="if (event.target === this) cancelHandsPopup();">' +
 '  <div class="modal-box">' +
 '    <div class="modal-title">Hands style</div>' +
-'    <div class="hp-preview"><canvas id="hpPreviewCanvas" width="176" height="' + Math.round(176 * platform.h / platform.w) + '"></canvas></div>' +
+'    <div class="hp-preview"><canvas id="hpPreviewCanvas" width="176" height="' + Math.round(176 * platform.h / platform.w) + '"></canvas>' + '<label class="wc-switch pv-switch" title="Simple preview / realistic preview: the realistic one also shows the background picture, border and automatic day/night colors"><input type="checkbox" class="pv-mode-input" checked onchange="onPreviewModeToggle(this.checked)"><span class="wc-track"><span class="wc-ico wc-ico-phone" aria-label="Simple preview">&#9711;</span><span class="wc-ico wc-ico-watch" aria-label="Realistic preview">&#127748;</span><span class="wc-knob"></span></span></label>' + '</div>' +
 '    <div class="mode-btn-group hp-tabs" id="hpTabs">' +
 '      <button type="button" class="mode-btn active" data-tab="preset" onclick="hpShow(\'preset\')">PRESET</button>' +
 '      <button type="button" class="mode-btn" data-tab="hour" onclick="hpShow(\'hour\')">HOUR</button>' +
@@ -1257,10 +1259,10 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '          <button type="button" class="help-btn" id="watchColorInfoBtn" aria-label="About the phone and watch screen switch" onclick="toggleHelp(\'watchColorNote\')">i</button>' +
 '        </div>' +
 '        <div class="help" id="watchColorNote" style="display:none; margin:0 0 6px;">Previews are toned down to match how the Pebble screen shows colors (muted, low contrast). Only the previews change, not your colors.</div>' +
-'        <div class="mode-btn-group" id="colorPresetSchemeGroup" style="margin:0 0 8px; flex:0 0 auto;">' +
+'        <div style="display:flex; align-items:center; gap:10px; margin:0 0 8px; flex:0 0 auto;"><div class="mode-btn-group" id="colorPresetSchemeGroup" style="margin:0; flex:1 1 auto;">' +
 '          <button type="button" class="mode-btn active" data-scheme="day" onclick="setColorPresetScheme(\'day\')">&#9728; Day</button>' +
 '          <button type="button" class="mode-btn" data-scheme="night" onclick="setColorPresetScheme(\'night\')">&#9790; Night</button>' +
-'        </div>' +
+'        </div>' + '<label class="wc-switch pv-switch" title="Simple preview / realistic preview: the realistic one also shows the background picture, border and automatic day/night colors"><input type="checkbox" class="pv-mode-input" checked onchange="onPreviewModeToggle(this.checked)"><span class="wc-track"><span class="wc-ico wc-ico-phone" aria-label="Simple preview">&#9711;</span><span class="wc-ico wc-ico-watch" aria-label="Realistic preview">&#127748;</span><span class="wc-knob"></span></span></label>' + '</div>' +
 '        <div class="modal-scroll-body" id="colorPresetPickerGrid"></div>' +
 '        <div class="checkbox-row" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">' +
 '          <input type="checkbox" id="showAllColorPresets" onchange="onShowAllColorPresetsToggle()">' +
@@ -2980,7 +2982,17 @@ configPlugins.pluginScript(current, platform.suffix) +
 'function refreshHandsSubsectionPreview() {' +
 '  var n = computeHandStylePresetNumber();' +
 '  var img = n ? HAND_STYLE_IMAGES[String(n)] : null;' +
-'  setPreviewThumbnail("subsecpreview-hands", img ? (\'<img src="\' + img + \'" alt="">\') : "");' +
+'  if (img) setPreviewThumbnail("subsecpreview-hands", \'<img src="\' + img + \'" alt="">\');' +
+'  else {' +
+'    var hostEl = document.getElementById("subsecpreview-hands");' +
+'    if (hostEl) {' +
+'      var hc = document.getElementById("handsThumbCanvas");' +
+'      if (!hc) { hostEl.innerHTML = \'<canvas id="handsThumbCanvas" width="64" height="\' + Math.round(64 * BG_H / BG_W) + \'" style="width:100%;height:auto;' + (platform.round ? 'border-radius:50%;' : '') + '"></canvas>\'; hc = document.getElementById("handsThumbCanvas"); }' +
+'      previewSimple = true; previewHandsOnly = true;' +
+'      try { renderPreviewInto(hc, plainPreviewColors()); } catch (e) { }' +
+'      previewSimple = false; previewHandsOnly = false;' +
+'    }' +
+'  }' +
 '  var title = n ? HAND_PRESETS[String(n)].title : "Custom";' +
 '  var anyShadow = ["hour", "min", "sec"].some(function (kind) {' +
 '    var el = document.getElementById(heHiddenPrefix(kind) + "ShadowEnabled");' +
@@ -3516,10 +3528,24 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '  });' +
 '}' +
 'function hpBeforePreview() { if (hpOpen) { hpSyncToHidden(); updateHandStyleButtonLabel(); refreshEditButtonLabels(); } }' +
+'var PREVIEW_REALISTIC = true;' +
+'try { PREVIEW_REALISTIC = localStorage.getItem("modernPreviewRealistic") !== "0"; } catch (e) { }' +
+'var previewSimple = false, previewHandsOnly = false;' +
+'function onPreviewModeToggle(on) {' +
+'  PREVIEW_REALISTIC = !!on;' +
+'  try { localStorage.setItem("modernPreviewRealistic", on ? "1" : "0"); } catch (e) { }' +
+'  syncPreviewModeSwitches();' +
+'  updatePreview();' +
+'  var m = document.getElementById("colorPresetPickerModal");' +
+'  if (m && m.className.indexOf("open") >= 0) renderColorPresetGrid();' +
+'}' +
+'function syncPreviewModeSwitches() {' +
+'  Array.prototype.forEach.call(document.getElementsByClassName("pv-mode-input"), function (e) { e.checked = PREVIEW_REALISTIC; });' +
+'}' +
 'function hpDrawPreview(colors) {' +
 '  if (!hpOpen) return;' +
 '  var cv = document.getElementById("hpPreviewCanvas");' +
-'  if (cv) { previewForceSeconds = (hpTab === "sec"); renderPreviewInto(cv, colors); previewForceSeconds = false; }' +
+'  if (cv) { previewForceSeconds = (hpTab === "sec"); previewSimple = !PREVIEW_REALISTIC; renderPreviewInto(cv, PREVIEW_REALISTIC ? colors : plainPreviewColors()); previewSimple = false; previewForceSeconds = false; }' +
 '}' +
 'function hpShow(tab) {' +
 '  hpTab = tab;' +
@@ -3641,7 +3667,7 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 'function rpDrawPreview(colors) {' +
 '  if (!RP.kind) return;' +
 '  var cv = document.getElementById("rpPreviewCanvas");' +
-'  if (cv) renderPreviewInto(cv, colors);' +
+'  if (cv) { previewSimple = !PREVIEW_REALISTIC; renderPreviewInto(cv, PREVIEW_REALISTIC ? colors : plainPreviewColors()); previewSimple = false; }' +
 '}' +
 'function copyHandConfig(kind) {' +
 '  var srcHp = heHiddenPrefix(HAND_COPY_SOURCE[kind]);' +
@@ -3956,7 +3982,7 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '  function step() {' +
 '    if (token !== COLOR_PICKER_TOKEN) return;' +
 '    var end = Math.min(idx + 4, canvases.length);' +
-'    for (; idx < end; idx++) { try { renderPreviewInto(canvases[idx], items[idx].c); if (WATCH_COLOR_VIEW) applyWatchLook(canvases[idx]); } catch (e) { } }' +
+'    for (; idx < end; idx++) { try { previewSimple = !PREVIEW_REALISTIC; renderPreviewInto(canvases[idx], items[idx].c); previewSimple = false; if (WATCH_COLOR_VIEW) applyWatchLook(canvases[idx]); } catch (e) { } }' +
 '    if (idx < canvases.length) later(step);' +
 '    else if (COLOR_PICKER_ON_DONE) { var cb = COLOR_PICKER_ON_DONE; COLOR_PICKER_ON_DONE = null; cb(); }' +
 '  }' +

@@ -37,6 +37,8 @@ module.exports = [
     'Missing extras plugin: ERR plus a warning',
     'Image cycling only on the IMAGE tab',
     'Plugin picture shown in the popup preview',
+    'Hands style button shows its hands',
+    'Simple / realistic preview switch in popups',
     'Chimes bell only on watches with a speaker',
     'Watch-screen colors toggle in scheme picker',
     'Indices scale down with bottom notification',
