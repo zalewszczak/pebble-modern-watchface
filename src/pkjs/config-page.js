@@ -324,7 +324,7 @@ configPresetSchedule.css +
 '  .color-preset-chevron { font-size: 24px; font-weight: 700; opacity: 0.5; flex-shrink: 0; }' +
 '  .color-picker-box { padding: 12px; }' +
 '  .cs-grid { display: grid; gap: 8px; padding: 2px; }' +
-'  .cs-cell { display: flex; flex-direction: column; min-width: 0; padding: 0; text-align: left; overflow: hidden; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; }' +
+'  .cs-cell { display: flex; flex-direction: column; min-width: 0; padding: 0; text-align: left; overflow: hidden; background: var(--cs-tile, var(--card-bg)); border: 1px solid var(--cs-tile-border, var(--border)); border-radius: 8px; }' +
 '  .cs-cell.selected { border: 2px solid #ff9200; box-shadow: inset 0 2px 4px rgba(0,0,0,0.35); }' +
 '  .cs-thumb { display: block; width: 100%; height: auto; background: #000; }' +
 '  .cs-caption { display: flex; flex-direction: column; flex: 1 1 auto; padding: 4px 5px 5px; }' +
@@ -3922,6 +3922,8 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '  var gridHost = document.getElementById("colorPresetPickerGrid");' +
 '  var darkGrid = CURRENT_PRESET_SCHEME === "night";' +
 '  gridHost.style.background = darkGrid ? "#15161a" : "#f3f3f1";' +
+'  gridHost.style.setProperty("--cs-tile", darkGrid ? "#15161a" : "#f3f3f1");' +
+'  gridHost.style.setProperty("--cs-tile-border", darkGrid ? "#33353c" : "#d4d4d0");' +
 '  gridHost.style.borderRadius = "10px";' +
 '  gridHost.style.transition = "background 260ms";' +
 '  var scheme = CURRENT_PRESET_SCHEME;' +

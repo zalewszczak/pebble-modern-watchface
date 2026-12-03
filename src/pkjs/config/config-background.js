@@ -531,6 +531,11 @@ var CLIENT_BODY =
 '    }\n' +
 '    return wimg || null;\n' +
 '  }\n' +
+'  var pbox0 = bgEl("usePluginBg");\n' +
+'  if (pbox0 && pbox0.checked) {\n' +
+'    var pcv0 = bgEl("pluginBgOutCanvas");\n' +
+'    return (pcv0 && pcv0.width > 0 && PLUGIN_PREV.key) ? pcv0 : null;\n' +
+'  }\n' +
 '  var box = bgEl("useCustomBg");\n' +
 '  if (!box || !box.checked) return null;\n' +
 '  var s = bgParseSource();\n' +
@@ -608,6 +613,11 @@ var CLIENT_BODY =
 '  if (asel) asel.disabled = !(box && box.checked && sel.kind === "u");\n' +
 '  if (arow) arow.style.opacity = (asel && asel.disabled) ? "0.5" : "";\n' +
 '  if (crow) crow.style.opacity = (csel && csel.disabled) ? "0.5" : "";\n' +
+'  var imageTab = !!(box && box.checked);\n' +
+'  if (crow) crow.style.display = imageTab ? "" : "none";\n' +
+'  if (arow) arow.style.display = imageTab ? "" : "none";\n' +
+'  var cwarn = bgEl("bgCustomSchemeWarn");\n' +
+'  if (cwarn && !imageTab) cwarn.style.display = "none";\n' +
 '  var pbx = bgEl("bgPresetBox"), cbx = bgEl("bgCustomBox"), kg = bgEl("bgKindGroup");\n' +
 '  if (pbx) pbx.style.display = sel.kind === "p" ? "" : "none";\n' +
 '  if (cbx && kg) cbx.style.display = sel.kind === "u" ? "" : "none";\n' +
@@ -703,6 +713,7 @@ var CLIENT_BODY =
 '  octx.putImageData(od, 0, 0);\n' +
 '  bgEl("pluginBgOutLabel").textContent = "On the watch (" + r.w + "x" + r.h + ")";\n' +
 '  try { refreshBackgroundSubsectionPreview(); } catch (e) {}\n' +
+'  try { updatePreview(); } catch (e) {}\n' +
 '}\n' +
 'function bgRefresh() {\n' +
 '  bgSyncUi();\n' +
