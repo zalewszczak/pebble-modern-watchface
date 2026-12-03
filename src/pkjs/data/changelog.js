@@ -4,6 +4,9 @@
 // identical to package.json -- tests/pkjs/changelog.test.js checks that) and add short bullets while you work.
 // Keep every bullet to a few words. The version at index 0 is what the NEW! button pulses for.
 module.exports = [
+  { version: '4.0.10', items: [
+    'Hands: Outline and its color are one dropdown (Off option)'
+  ] },
   { version: '4.0.9', items: [
     'Color scheme picker with live watch previews',
     'Rain outlook shortened (3H, 2D)',

@@ -153,7 +153,7 @@ function script(platform, primitiveSequences) {
 'var BATT_JUMP = {\n' +
 // [place, element id, optional hint]. place = a section id, or a popup: hands / background / border.
 '  seconds: ["section", "style", "showSecondsRow"],\n' +
-'  hand_translucent: ["hands", "Translucent"], hand_outline: ["hands", "OutlineEnabled"], hand_hollow: ["hands", "Hollow"], hand_shadow: ["hands", "ShadowEnabled", "shadow"],\n' +
+'  hand_translucent: ["hands", "Translucent"], hand_outline: ["hands", "OutlineColor"], hand_hollow: ["hands", "Hollow"], hand_shadow: ["hands", "ShadowEnabled", "shadow"],\n' +
 '  bg_image: ["background", "bgKindGroup"], bg_translucent: ["background", "bgTranslucentRow"], bg_nocache: ["background", "pluginBgCache"],\n' +
 '  border: ["border", "borderSourceGroup"],\n' +
 '  complications: ["section", "corners", "slotPickerDiagram"], health: ["section", "corners", "slotPickerDiagram"], compass: ["section", "corners", "slotPickerDiagram"],\n' +

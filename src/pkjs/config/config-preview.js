@@ -466,8 +466,8 @@ module.exports =
 '    middleOffset: num("MiddleOffset", 0) * scale,' +
 '    secondaryWidth: num("SecondaryWidth", 6) * scale,' +
 '    color: str("Color", "0"),' +
-'    outlineEnabled: bool("OutlineEnabled"),' +
-'    outlineColor: str("OutlineColor", "0"),' +
+'    outlineEnabled: (prefix === hePopupPrefix(kind)) ? str("OutlineColor", "off") !== "off" : bool("OutlineEnabled"),' +
+'    outlineColor: str("OutlineColor", "0") === "off" ? "0" : str("OutlineColor", "0"),' +
 '    translucent: bool("Translucent"),' +
 '    shadowEnabled: bool("ShadowEnabled"),' +
 '    shadowDistance: num("ShadowDistance", 2) * scale,' +

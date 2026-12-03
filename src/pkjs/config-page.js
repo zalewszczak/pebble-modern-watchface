@@ -2885,7 +2885,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '}' +
 
 'var HE_FIELDS = ["Style", "Width", "Length", "BackOffset", "MiddleOffset", "SecondaryWidth", "Color", "OutlineEnabled", "OutlineColor", "Translucent", "ShadowEnabled", "ShadowDistance", "Hollow", "HollowThickness"];' +
-'var HE_CHECKBOX_FIELDS = ["OutlineEnabled", "Translucent", "ShadowEnabled", "Hollow"];' +
+'var HE_CHECKBOX_FIELDS = ["Translucent", "ShadowEnabled", "Hollow"];' +
 'var HAND_STYLES_WITH_MIDDLE = ["3", "4", "5", "6", "7", "8", "9", "10"];' +
 'var HAND_STYLES_WITH_SECONDARY = ["3", "4", "5", "6", "7", "9", "10"];' +
 'var HAND_COPY_SOURCE = { hour: "min", min: "hour", sec: "min" };' +
@@ -3506,6 +3506,8 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '  HE_FIELDS.forEach(function (f) {' +
 '    var hidden = document.getElementById(hp + f), popupEl = document.getElementById(p + f);' +
 '    if (!hidden || !popupEl) return;' +
+// The popup has ONE Outline dropdown (Off / Main / Accent / Background); the stored settings stay enabled flag + colour.
+'    if (f === "OutlineColor") { var oe = document.getElementById(hp + "OutlineEnabled"); popupEl.value = (oe && oe.value === "true") ? hidden.value : "off"; return; }' +
 '    if (HE_CHECKBOX_FIELDS.indexOf(f) !== -1) { popupEl.checked = hidden.value === "true"; } else { popupEl.value = hidden.value; }' +
 '  });' +
 '  updateHandValLabels(kind);' +
@@ -3522,7 +3524,10 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '    var hp = heHiddenPrefix(kind), p = hePopupPrefix(kind);' +
 '    HE_FIELDS.forEach(function (f) {' +
 '      var hidden = document.getElementById(hp + f), popupEl = document.getElementById(p + f);' +
-'      if (!hidden || !popupEl) return;' +
+'      if (!hidden) return;' +
+'      if (f === "OutlineEnabled") { var oc = document.getElementById(p + "OutlineColor"); if (oc) hidden.value = String(oc.value !== "off"); return; }' +
+'      if (!popupEl) return;' +
+'      if (f === "OutlineColor") { if (popupEl.value !== "off") hidden.value = popupEl.value; return; }' +
 '      hidden.value = (HE_CHECKBOX_FIELDS.indexOf(f) !== -1) ? String(popupEl.checked) : popupEl.value;' +
 '    });' +
 '  });' +
@@ -3676,6 +3681,7 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '    var src = document.getElementById(srcHp + f);' +
 '    var dst = document.getElementById(p + f);' +
 '    if (!src || !dst) return;' +
+'    if (f === "OutlineColor") { var so = document.getElementById(srcHp + "OutlineEnabled"); dst.value = (so && so.value === "true") ? src.value : "off"; return; }' +
 '    if (HE_CHECKBOX_FIELDS.indexOf(f) !== -1) { dst.checked = src.value === "true"; } else { dst.value = src.value; }' +
 '  });' +
 '  updateHandValLabels(kind);' +

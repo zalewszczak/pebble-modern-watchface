@@ -124,12 +124,8 @@ function handEditorBodyHtml(kind) {
 '      </div>' +
 '    </div>' +
 
-'    <div class="checkbox-row" style="margin-top:12px;">' +
-'      <input type="checkbox" id="' + p + 'OutlineEnabled" onchange="onHandSliderInput(\'' + kind + '\')">' +
-'      <label for="' + p + 'OutlineEnabled" style="margin:0;">Outline</label>' +
-'    </div>' +
-'    <label for="' + p + 'OutlineColor">Outline color</label>' +
-'    <select id="' + p + 'OutlineColor" onchange="onHandSliderInput(\'' + kind + '\')">' + schemeColorOptionsHtml('0') + '</select>' +
+'    <label for="' + p + 'OutlineColor" style="margin-top:12px;">Outline</label>' +
+'    <select id="' + p + 'OutlineColor" onchange="onHandSliderInput(\'' + kind + '\')"><option value="off">Off</option>' + schemeColorOptionsHtml('0') + '</select>' +
 
 '    <div class="checkbox-row" style="margin-top:12px;">' +
 '      <input type="checkbox" id="' + p + 'ShadowEnabled" onchange="onHandSliderInput(\'' + kind + '\')">' +
