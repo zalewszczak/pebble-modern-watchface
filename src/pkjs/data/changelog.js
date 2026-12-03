@@ -18,6 +18,7 @@ module.exports = [
     'Baroque Beach weather background removed',
     'Animate "show on shake" complications',
     'Battery breakdown rows jump to the setting',
+    'Android plugin bugfixes and improvements',
     'Fewer permissions, each explained'
   ] },
   { version: '4.0.8', items: [

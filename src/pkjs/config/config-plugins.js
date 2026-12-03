@@ -405,7 +405,7 @@ function pluginScript(current, platformSuffix) {
 '  return categoryId === "none" || (categoryId === "plugins" && !pluginsAvailable());\n' +
 '}\n' +
 'var PERMS_DENIED = ' + JSON.stringify(current.permissionsDenied || {}).replace(/</g, '\\u003c') + ';\n' +
-'var LOCATION_IDS = { "13": 1, "38": 1 }, MUSIC_IDS = { "220": 1, "221": 1, "222": 1, "223": 1, "224": 1, "225": 1 }, PHONE_IDS = { "226": 1, "227": 1 }, CALENDAR_IDS = { "237": 1, "238": 1, "239": 1 };\n' +
+'var LOCATION_IDS = { "13": 1, "38": 1 }, MUSIC_IDS = { "212": 1, "213": 1, "214": 1, "215": 1, "216": 1, "217": 1, "218": 1, "219": 1, "220": 1, "221": 1, "222": 1, "223": 1, "224": 1, "225": 1 }, PHONE_IDS = { "226": 1, "227": 1 }, CALENDAR_IDS = { "237": 1, "238": 1, "239": 1 };\n' +
 'function permissionWarningFor(categoryId, contentId) {\n' +
 '  var id = String(contentId), p = PERMS_DENIED || {}, msgs = [], k;\n' +
 '  if (p.location && (categoryId === "weather" || categoryId === "astro" || LOCATION_IDS[id])) msgs.push("Location access was denied for the Pebble app on your phone, so this cannot get your position and will show no data. Allow Location for the Pebble app in your phone settings, or set a manual location in the Location section.");\n' +

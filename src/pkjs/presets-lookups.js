@@ -754,6 +754,14 @@ var CORNER_CATEGORIES = [
         "label": "Phone battery (icon only)",
         "preview": "(phone)"
       },
+      { "id": 212, "label": "Music: album art + title - artist (scrolls on shake) - Android only", "preview": "(art) Title - Artist" },
+      { "id": 213, "label": "Music: title - artist (scrolls on shake) - Android only", "preview": "Title - Artist" },
+      { "id": 214, "label": "Music: track title, whole text (scrolls on shake) - Android only", "preview": "Long track title" },
+      { "id": 215, "label": "Music: artist, whole text (scrolls on shake) - Android only", "preview": "Long artist name" },
+      { "id": 216, "label": "Music: track title, line 2 - Android only", "preview": "(2nd line)" },
+      { "id": 217, "label": "Music: track title, line 3 - Android only", "preview": "(3rd line)" },
+      { "id": 218, "label": "Music: artist, line 2 - Android only", "preview": "(2nd line)" },
+      { "id": 219, "label": "Music: artist, line 3 - Android only", "preview": "(3rd line)" },
       {
         "id": 220,
         "label": "Music: playback state (album art + play/pause) - Android only",
@@ -931,7 +939,7 @@ var CONTENT_GROUPS = {
   phone: [
     ['Phone', [226, 227]],
     ['Calendar', [237, 238, 239]],
-    ['Music (Android only)', [220, 221, 222, 223, 224, 225]]
+    ['Music (Android only)', [212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225]]
   ]
 };
 CORNER_CATEGORIES.forEach(function (cat) {
