@@ -191,23 +191,34 @@ function unsubscribe(slot) {
 function subscribe(slot) {
   var parsed = parseKey(slotKeys[slot]);
   if (!parsed || !hasApi()) return;
-  var handle = null;
+  var key = slotKeys[slot];
+  var handle = null, gotData = false;
   try {
     handle = Pebble.subscribeToSource({
       category: parsed.category,
       item: parsed.item,
       plugin: parsed.plugin || undefined,
       properties: [parsed.property],
+      // The Android Pebble app answers UNKNOWN to a request without a limit (the phone source), so always say
+      // how many instances are wanted: the one this slot reads, by its index.
+      limit: parsed.index + 1,
       onData: function (envelope) {
-        permissions.mark('plugin:' + slotKeys[slot], false);
+        if (slotKeys[slot] !== key) return;
+        gotData = true;
+        permissions.mark('plugin:' + key, false);
         var inst = envelope && envelope.instances && envelope.instances[parsed.index];
         var text = inst && inst.properties ? textFromPayloads(inst.properties[parsed.property]) : '';
         setText(slot, text || '--');
       },
+      // An error is not the end of the subscription: a pending permission or a busy plugin may pass, and data
+      // then follows. So keep it subscribed, and show N/A only while nothing has arrived yet.
       onError: function (err) {
-        console.log('modern: plugin ' + slotKeys[slot] + ' error ' + (err && err.code));
-        permissions.mark('plugin:' + slotKeys[slot], !!err && err.code === 'PERMISSION_DENIED');
-        setText(slot, (err && err.code === 'PERMISSION_DENIED') ? 'No access' : 'N/A');
+        if (slotKeys[slot] !== key) return;
+        var code = err && err.code;
+        console.log('modern: plugin ' + key + ' error ' + code + (err && err.message ? ' ' + err.message : ''));
+        permissions.mark('plugin:' + key, code === 'PERMISSION_DENIED');
+        if (code === 'PERMISSION_DENIED') setText(slot, 'No access');
+        else if (!gotData) setText(slot, 'N/A');
       }
     });
   } catch (e) {
@@ -215,7 +226,7 @@ function subscribe(slot) {
     setText(slot, 'N/A');
     return;
   }
-  subscriptions[slot] = { key: slotKeys[slot], handle: handle };
+  subscriptions[slot] = { key: key, handle: handle };
 }
 
 function syncSubscriptions() {
