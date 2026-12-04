@@ -5,7 +5,8 @@
 // Keep every bullet to a few words. The version at index 0 is what the NEW! button pulses for.
 module.exports = [
   { version: '4.0.10', items: [
-    'Hands: Outline and its color are one dropdown (Off option)'
+    'Hands: Outline and its color are one dropdown (Off option)',
+    'Outlines are drawn under every icon and text'
   ] },
   { version: '4.0.9', items: [
     'Color scheme picker with live watch previews',

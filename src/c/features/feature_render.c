@@ -71,7 +71,7 @@ void feature_render_draw_slot(GContext *ctx, GRect bounds, const FeatureSlot *sl
     else box_x -= slot->middle_inset;
   }
 
-  if (slot->draw_pill) {
+  if (slot->draw_pill && feature_draw_phase() != FEATURE_PHASE_FILL) {
     graphics_context_set_fill_color(ctx, slot->pill_bg);
     // Hug the content: pill spans the laid-out feature width plus padding.
     // Horizontal padding per side: rounded ends (~7px) plus an 8px buffer so

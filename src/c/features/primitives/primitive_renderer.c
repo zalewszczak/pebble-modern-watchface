@@ -3,6 +3,7 @@
 #include "../feature_render.h"
 #include "../feature_icons.h"
 #include "./startup_flip.h"
+#include "../feature_icon_assets.h"
 
 static const char *spacer_glyph(PrimitiveKind kind) {
   switch (kind) {
@@ -32,9 +33,10 @@ void primitive_renderer_draw_feature(GContext *ctx, int16_t box_x, int16_t box_y
   if (!feature || feature->count == 0) return;
   uint8_t effective_outline_style = (slot && slot->allow_outline) ? outline_style : 0;
 
-  // Draw text outlines before drawing text content.
-  // See primitive_renderer.h for why icon primitives are not split yet.
-  for (int i = 0; i < feature->count; i++) {
+  // Draw text outlines before drawing text content (icons split their own outline from their fill, see
+  // feature_draw_phase(): in the OUTLINE phase only outlines are drawn, in the FILL phase only fills).
+  uint8_t phase = feature_draw_phase();
+  for (int i = 0; i < feature->count && phase != FEATURE_PHASE_FILL; i++) {
     const PrimitiveInstance *p = &feature->items[i];
     if (!is_text_like(p->kind)) continue;
     const char *text = (p->kind == PRIMITIVE_KIND_TEXT || p->kind == PRIMITIVE_KIND_PUNCT) ? p->text : spacer_glyph(p->kind);
@@ -58,6 +60,7 @@ void primitive_renderer_draw_feature(GContext *ctx, int16_t box_x, int16_t box_y
                                      icon_anims ? &icon_anims[i] : NULL, draw_debug);
       continue;
     }
+    if (phase == FEATURE_PHASE_OUTLINE) continue;
     const char *text = (p->kind == PRIMITIVE_KIND_TEXT || p->kind == PRIMITIVE_KIND_PUNCT) ? p->text : spacer_glyph(p->kind);
     char flip[24];
     if (p->kind == PRIMITIVE_KIND_TEXT || p->kind == PRIMITIVE_KIND_PUNCT) {

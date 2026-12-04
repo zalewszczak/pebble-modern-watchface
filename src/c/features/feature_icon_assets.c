@@ -1,5 +1,9 @@
 #include "./feature_icon_assets.h"
 
+static uint8_t s_draw_phase = FEATURE_PHASE_ALL;
+void feature_draw_set_phase(uint8_t phase) { s_draw_phase = phase; }
+uint8_t feature_draw_phase(void) { return s_draw_phase; }
+
 const GPoint FEATURE_ICON_OUTLINE_OFFSETS_THIN[4] = { {-1, 0}, {1, 0}, {0, -1}, {0, 1} };
 const GPoint FEATURE_ICON_OUTLINE_OFFSETS_THICK[12] = {
   {-1, 0}, {1, 0}, {0, -1}, {0, 1},
@@ -113,7 +117,7 @@ void feature_icon_assets_draw_styled(GContext *ctx, GPoint top_left, const IconR
 void feature_icon_assets_draw_styled_with_outline(GContext *ctx, GPoint pos, const IconResourceSet *set, uint8_t style,
                                                    uint8_t outline_style, GColor outline_color, GColor color,
                                                    int16_t w, int16_t h) {
-  if (outline_style != 0) {
+  if (outline_style != 0 && s_draw_phase != FEATURE_PHASE_FILL) {
     // Full color art has no transparent-ink channel to tint, so its outline
     // pass borrows the hollow set's silhouette instead (same trick the old
     // per-style weather switch used).
@@ -132,6 +136,7 @@ void feature_icon_assets_draw_styled_with_outline(GContext *ctx, GPoint pos, con
       }
     }
   }
+  if (s_draw_phase == FEATURE_PHASE_OUTLINE) return;
   feature_icon_assets_draw_styled(ctx, pos, set, style, color, w, h);
 }
 

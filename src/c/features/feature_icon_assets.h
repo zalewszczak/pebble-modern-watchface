@@ -1,6 +1,14 @@
 #pragma once
 #include <pebble.h>
 
+// Complications are painted in two passes so that no outline ever lands on top of a neighbouring icon or text:
+// first the outlines (and pills) of EVERY slot, then the fills. FEATURE_PHASE_ALL = outline then fill per item.
+#define FEATURE_PHASE_ALL 0
+#define FEATURE_PHASE_OUTLINE 1
+#define FEATURE_PHASE_FILL 2
+void feature_draw_set_phase(uint8_t phase);
+uint8_t feature_draw_phase(void);
+
 // One icon, drawn in each of the 3 "Icons style" looks (see watch_data.h's
 // icon_style): 0=simple, 1=hollow, 2=full color.
 // A resource id of 0 means "no art for this style yet" and is skipped rather

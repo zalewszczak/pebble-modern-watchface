@@ -86,7 +86,9 @@ static void draw_icon(GContext *ctx, uint8_t icon_kind, int16_t icon_extra,
                       int16_t icon_x, int16_t box_y, int16_t row_height,
                       uint8_t outline_style, uint8_t icon_style, IconAnim *anim, bool draw_debug) {
   GColor outline_color = feature_render_contrasting_outline_color(color);
-  bool do_outline = outline_style != 0;
+  uint8_t phase = feature_draw_phase();
+  bool do_outline = outline_style != 0 && phase != FEATURE_PHASE_FILL;
+  bool fill = phase != FEATURE_PHASE_OUTLINE;
   const GPoint *offs = NULL; int offs_n = 0;
   if (do_outline) feature_icon_assets_get_outline_offsets(outline_style, &offs, &offs_n);
   draw_debug_marker_point(ctx, draw_debug, GPoint(icon_x, box_y), GColorRed);
@@ -109,6 +111,7 @@ static void draw_icon(GContext *ctx, uint8_t icon_kind, int16_t icon_extra,
           feature_vector_icons_battery(ctx, GPoint(pos.x + offs[i].x, pos.y + offs[i].y), oc, 0);
         }
       }
+      if (!fill) return;
       draw_debug_marker_point(ctx, draw_debug, pos, GColorMagenta);
       feature_vector_icons_battery(ctx, pos, c, icon_extra);
       return;
@@ -123,6 +126,7 @@ static void draw_icon(GContext *ctx, uint8_t icon_kind, int16_t icon_extra,
           graphics_fill_circle(ctx, GPoint(center.x + offs[i].x, center.y + offs[i].y), moon_r);
         }
       }
+      if (!fill) return;
       draw_debug_marker_point(ctx, draw_debug, center, GColorMagenta);
       feature_draw_moon_phase(ctx, clip, center, moon_r, (uint8_t)icon_extra, icon_flag, color);
       return;
@@ -150,6 +154,7 @@ static void draw_icon(GContext *ctx, uint8_t icon_kind, int16_t icon_extra,
         graphics_draw_line(ctx, GPoint(p1.x - 1, p1.y), GPoint(p2.x + 1, p2.y));
         graphics_draw_line(ctx, GPoint(p1.x, p1.y - 1), GPoint(p2.x, p2.y - 1));
       }
+      if (!fill) return;
       draw_debug_marker_point(ctx, draw_debug, pos, GColorMagenta);
       feature_icon_assets_draw_tiny(ctx, pos, PEBBLE_ICON, 10, 40, c);
       graphics_context_set_stroke_color(ctx, c);
@@ -174,6 +179,7 @@ static void draw_icon(GContext *ctx, uint8_t icon_kind, int16_t icon_extra,
           feature_vector_icons_pressure_trend(ctx, GPoint(pos.x + offs[i].x, pos.y + offs[i].y), (uint8_t)icon_extra, outline_color);
         }
       }
+      if (!fill) return;
       draw_debug_marker_point(ctx, draw_debug, pos, GColorMagenta);
       feature_vector_icons_pressure_trend(ctx, pos, (uint8_t)icon_extra, color);
       return;
@@ -185,6 +191,7 @@ static void draw_icon(GContext *ctx, uint8_t icon_kind, int16_t icon_extra,
           feature_vector_icons_wind_direction(ctx, GPoint(pos.x + offs[i].x, pos.y + offs[i].y), icon_extra, outline_color);
         }
       }
+      if (!fill) return;
       draw_debug_marker_point(ctx, draw_debug, pos, GColorMagenta);
       feature_vector_icons_wind_direction(ctx, pos, icon_extra, color);
       return;
@@ -196,6 +203,7 @@ static void draw_icon(GContext *ctx, uint8_t icon_kind, int16_t icon_extra,
           feature_vector_icons_mountain(ctx, GPoint(pos.x + offs[i].x, pos.y + offs[i].y), outline_color);
         }
       }
+      if (!fill) return;
       draw_debug_marker_point(ctx, draw_debug, pos, GColorMagenta);
       feature_vector_icons_mountain(ctx, pos, color);
       return;
@@ -215,6 +223,7 @@ static void draw_icon(GContext *ctx, uint8_t icon_kind, int16_t icon_extra,
           feature_vector_icons_calendar(ctx, GPoint(pos.x + offs[i].x, pos.y + offs[i].y), outline_color);
         }
       }
+      if (!fill) return;
       draw_debug_marker_point(ctx, draw_debug, pos, GColorMagenta);
       feature_vector_icons_calendar(ctx, pos, color);
       return;
@@ -226,6 +235,7 @@ static void draw_icon(GContext *ctx, uint8_t icon_kind, int16_t icon_extra,
           feature_vector_icons_flame(ctx, GPoint(pos.x + offs[i].x, pos.y + offs[i].y), outline_color);
         }
       }
+      if (!fill) return;
       draw_debug_marker_point(ctx, draw_debug, pos, GColorMagenta);
       feature_vector_icons_flame(ctx, pos, color);
       return;
@@ -248,6 +258,8 @@ static void draw_icon(GContext *ctx, uint8_t icon_kind, int16_t icon_extra,
           graphics_draw_line(ctx, a, b);
           graphics_draw_line(ctx, c, d);
         }
+        graphics_context_set_stroke_width(ctx, 1);
+        if (!fill) return;
         graphics_context_set_stroke_color(ctx, GColorRed);
         graphics_context_set_stroke_width(ctx, 2);
         graphics_draw_line(ctx, a, b);
@@ -265,6 +277,7 @@ static void draw_icon(GContext *ctx, uint8_t icon_kind, int16_t icon_extra,
           else feature_vector_icons_compass(ctx, shifted, icon_extra, outline_color, outline_color);
         }
       }
+      if (!fill) return;
       draw_debug_marker_point(ctx, draw_debug, pos, GColorMagenta);
       if (icon_flag) feature_vector_icons_compass_sleep(ctx, pos, color);
       else feature_vector_icons_compass(ctx, pos, icon_extra, color, color2);
@@ -298,6 +311,7 @@ static void draw_icon(GContext *ctx, uint8_t icon_kind, int16_t icon_extra,
           feature_vector_icons_phone(ctx, GPoint(pos.x + offs[i].x, pos.y + offs[i].y), ICON_DRAW_H, outline_color, 0, true);
         }
       }
+      if (!fill) return;
       draw_debug_marker_point(ctx, draw_debug, pos, GColorMagenta);
       feature_vector_icons_phone(ctx, pos, ICON_DRAW_H, color, icon_extra, icon_flag);
       return;
@@ -309,18 +323,21 @@ static void draw_icon(GContext *ctx, uint8_t icon_kind, int16_t icon_extra,
           feature_vector_icons_media_state(ctx, GPoint(pos.x + offs[i].x, pos.y + offs[i].y), ICON_DRAW_H, outline_color, (uint8_t)icon_extra);
         }
       }
+      if (!fill) return;
       draw_debug_marker_point(ctx, draw_debug, pos, GColorMagenta);
       feature_vector_icons_media_state(ctx, pos, ICON_DRAW_H, color, (uint8_t)icon_extra);
       return;
     }
     case 33: { // album art
       GPoint pos = GPoint(icon_x, box_y + (row_height - ICON_DRAW_H) / 2);
+      if (!fill) return;
       draw_debug_marker_point(ctx, draw_debug, pos, GColorMagenta);
       feature_vector_icons_media_art(ctx, pos, ICON_DRAW_H, s_media_art, color);
       return;
     }
     case 34: { // progress bar (icon_extra = percent, icon_flag = length unknown)
       GPoint pos = GPoint(icon_x, box_y + (row_height - 5) / 2);
+      if (!fill) return;
       draw_debug_marker_point(ctx, draw_debug, pos, GColorMagenta);
       feature_vector_icons_progress_bar(ctx, pos, PL_PROGRESS_BAR_W, icon_extra, icon_flag, color);
       return;
@@ -338,7 +355,7 @@ void feature_icons_draw_render_icon(GContext *ctx, uint8_t icon_kind, int16_t ic
   uint8_t *bg = NULL;
   int16_t left = 0;
   GRect r = GRectZero;
-  if (anim && !is_atlas_kind(icon_kind)) {
+  if (anim && !is_atlas_kind(icon_kind) && feature_draw_phase() != FEATURE_PHASE_OUTLINE) {
     // A code-drawn icon (or nothing) is "nothing" to the slide animation; at start-up it slides in itself, by
     // moving the pixels it drew (see icon_slide_capture) -- which needs no per-icon code.
     left = icon_atlas_blank_left(anim);

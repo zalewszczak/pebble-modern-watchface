@@ -1,9 +1,8 @@
 #pragma once
 
 // Draws resolved feature primitives without interpreting their data.
-// Text outlines are drawn in a separate pass before text content. Icon outlines
-// remain part of each icon's draw call because icon renderers expose no separate
-// outline pass; feature primitives do not overlap, so this does not affect output.
+// Outlines are drawn before fills: text outlines in a pass before text content, and icon outlines through
+// feature_draw_phase() (features_layer.c paints all slots' outlines first, then all fills).
 
 #include <pebble.h>
 #include "./primitive_storage.h"

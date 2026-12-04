@@ -100,7 +100,7 @@ void icon_atlas_draw(GContext *ctx, GPoint pos, uint8_t cell, IconAnim *anim, ui
   GRect view = GRect(0, win.y, w, rows);
   uint8_t st = norm_style(style);
 
-  if (outline_style != 0) {
+  if (outline_style != 0 && feature_draw_phase() != FEATURE_PHASE_FILL) {
 #if defined(PBL_COLOR) && defined(ICON_FULLCOLOR_RIM_LIGHT_MASK)
     // Full color art ignores the text color, so an outline contrasting with the text color can match the art itself
     // (white cloud, white outline = invisible). The generator measured the rim of every cell's art (a bit per cell,
@@ -118,6 +118,7 @@ void icon_atlas_draw(GContext *ctx, GPoint pos, uint8_t cell, IconAnim *anim, ui
       }
     }
   }
+  if (feature_draw_phase() == FEATURE_PHASE_OUTLINE) return;
   GBitmap *bmp = atlas_view(st, view);
   if (!bmp) return;
   if (st == 2) {
