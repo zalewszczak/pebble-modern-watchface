@@ -24,7 +24,7 @@ function resolve(sc, defaults, platform, cli) {
   var data = null;
   if (!s.noData) data = datasets.deepMerge(datasets.deepMerge(defaults.data || {}, sc.data), ov.data);
   var eff = {
-    name: sc.name, platform: platform, exampleStyle: s.exampleStyle || 0,
+    name: sc.name, platform: platform, exampleStyle: s.exampleStyle || 0, extraStyle: s.extraStyle || 0,
     preset: merge(merge(pd.preset, sc.preset), ov.preset),
     settingsBase: merge(defaults.settings, pd.settings),
     settingsAfter: merge(merge(merge(defaults.settingsAfter, pd.settingsAfter), sc.settings), ov.settings),

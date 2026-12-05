@@ -234,7 +234,8 @@ test('scenarios: file names match, example styles exist', function () {
   fs.readdirSync(dir).filter(function (f) { return /\.json$/.test(f) && f[0] !== '_'; }).forEach(function (f) {
     var s = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     assert.strictEqual(s.name, f.replace(/\.json$/, ''), f + ' name must equal file name');
-    assert.ok(s.exampleStyle || s.preset || s.settings, f + ' defines nothing to show');
+    assert.ok(s.exampleStyle || s.extraStyle || s.preset || s.settings, f + ' defines nothing to show');
+    if (s.extraStyle) ['square', 'round', 'legacy'].forEach(function (sh) { assert.ok(fs.existsSync(path.join(PROJECT, 'resources', 'extras', sh, 'styles', s.extraStyle + '.json')), f + ': missing extras style ' + sh); });
     if (s.exampleStyle) assert.ok(presets[String(s.exampleStyle)] && presets[String(s.exampleStyle)].preset, f + ': unknown example style');
     (s.platforms || []).forEach(function (p) { assert.ok(cli.platformsDefault.indexOf(p) >= 0, f + ': unknown platform ' + p); });
   });

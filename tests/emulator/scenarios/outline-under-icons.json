@@ -1,0 +1,21 @@
+{
+  "description": "Complication text outline with icons: the outline is drawn under every icon, never over it.",
+  "exampleStyle": 1,
+  "group": "outline",
+  "preset": {
+    "outlineStyle": "2",
+    "cornerTL": "10",
+    "cornerTLColor": "3",
+    "cornerTR": "31",
+    "cornerTRColor": "3",
+    "cornerBL": "102",
+    "cornerBLColor": "3",
+    "cornerBR": "20",
+    "cornerBRColor": "3",
+    "upperMiddleLine1Content": "32",
+    "upperMiddleLine1Color": "3",
+    "bottomMiddleLine1Content": "113",
+    "bottomMiddleLine1Color": "3"
+  },
+  "name": "outline-under-icons"
+}

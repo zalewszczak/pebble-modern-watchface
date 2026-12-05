@@ -95,7 +95,7 @@ function borderSectionHtml(current) {
 '        <label for="borderWeatherSemi" style="margin:0;">Semi-transparent (every other pixel)</label>' +
 '      </div>' +
 '      <div class="checkbox-row">' +
-'        <input type="checkbox" id="borderWeatherShake" ' + (current.borderWeatherShake ? 'checked' : '') + ' onchange="onBorderWeatherChange()">' +
+'        <input type="checkbox" id="borderWeatherShake" ' + (current.borderWeatherShake ? 'checked' : '') + ' onchange="onBorderWeatherChange(); if (typeof shakeAnimSync === \'function\') shakeAnimSync();">' +
 '        <label for="borderWeatherShake" style="margin:0;">Only show when the watch is shaken</label>' +
 '      </div>' +
 '      <div class="help">Shown for the same time as the other show-on-shake complications (the shake duration slider in Animation).</div>' +

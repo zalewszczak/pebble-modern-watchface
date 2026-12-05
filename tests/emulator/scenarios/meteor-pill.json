@@ -1,0 +1,14 @@
+{
+  "description": "Meteor shower follows the colour mode (PILL) instead of always gray.",
+  "exampleStyle": 1,
+  "group": "astro",
+  "preset": {
+    "cornerTL": "80",
+    "cornerTLColor": "2",
+    "cornerTR": "0",
+    "cornerBL": "0",
+    "cornerBR": "0",
+    "customAccentValue": "220"
+  },
+  "name": "meteor-pill"
+}

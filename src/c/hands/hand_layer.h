@@ -5,13 +5,11 @@
 #include "../data/hand_types.h"
 
 
-// `thick_outline` widens the hand outline (set when the features use the
-// "thick" outline style, WatchData.outline_style == 2).
-// Draw a configured hand with fixed-point geometry and optional effects.
+// The hand outline width (thin / thick) comes from HandConfig.outline_enabled (1 / 2).
 void hand_layer_draw(GContext *ctx, GPoint center, int32_t angle, const HandConfig *cfg,
                       GColor main_color, GColor accent_color, GColor bg_color,
                       bool shadow_translucent_style, uint16_t shadow_angle_deg,
-                      uint16_t length_scale_1000, bool thick_outline);
+                      uint16_t length_scale_1000);
 
 
 // Draw the center pivot using the selected color scheme.

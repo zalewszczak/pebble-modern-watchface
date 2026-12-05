@@ -1,6 +1,7 @@
 // Hand settings and per-hand editor
 var esc = require('./config-template').esc;
 var schemeColorOptionsHtml = require('./config-colors').schemeColorOptionsHtml;
+var platform = require('../platform');
 
 function handHiddenInputsHtml(current) {
   var d = {
@@ -26,6 +27,22 @@ function handHiddenInputsHtml(current) {
     html += '<input type="hidden" id="' + key + '" value="' + esc(val) + '">';
   }
   return html;
+}
+
+// One dropdown for an outline: Off, then the three scheme colours as a thin outline, then as a thick one
+// (values "off", "0".."2", "t0".."t2"). The thickness belongs to the hand itself, not to the complications.
+function outlineOptionsHtml(selected, offLabel) {
+  var sel = selected === undefined || selected === null || selected === '' ? 'off' : String(selected);
+  var out = '<option value="off"' + (sel === 'off' ? ' selected' : '') + '>' + (offLabel || 'Off') + '</option>';
+  [['0', 'Main color'], ['1', 'Accent color'], ['2', 'Background color']].forEach(function (c) {
+    if (c[0] === '1' && platform.bw) return;
+    out += '<option value="' + c[0] + '"' + (sel === c[0] ? ' selected' : '') + '>' + c[1] + '</option>';
+  });
+  [['0', 'Main color'], ['1', 'Accent color'], ['2', 'Background color']].forEach(function (c) {
+    if (c[0] === '1' && platform.bw) return;
+    out += '<option value="t' + c[0] + '"' + (sel === 't' + c[0] ? ' selected' : '') + '>Thick ' + c[1].toLowerCase() + '</option>';
+  });
+  return out;
 }
 
 var HAND_COPY_SOURCE = { hour: 'min', min: 'hour', sec: 'min' };
@@ -125,8 +142,19 @@ function handEditorBodyHtml(kind) {
 '    </div>' +
 
 '    <label for="' + p + 'OutlineColor" style="margin-top:12px;">Outline</label>' +
-'    <select id="' + p + 'OutlineColor" onchange="onHandSliderInput(\'' + kind + '\')"><option value="off">Off</option>' + schemeColorOptionsHtml('0') + '</select>' +
+'    <select id="' + p + 'OutlineColor" onchange="onHandSliderInput(\'' + kind + '\')">' + outlineOptionsHtml('off', 'Off') + '</select>' +
+'    <div class="help">Thin or thick outline around this hand, independent of the complications outline.</div>' +
 
+'    <button type="button" class="marker-edit-btn" style="margin-top:8px;" onclick="copyHandConfig(\'' + kind + '\')">Copy ' + HAND_COPY_SOURCE_LABEL[kind] + ' hand settings</button>' +
+
+''
+  );
+}
+
+// Per-hand shadow controls live in the SHADOW tab of the Hands popup (same element ids as before).
+function handShadowBodyHtml(kind) {
+  var p = 'he' + kind.charAt(0).toUpperCase() + kind.slice(1);
+  return (
 '    <div class="checkbox-row" style="margin-top:12px;">' +
 '      <input type="checkbox" id="' + p + 'ShadowEnabled" onchange="onHandSliderInput(\'' + kind + '\')">' +
 '      <label for="' + p + 'ShadowEnabled" style="margin:0;">Shadow</label>' +
@@ -139,16 +167,14 @@ function handEditorBodyHtml(kind) {
 '      <input type="range" id="' + p + 'ShadowDistance" min="1" max="5" step="1" oninput="onHandSliderInput(\'' + kind + '\')">' +
 '      <button type="button" class="slider-step-btn" onclick="stepSlider(\'' + p + 'ShadowDistance\', 1)">+</button>' +
 '      </div>' +
-'    </div>' +
-
-'    <button type="button" class="marker-edit-btn" style="margin-top:8px;" onclick="copyHandConfig(\'' + kind + '\')">Copy ' + HAND_COPY_SOURCE_LABEL[kind] + ' hand settings</button>' +
-
-''
+'    </div>' 
   );
 }
 
 module.exports = {
+  handShadowBodyHtml: handShadowBodyHtml,
   handHiddenInputsHtml: handHiddenInputsHtml,
+  outlineOptionsHtml: outlineOptionsHtml,
   HAND_COPY_SOURCE: HAND_COPY_SOURCE,
   HAND_COPY_SOURCE_LABEL: HAND_COPY_SOURCE_LABEL,
   handEditorBodyHtml: handEditorBodyHtml

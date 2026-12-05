@@ -6,7 +6,17 @@
 module.exports = [
   { version: '4.0.10', items: [
     'Hands: Outline and its color are one dropdown (Off option)',
-    'Outlines are drawn under every icon and text'
+    'Outlines are drawn under every icon and text',
+    'Hand outline thickness is chosen per hand',
+    'Animation: shake options in one list',
+    'Animate only "show on shake" complications',
+    'Smooth second hand and semi-transparent hands on shake',
+    'Border can show only on shake',
+    'Day/night colors from picture brightness also in Colors',
+    'Settings shown in two places stay in sync',
+    'Per-hand shadow moved to the Shadow tab',
+    'Air quality, KP and ISS show data again',
+    'Meteor shower follows the color scheme'
   ] },
   { version: '4.0.9', items: [
     'Color scheme picker with live watch previews',
@@ -17,7 +27,7 @@ module.exports = [
     'Long complication text can scroll on shake',
     'Round: improved shrunk dial on notifications',
     'Default complicaitons no longer fills side and corner slots',
-    'Weather and forecasts moved entirely to plugins (install modern-extras plugin)',
+    'Weather and forecasts now come from plugins',
     'Calendar and music text scrolls on shake',
     'Baroque Beach weather background removed',
     'Animate "show on shake" complications',

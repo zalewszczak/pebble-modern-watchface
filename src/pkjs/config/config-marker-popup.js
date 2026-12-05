@@ -80,6 +80,14 @@ function popupHtml(current) {
 '        <label for="bitmapMarkerInvert" style="margin:0;">Inverted blend (markers turn black or white for contrast with the background)</label>' +
 '      </div>' +
 '    </div>' +
+'    <div id="msExtras" style="flex:0 0 auto;">' +
+'      <label style="margin-top:10px;">Animate indices on start</label>' +
+'      <select id="dupBgAnimMode" onchange="dupBgAnimChange(this.value)"><option value="0">Off</option><option value="1">Hour indices</option><option value="2">Hour and second indices</option></select>' +
+'      <div class="checkbox-row" style="margin-top:8px;"><input type="checkbox" id="dupIndexMarginAuto" onchange="dupIndexMarginAutoChange(this.checked)"><label for="dupIndexMarginAuto" style="margin:0;">Automatic complications spacing from indices</label></div>' +
+'      <div id="dupIndexMarginSliders" style="display:none;">' + ['Top', 'Bottom', 'Left', 'Right'].map(function (k) {
+        return '<div style="margin:4px 0 0 28px;"><label for="dupIndexMargin' + k + '">' + k + ' <span class="val" id="dupIndexMargin' + k + 'Val"></span></label><input type="range" id="dupIndexMargin' + k + '" min="0" max="120" step="1" oninput="dupIndexMarginInput(this)"></div>';
+      }).join('') + '</div>' +
+'    </div>' +
 '    <div class="modal-footer" id="msFooter" style="display:none;">' +
 '      <div class="ms-upload-row" id="msUploadRow" style="display:none;">' +
 '        <button type="button" class="secondary-btn" onclick="dlPickFile()">UPLOAD</button>' +

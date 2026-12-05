@@ -100,6 +100,12 @@ function main() {
     if (!ex || !ex.preset) throw new Error('scenario ' + eff.name + ': example style ' + eff.exampleStyle + ' has no preset');
     preset = ex.preset;
   }
+  if (eff.extraStyle) {
+    // starter styles shipped in resources/extras/<square|round|legacy>/styles/<n>.json
+    var shape = /^(flint|diorite|aplite|basalt|chalk)$/.test(platform) ? 'legacy' : (platform === 'gabbro' ? 'round' : 'square');
+    var ef = path.join(PKJS, '..', '..', 'resources', 'extras', shape, 'styles', eff.extraStyle + '.json');
+    preset = JSON.parse(fs.readFileSync(ef, 'utf8')).preset;
+  }
   if (eff.preset && Object.keys(eff.preset).length) preset = merge(preset || {}, eff.preset);
   preset = fixMarkerStyle(fixBackground(preset, platform, bgImages), platform);
   var written = preset ? scheduled.applyPreset(preset) : 0;
@@ -141,7 +147,7 @@ function main() {
   realSetTimeout(function () {
     process.stdout.write(JSON.stringify({
       platform: platform, scenario: eff.name, presetFieldsApplied: written, messages: sent, logs: logs
-    }));
+    }), function () { process.exit(0); }); // the app leaves timers running (calendar polling ...): do not wait for them
   }, 50);
 }
 

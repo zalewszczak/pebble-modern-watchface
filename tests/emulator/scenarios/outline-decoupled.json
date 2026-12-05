@@ -1,0 +1,19 @@
+{
+  "description": "Hand outline thickness is its own choice: thick on the hour hand, thin on the minute hand, none on the seconds, while complications and the centre circle use their own outline.",
+  "exampleStyle": 1,
+  "group": "outline",
+  "settings": {
+    "CONFIG_SHOW_SECONDS": "true"
+  },
+  "preset": {
+    "handHourOutlineEnabled": "thick",
+    "handHourOutlineColor": "2",
+    "handMinOutlineEnabled": "true",
+    "handMinOutlineColor": "2",
+    "handSecOutlineEnabled": "false",
+    "centerCircleRadius": "5",
+    "centerCircleOutline": "t2",
+    "outlineStyle": "1"
+  },
+  "name": "outline-decoupled"
+}

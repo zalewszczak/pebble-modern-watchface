@@ -145,16 +145,32 @@ function resendLastFullData() {
   }
 }
 
-var AQI_SLOT_CONTENT_KEYS = ['CONFIG_CORNER_TL', 'CONFIG_CORNER_TR',
-  'CONFIG_CORNER_BL', 'CONFIG_CORNER_BR',
-  'CONFIG_UPPER_MIDDLE_LINE1_CONTENT', 'CONFIG_UPPER_MIDDLE_LINE2_CONTENT',
-  'CONFIG_BOTTOM_MIDDLE_LINE1_CONTENT', 'CONFIG_BOTTOM_MIDDLE_LINE2_CONTENT',
-  'CONFIG_MIDDLE_LEFT_LINE1_CONTENT', 'CONFIG_MIDDLE_LEFT_LINE2_CONTENT',
-  'CONFIG_MIDDLE_RIGHT_LINE1_CONTENT', 'CONFIG_MIDDLE_RIGHT_LINE2_CONTENT'];
-function contentInUse(id) { return AQI_SLOT_CONTENT_KEYS.some(function (key) { return getSetting(key, '0') === id; }); }
+// Which complications are in use decides which optional downloads run. Every slot is looked at in BOTH contexts
+// (the analog *_ANALOG keys this watchface uses and the digital base keys) and as a pre-built content id AND as a
+// custom-built list of primitives ("id[:aux],id..."), so a complication is never left on N/A just because it sits
+// in an analog slot or was built by hand.
+var PRIMS = require('./config/primitive-ids-generated');
+var SLOT_BASES = ['CONFIG_CORNER_TL', 'CONFIG_CORNER_TR', 'CONFIG_CORNER_BL', 'CONFIG_CORNER_BR',
+  'CONFIG_UPPER_MIDDLE_LINE1', 'CONFIG_UPPER_MIDDLE_LINE2', 'CONFIG_BOTTOM_MIDDLE_LINE1', 'CONFIG_BOTTOM_MIDDLE_LINE2',
+  'CONFIG_MIDDLE_LEFT_LINE1', 'CONFIG_MIDDLE_LEFT_LINE2', 'CONFIG_MIDDLE_RIGHT_LINE1', 'CONFIG_MIDDLE_RIGHT_LINE2'];
+function slotUses(contentId, primNames) {
+  var wanted = (primNames || []).map(function (n) { return PRIMS[n]; }).filter(function (v) { return !!v; });
+  return SLOT_BASES.some(function (base) {
+    var isCorner = base.indexOf('CONFIG_CORNER_') === 0;
+    var contentKeys = isCorner ? [base] : [base + '_CONTENT', base + '_CONTENT_ANALOG'];
+    var customKeys = [base + '_CUSTOM_PRIMS', base + '_CUSTOM_PRIMS_ANALOG'];
+    if (contentKeys.some(function (k) { return getSetting(k, '0') === contentId; })) return true;
+    return customKeys.some(function (k) {
+      return String(getSetting(k, '') || '').split(',').some(function (entry) {
+        return wanted.indexOf(parseInt(entry.split(':')[0], 10)) >= 0;
+      });
+    });
+  });
+}
+function contentInUse(id, primNames) { return slotUses(id, primNames); }
 
 function fetchAirQualityIfEnabled(cb) {
-  if (!contentInUse('36')) return cb({ aqiUs: null, aqiEu: null });
+  if (!contentInUse('36', ['PRIM_AQI_TEXT', 'PRIM_AQI_VALUE'])) return cb({ aqiUs: null, aqiEu: null });
   extrasSource.fetchAirQuality(function (err, aqi) {
     servicelog.recordAttempt('airquality', err);
     if (err) {
@@ -167,7 +183,8 @@ function fetchAirQualityIfEnabled(cb) {
 
 // Aurora Kp and the ISS orbit both come from the extras plugin's space source: asked once, only when one is in use.
 function fetchSpaceIfEnabled(lat, lon, cb) {
-  var wantIss = contentInUse('83'), wantAurora = contentInUse('84');
+  var wantIss = contentInUse('83', ['PRIM_ISS_ICON', 'PRIM_ISS_NEXT_PASS']);
+  var wantAurora = contentInUse('84', ['PRIM_AURORA_ICON', 'PRIM_AURORA_KP', 'PRIM_AURORA_KP_VALUE']);
   if (!wantIss && !wantAurora) return cb(0, 0, { kp: null }, 0);
   extrasSource.fetchSpace(function (err, space) {
     var issCode = 0, auroraCode = 0, kp = null;

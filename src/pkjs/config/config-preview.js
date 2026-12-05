@@ -427,9 +427,9 @@ module.exports =
 '  });' +
 '  ctx.globalAlpha = 1;' +
 '}' +
-'function drawHandGeometryOutline(ctx, geo, color, translucent) {' +
+'function drawHandGeometryOutline(ctx, geo, color, translucent, thick) {' +
 '  ctx.globalAlpha = translucent ? 0.5 : 1;' +
-'  ctx.strokeStyle = color; ctx.lineWidth = 1;' +
+'  ctx.strokeStyle = color; ctx.lineWidth = thick ? 3 : 1;' +
 '  handGeometryPaths(geo).forEach(function (pathFn) { pathFn(ctx); ctx.stroke(); });' +
 '  ctx.globalAlpha = 1;' +
 '}' +
@@ -466,8 +466,9 @@ module.exports =
 '    middleOffset: num("MiddleOffset", 0) * scale,' +
 '    secondaryWidth: num("SecondaryWidth", 6) * scale,' +
 '    color: str("Color", "0"),' +
-'    outlineEnabled: (prefix === hePopupPrefix(kind)) ? str("OutlineColor", "off") !== "off" : bool("OutlineEnabled"),' +
-'    outlineColor: str("OutlineColor", "0") === "off" ? "0" : str("OutlineColor", "0"),' +
+'    outlineEnabled: (prefix === hePopupPrefix(kind)) ? str("OutlineColor", "off") !== "off" : (str("OutlineEnabled", "false") === "true" || str("OutlineEnabled", "false") === "thick"),' +
+'    outlineColor: str("OutlineColor", "0") === "off" ? "0" : str("OutlineColor", "0").replace("t", ""),' +
+'    outlineThick: (prefix === hePopupPrefix(kind)) ? str("OutlineColor", "off").charAt(0) === "t" : str("OutlineEnabled", "false") === "thick",' +
 '    translucent: bool("Translucent"),' +
 '    shadowEnabled: bool("ShadowEnabled"),' +
 '    shadowDistance: num("ShadowDistance", 2) * scale,' +
@@ -479,7 +480,7 @@ module.exports =
 '  drawHandShadow(ctx, cx, cy, angle, cfg, shadowAngleDeg, shadowTranslucentStyle);' +
 '  var geo = computeHandGeometry(cx, cy, angle, cfg);' +
 '  if (cfg.outlineEnabled) {' +
-'    drawHandGeometryOutline(ctx, geo, resolveHandPreviewColor(cfg.outlineColor, colors) || colors.text, cfg.translucent);' +
+'    drawHandGeometryOutline(ctx, geo, resolveHandPreviewColor(cfg.outlineColor, colors) || colors.text, cfg.translucent, cfg.outlineThick);' +
 '  }' +
 '  var fillColor = resolveHandPreviewColor(cfg.color, colors);' +
 '  if (fillColor) drawHandGeometryFill(ctx, geo, fillColor, cfg.translucent, cfg.hollow, cfg.hollowThickness);' +
@@ -710,10 +711,11 @@ module.exports =
 '  var ccRadius = (parseFloat(document.getElementById("centerCircleRadius").value) || 0) * scale;' +
 '  if (ccRadius > 0) {' +
 '    var ccColor = resolveHandPreviewColor(document.getElementById("centerCircleColor").value, colors) || colors.text;' +
-'    var ccOut = document.getElementById("centerCircleOutline").value;' +
+'    var ccOut = document.getElementById("centerCircleOutline").value, ccThick = ccOut.charAt(0) === "t";' +
+'    if (ccThick) ccOut = ccOut.slice(1);' +
 '    if (ccOut !== "off") {' +
 '      ctx.fillStyle = resolveHandPreviewColor(ccOut, colors) || colors.text;' +
-'      ctx.beginPath(); ctx.arc(cx, cy, ccRadius + scale * 1.5, 0, 2 * Math.PI); ctx.fill();' +
+'      ctx.beginPath(); ctx.arc(cx, cy, ccRadius + scale * (ccThick ? 2.5 : 1.5), 0, 2 * Math.PI); ctx.fill();' +
 '    }' +
 '    ctx.fillStyle = ccColor;' +
 '    ctx.beginPath(); ctx.arc(cx, cy, ccRadius, 0, 2 * Math.PI); ctx.fill();' +

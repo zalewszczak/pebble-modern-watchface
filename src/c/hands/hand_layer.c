@@ -68,7 +68,7 @@ static void draw_hand_outline_once(GContext *ctx, const HandGeometry *geo, int32
   }
 }
 
-// A thick outline (the features' "thick" outline style) is the 1px outline
+// A thick outline (outline setting "thick" of the hand itself) is the 1px outline
 // repeated one pixel to every side. The hand fill is drawn on top afterwards,
 // so what shows is a border about twice as wide as the thin one.
 static void draw_hand_outline_from_geometry(GContext *ctx, const HandGeometry *geo,
@@ -179,7 +179,7 @@ static void draw_hand_shadow_once_fp(GContext *ctx, FGPoint center, int32_t angl
 void hand_layer_draw(GContext *ctx, GPoint center, int32_t angle, const HandConfig *cfg,
                       GColor main_color, GColor accent_color, GColor bg_color,
                       bool shadow_translucent_style, uint16_t shadow_angle_deg,
-                      uint16_t length_scale_1000, bool thick_outline) {
+                      uint16_t length_scale_1000) {
   
   
   
@@ -223,7 +223,7 @@ void hand_layer_draw(GContext *ctx, GPoint center, int32_t angle, const HandConf
     
     
     GColor outline_color = resolve_scheme_color(cfg->outline_color, main_color, accent_color, bg_color);
-    draw_hand_outline_from_geometry(ctx, &geo, outline_color, cfg->translucent, thick_outline);
+    draw_hand_outline_from_geometry(ctx, &geo, outline_color, cfg->translucent, cfg->outline_enabled == 2);
   }
 
   if (cfg->color != 3) { 

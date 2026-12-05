@@ -1,0 +1,21 @@
+{
+  "description": "Air quality, KP index, ISS pass and meteor shower all show real values (they used to show N/A when used outside a corner slot).",
+  "exampleStyle": 1,
+  "group": "astro",
+  "dataset": "snow",
+  "preset": {
+    "cornerTL": "36",
+    "cornerTLColor": "3",
+    "cornerTR": "84",
+    "cornerTRColor": "3",
+    "cornerBL": "83",
+    "cornerBLColor": "3",
+    "cornerBR": "80",
+    "cornerBRColor": "3",
+    "upperMiddleLine1Content": "0",
+    "bottomMiddleLine1Content": "0",
+    "middleLeftLine1Content": "0",
+    "middleRightLine1Content": "0"
+  },
+  "name": "astro-data"
+}

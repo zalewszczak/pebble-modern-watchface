@@ -95,7 +95,7 @@ typedef struct {
   uint16_t shake_only_mask;
   uint8_t startup_clock_anim_mode; // Bit mask: 1=hands sweep in on launch, 2=complications flip in on launch, 0=off.
   uint8_t bg_anim_mode;    // 0=off, 1=hour markers animate in on launch, 2=also the second marks appear one by one.
-  uint8_t shake_anim_mode; // bit 0: smooth second hand on shake; bit 1: animate the shown-on-shake complications.
+  uint8_t shake_anim_mode; // bit 0: smooth second hand on shake; bit 1: all complications flip on shake; bit 2: only the shown-on-shake ones flip.
 
   uint8_t outline_style;   // 0=none, 1=thin, 2=thick.
 
@@ -115,7 +115,7 @@ typedef struct {
   HandConfig hand_second;
   uint8_t center_circle_radius; // 0 disables the center circle.
   uint8_t center_circle_color; // 0=main, 1=accent, 2=background.
-  uint8_t center_circle_outline; // 0 = no outline, else outline color + 1 (1=main, 2=accent, 3=background).
+  uint8_t center_circle_outline; // 0 = no outline, else outline color + 1 (1=main, 2=accent, 3=background); +3 for a thick outline (4..6).
 
   // 3-7 = bitmap marker styles (3 = Modern, the default); anything else
   // draws custom_hour_marker/custom_second_marker + marker_text below. (The

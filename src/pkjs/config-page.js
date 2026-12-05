@@ -133,6 +133,8 @@ var handHiddenInputsHtml = configHands.handHiddenInputsHtml;
 var HAND_COPY_SOURCE = configHands.HAND_COPY_SOURCE;
 var HAND_COPY_SOURCE_LABEL = configHands.HAND_COPY_SOURCE_LABEL;
 var handEditorBodyHtml = configHands.handEditorBodyHtml;
+var handShadowBodyHtml = configHands.handShadowBodyHtml;
+var outlineOptionsHtml = configHands.outlineOptionsHtml;
 
 var configPresets = require('./config/config-presets');
 var presetSlotHtml = configPresets.presetSlotHtml;
@@ -791,6 +793,10 @@ configChangelog.modalHtml() +
 '    </div>' +
 '    <div class="help" id="help-slotEditOdd" style="display:none;">The icon appears only when something needs your attention, and leaves empty space otherwise: <b>Battery</b> when the charge drops below 20%, <b>Bluetooth</b> when the connection to your phone is lost, <b>Quiet Time</b> while it is switched on. In combinations, every icon that has no % or ON/OFF text beside it behaves this way.</div>' +
 '    </div>' +
+'    <div id="slotEditStepGoalRow" style="margin-top:12px;">' +
+'      <label for="dupSlotStepGoal">Daily step goal (for "Step goal %")</label>' +
+'      <input type="number" id="dupSlotStepGoal" min="1000" max="60000" step="500" oninput="dupStepGoalInput(this)">' +
+'    </div>' +
 '    <div class="slot-edit-footer">' +
 '      <button type="button" onclick="saveSlotEditor()" style="width:100%; box-sizing:border-box; padding:14px; font-size:16px; font-weight:600; color:#fff; background:#ff9200; border:none; border-radius:8px;">OK</button>' +
 '      <button type="button" class="modal-cancel-btn" onclick="closeSlotEditor()" style="margin-top:8px;">Cancel</button>' +
@@ -828,6 +834,11 @@ configBackground.backgroundModalHtml() +
 '      <div class="hp-pane open" id="hpPane-preset">' +
 '        <div class="style-picker-grid" id="handStyleGrid"></div>' +
 '        <button type="button" class="style-picker-custom-btn" onclick="hpShow(\'hour\')">Custom</button>' +
+'        <label style="margin-top:14px;">Hand animations</label>' +
+'        <div class="checkbox-row"><input type="checkbox" id="dupStartHands" onchange="startupAnimToggle(1)"><label for="dupStartHands" style="margin:0;">Animate hands on start</label></div>' +
+'        <div class="checkbox-row"><input type="checkbox" id="dupShakeTranslucent" onchange="shakeAnimToggle(4)"><label for="dupShakeTranslucent" style="margin:0;">Semi-transparent hands on shake</label></div>' +
+'        <div class="checkbox-row"><input type="checkbox" id="dupShakeSmooth" onchange="shakeAnimToggle(1)"><label for="dupShakeSmooth" style="margin:0;">Smooth second hand on shake</label></div>' +
+'        <div class="help">Same switches as in the Animation section.</div>' +
 '      </div>' +
 '      <div class="hp-pane" id="hpPane-hour">' + handEditorBodyHtml('hour') + '</div>' +
 '      <div class="hp-pane" id="hpPane-min">' + handEditorBodyHtml('min') + '</div>' +
@@ -847,9 +858,8 @@ configBackground.backgroundModalHtml() +
 '    <label for="centerCircleColor">Color</label>' +
 '    <select id="centerCircleColor" onchange="updatePreview()">' + schemeColorOptionsHtml(current.centerCircleColor) + '</select>' +
 '    <label for="centerCircleOutline" style="margin-top:10px;">Outline</label>' +
-'    <select id="centerCircleOutline" onchange="updatePreview()"><option value="off"' + ((current.centerCircleOutline || 'off') === 'off' ? ' selected' : '') + '>No outline</option>' +
-       schemeColorOptionsHtml(current.centerCircleOutline).replace(/>(Main|Accent|Background) color</g, '>$1 color outline<') + '</select>' +
-'    <div class="help">An outline around the center circle, drawn the same way as hand outlines (thicker with the thick outline setting).</div>' +
+'    <select id="centerCircleOutline" onchange="updatePreview()">' + outlineOptionsHtml(current.centerCircleOutline || 'off', 'Off') + '</select>' +
+'    <div class="help">An outline around the center circle, the same choices as the hand outlines (thin or thick).</div>' +
 
 '      </div>' +
 '      <div class="hp-pane" id="hpPane-shadow">' +
@@ -871,6 +881,9 @@ configBackground.backgroundModalHtml() +
 '      </div>' +
 '    </div>' +
 '    <div class="help">Sets the direction of the shadow for all analog hands.</div>' +
+'    <label style="margin-top:14px;">Hour hand shadow</label>' + handShadowBodyHtml('hour') +
+'    <label style="margin-top:14px;">Minute hand shadow</label>' + handShadowBodyHtml('min') +
+'    <label style="margin-top:14px;">Second hand shadow</label>' + handShadowBodyHtml('sec') +
 
 '      </div>' +
 '    </div>' +
@@ -1207,6 +1220,11 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '  <fieldset>' +
     sectionLegendHtml('colors', 'Colors') +
 '    <div class="section-body" id="section-colors" style="display:none;">' +
+'    <div class="checkbox-row" id="colorsAutoSchemeHint" style="margin-top:6px;">' +
+'      <input type="checkbox" id="dupBgAutoScheme" onchange="dupBgAutoSchemeChange(this.checked)">' +
+'      <label for="dupBgAutoScheme" style="margin:0;">Day/night colors from picture brightness</label>' +
+'    </div>' +
+'    <div class="help">Same switch as in Background (needs a &quot;My images&quot; background): bright pictures use the day colors, dark ones the night colors.</div>' +
 
 '    <div class="subsection" id="daySchemeSubsection">' +
 '      <label>Colors<span class="scheme-active-badge" id="daySchemeActiveBadge" style="display:none;">Active now</span></label>' +
@@ -1338,19 +1356,26 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '    <div class="help" id="help-bgAnimMode" style="display:none;">Choose whether the indices animate in when the watchface appears. Only the drawn (procedural) indices can animate; bitmap indices, downloaded indices and "None" cannot.</div>' +
 
 '    <div class="subsection">' +
-'      <div class="field-label-row"><label>On shake animation</label></div>' +
+'      <div class="field-label-row"><label>On shake animation</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-shakeAnim\')">?</button></div>' +
       (function () {
-        var sm = parseInt(current.shakeAnimMode, 10); sm = isNaN(sm) ? 0 : (sm & 3);
-        var tr = current.shakeHandsTranslucent ? 4 : 0, v = sm | tr;
+        // Stored in shakeAnimMode: 1 smooth second hand, 2 all complications flip, 8 only the show-on-shake ones flip.
+        // Bit 4 (semi-transparent hands) is the hidden shakeHandsTranslucent box, bit 16 (border only on shake) borderWeatherShake.
+        var sm = parseInt(current.shakeAnimMode, 10); sm = isNaN(sm) ? 0 : (sm & 11);
+        if ((sm & 2) && (sm & 8)) sm &= ~8;
+        var tr = current.shakeHandsTranslucent ? 4 : 0, bo = current.borderWeatherShake ? 16 : 0, v = sm | tr | bo;
         return '<div class="mode-btn-group-vertical" id="shakeAnimModeGroup">' +
           '<button type="button" class="mode-btn-vertical' + (v === 0 ? ' active' : '') + '" data-bit="0" onclick="shakeAnimToggle(0)">Off</button>' +
           '<button type="button" class="mode-btn-vertical' + (v & 1 ? ' active' : '') + '" data-bit="1" onclick="shakeAnimToggle(1)">Smooth second hand</button>' +
           '<button type="button" class="mode-btn-vertical' + (v & 4 ? ' active' : '') + '" data-bit="4" onclick="shakeAnimToggle(4)">Semi-transparent hands</button>' +
-          '<button type="button" class="mode-btn-vertical' + (v & 2 ? ' active' : '') + '" data-bit="2" onclick="shakeAnimToggle(2)">Animate "show on shake" complications</button>' +
+          '<button type="button" class="mode-btn-vertical' + (v & 2 ? ' active' : '') + '" data-bit="2" onclick="shakeAnimToggle(2)">Animate all complications</button>' +
+          '<button type="button" class="mode-btn-vertical' + (v & 8 ? ' active' : '') + '" data-bit="8" onclick="shakeAnimToggle(8)">Animate only &quot;show on shake&quot; complications</button>' +
+          '<button type="button" class="mode-btn-vertical' + (v & 16 ? ' active' : '') + '" data-bit="16" onclick="shakeAnimToggle(16)">Border: show only on shake</button>' +
           '</div><input type="hidden" id="shakeAnimMode" value="' + sm + '">' +
           '<input type="checkbox" id="shakeHandsTranslucent" style="display:none;" ' + (tr ? 'checked' : '') + '>';
       })() +
 '    </div>' +
+'    <div class="help" id="help-shakeAnim" style="display:none;"><b>Animate all complications</b>: every complication flips like at startup after a shake. <b>Animate only &quot;show on shake&quot;</b>: only the complications that appear on a shake flip, the others stay still (choose one of the two). <b>Border: show only on shake</b> is the same switch as in the Border style popup.</div>' +
+
 
 '    <div class="subsection">' +
 '      <div class="slider-row">' +
@@ -1394,6 +1419,9 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
     sectionLegendHtml('weather', 'Weather') +
 '    <div class="section-body" id="section-weather" style="display:none;">' +
 '    <div class="subsection"></div>' +
+'    <label>Icons style</label>' +
+'    <button type="button" class="font-picker-btn font-picker-trigger" id="weatherIconStyleTrigger2" onclick="openWeatherIconStylePicker()"></button>' +
+'    <div class="help">Same choice as in Complications.</div>' +
 '    <div class="help section-intro" onclick="toggleSectionIntro(this)">Weather is read from Pebble plugins; this watchface has no weather service or account of its own.</div>' +
     configPlugins.weatherSourceHtml(current) +
 
@@ -2437,6 +2465,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  if (!has) document.getElementById("slotEditOdd").checked = false;' +
 '}' +
 'function openSlotEditor(slotKey) {' +
+'  syncDupControls();' +
 '  window.setTimeout(refreshSlotExtrasWarn, 50);' +
 '  var def = SLOT_DEFS[slotKey];' +
 '  if (!def) return;' +
@@ -3056,6 +3085,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '    if (!container) return;' +
 '    var els = container.querySelectorAll("input[id], select[id], textarea[id]");' +
 '    els.forEach(function (el) {' +
+'      if (/^dup[A-Z]/.test(el.id)) return;' +
 '      if (el.type === "radio") {' +
 '        if (el.checked) obj[el.name] = el.value;' +
 '        return;' +
@@ -3107,6 +3137,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  if (obj.indexMarginTop !== undefined) indexMarginSet([obj.indexMarginTop, obj.indexMarginBottom, obj.indexMarginLeft, obj.indexMarginRight]);' +
 '  onIndexMarginAutoChange();' +
 '  startupAnimSync();' +
+'  shakeAnimSync();' +
 '  selectVerticalOption("bgAnimModeGroup", "bgAnimMode", document.getElementById("bgAnimMode").value);' +
 '  bgAnimSupportSync();' +
 '  shakeAnimSync();' +
@@ -3439,6 +3470,7 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '  var src = WEATHER_ICON_STYLE_PREVIEWS[sel.value];' +
 '  if (preview) preview.innerHTML = src ? \'<img src="\' + src + \'" alt="">\' : "";' +
 '  if (name) name.textContent = WEATHER_ICON_STYLE_NAMES[parseInt(sel.value, 10)] || "";' +
+'  var t2 = document.getElementById("weatherIconStyleTrigger2"); if (t2) t2.innerHTML = trigger.innerHTML;' +
 '}' +
 'function openWeatherIconStylePicker() {' +
 '  renderWeatherIconStylePickerGrid();' +
@@ -3507,7 +3539,7 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '    var hidden = document.getElementById(hp + f), popupEl = document.getElementById(p + f);' +
 '    if (!hidden || !popupEl) return;' +
 // The popup has ONE Outline dropdown (Off / Main / Accent / Background); the stored settings stay enabled flag + colour.
-'    if (f === "OutlineColor") { var oe = document.getElementById(hp + "OutlineEnabled"); popupEl.value = (oe && oe.value === "true") ? hidden.value : "off"; return; }' +
+'    if (f === "OutlineColor") { var oe = document.getElementById(hp + "OutlineEnabled"); popupEl.value = (oe && oe.value === "thick") ? "t" + hidden.value : ((oe && oe.value === "true") ? hidden.value : "off"); return; }' +
 '    if (HE_CHECKBOX_FIELDS.indexOf(f) !== -1) { popupEl.checked = hidden.value === "true"; } else { popupEl.value = hidden.value; }' +
 '  });' +
 '  updateHandValLabels(kind);' +
@@ -3525,9 +3557,9 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '    HE_FIELDS.forEach(function (f) {' +
 '      var hidden = document.getElementById(hp + f), popupEl = document.getElementById(p + f);' +
 '      if (!hidden) return;' +
-'      if (f === "OutlineEnabled") { var oc = document.getElementById(p + "OutlineColor"); if (oc) hidden.value = String(oc.value !== "off"); return; }' +
+'      if (f === "OutlineEnabled") { var oc = document.getElementById(p + "OutlineColor"); if (oc) hidden.value = oc.value === "off" ? "false" : (oc.value.charAt(0) === "t" ? "thick" : "true"); return; }' +
 '      if (!popupEl) return;' +
-'      if (f === "OutlineColor") { if (popupEl.value !== "off") hidden.value = popupEl.value; return; }' +
+'      if (f === "OutlineColor") { if (popupEl.value !== "off") hidden.value = popupEl.value.replace("t", ""); return; }' +
 '      hidden.value = (HE_CHECKBOX_FIELDS.indexOf(f) !== -1) ? String(popupEl.checked) : popupEl.value;' +
 '    });' +
 '  });' +
@@ -3681,7 +3713,7 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '    var src = document.getElementById(srcHp + f);' +
 '    var dst = document.getElementById(p + f);' +
 '    if (!src || !dst) return;' +
-'    if (f === "OutlineColor") { var so = document.getElementById(srcHp + "OutlineEnabled"); dst.value = (so && so.value === "true") ? src.value : "off"; return; }' +
+'    if (f === "OutlineColor") { var so = document.getElementById(srcHp + "OutlineEnabled"); dst.value = (so && so.value === "thick") ? "t" + src.value : ((so && so.value === "true") ? src.value : "off"); return; }' +
 '    if (HE_CHECKBOX_FIELDS.indexOf(f) !== -1) { dst.checked = src.value === "true"; } else { dst.value = src.value; }' +
 '  });' +
 '  updateHandValLabels(kind);' +
@@ -3713,6 +3745,7 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '    var bit = parseInt(bs[i].getAttribute("data-bit"), 10);' +
 '    bs[i].className = "mode-btn-vertical" + ((bit === 0 ? v === 0 : (v & bit) !== 0) ? " active" : "");' +
 '  }' +
+'  syncDupControls();' +
 '}' +
 // The start animation of the hour indices only exists for the drawn indices: bitmap styles (also the downloaded
 // ones) and "None" cannot animate, so the buttons are disabled and the page says why. The stored choice is kept.
@@ -3723,29 +3756,71 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '  var ok = !(val === 0 || isBitmapMarkerStyleId(val));' +
 '  var bs = grp.getElementsByClassName("mode-btn-vertical");' +
 '  for (var i = 0; i < bs.length; i++) { bs[i].disabled = !ok; bs[i].style.opacity = ok ? "" : "0.45"; }' +
+'  var dsel = document.getElementById("dupBgAnimMode"); if (dsel) { dsel.disabled = !ok; dsel.style.opacity = ok ? "" : "0.45"; }' +
 '  var note = document.getElementById("bgAnimNote");' +
 '  if (note) note.style.display = ok ? "none" : "block";' +
 '}' +
 // "On shake animation": several options at once. Bits 1 (smooth second hand) and 2 (animate "show on shake"
 // complications) are stored in shakeAnimMode; bit 4 (semi-transparent hands) is the hidden shakeHandsTranslucent box.
+'function shakeAnimState() {' +
+'  var el = document.getElementById("shakeAnimMode"), tr = document.getElementById("shakeHandsTranslucent"), bs = document.getElementById("borderWeatherShake");' +
+'  return ((parseInt(el.value, 10) || 0) & 11) | (tr.checked ? 4 : 0) | (bs && bs.checked ? 16 : 0);' +
+'}' +
 'function shakeAnimSync() {' +
-'  var el = document.getElementById("shakeAnimMode"), tr = document.getElementById("shakeHandsTranslucent");' +
-'  var v = ((parseInt(el.value, 10) || 0) & 3) | (tr.checked ? 4 : 0);' +
+'  var v = shakeAnimState();' +
 '  var bs = document.getElementById("shakeAnimModeGroup").getElementsByClassName("mode-btn-vertical");' +
 '  for (var i = 0; i < bs.length; i++) {' +
 '    var bit = parseInt(bs[i].getAttribute("data-bit"), 10);' +
 '    bs[i].className = "mode-btn-vertical" + ((bit === 0 ? v === 0 : (v & bit) !== 0) ? " active" : "");' +
 '  }' +
+'  syncDupControls();' +
 '}' +
 'function shakeAnimToggle(bit) {' +
-'  var el = document.getElementById("shakeAnimMode"), tr = document.getElementById("shakeHandsTranslucent");' +
-'  var v = ((parseInt(el.value, 10) || 0) & 3) | (tr.checked ? 4 : 0);' +
-'  v = bit === 0 ? 0 : (v ^ bit);' +
-'  el.value = String(v & 3); tr.checked = (v & 4) !== 0;' +
+'  var el = document.getElementById("shakeAnimMode"), tr = document.getElementById("shakeHandsTranslucent"), bs = document.getElementById("borderWeatherShake");' +
+'  var v = shakeAnimState();' +
+'  if (bit === 0) v = 0; else { v ^= bit; if (bit === 2 && (v & 2)) v &= ~8; if (bit === 8 && (v & 8)) v &= ~2; }' +
+'  el.value = String(v & 11); tr.checked = (v & 4) !== 0;' +
+'  if (bs && bs.checked !== ((v & 16) !== 0)) { bs.checked = (v & 16) !== 0; if (typeof onBorderWeatherChange === "function") onBorderWeatherChange(); }' +
 '  shakeAnimSync();' +
 '  updatePreview();' +
 '  if (typeof refreshAllSectionSubheaders === "function") refreshAllSectionSubheaders();' +
 '}' +
+// Copies of the same settings that live in other places (Hands popup, Indices popup, Weather): the one state stays
+// in the original controls, these only show it and forward their clicks.
+'function syncDupControls() {' +
+'  function setChk(id, on) { var e = document.getElementById(id); if (e) e.checked = !!on; }' +
+'  var v = shakeAnimState(), st = parseInt((document.getElementById("startupClockAnimMode") || {}).value, 10) || 0;' +
+'  setChk("dupShakeTranslucent", v & 4); setChk("dupShakeSmooth", v & 1); setChk("dupStartHands", st & 1);' +
+'  var ba = document.getElementById("bgAnimMode"), dba = document.getElementById("dupBgAnimMode");' +
+'  if (ba && dba) dba.value = ba.value;' +
+'  var ma = document.getElementById("indexMarginAuto"), dma = document.getElementById("dupIndexMarginAuto");' +
+'  if (ma && dma) dma.checked = ma.checked;' +
+'  var dms = document.getElementById("dupIndexMarginSliders");' +
+'  if (dms && ma) dms.style.display = ma.checked ? "none" : "";' +
+'  ["Top", "Bottom", "Left", "Right"].forEach(function (k) {' +
+'    var m = document.getElementById("indexMargin" + k), d = document.getElementById("dupIndexMargin" + k), dv = document.getElementById("dupIndexMargin" + k + "Val");' +
+'    if (m && d) { d.value = m.value; if (dv) dv.textContent = m.value + "px"; }' +
+'  });' +
+'  var sg = document.getElementById("stepGoal"), dsg = document.getElementById("dupStepGoal");' +
+'  if (sg && dsg && document.activeElement !== dsg) dsg.value = sg.value;' +
+'  var im = document.getElementById("weatherIconStyle");' +
+'  if (im && typeof updateWeatherIconStyleTriggerLabel === "function") updateWeatherIconStyleTriggerLabel();' +
+'  var a1 = document.getElementById("bgAutoScheme"), d1 = document.getElementById("dupBgAutoScheme");' +
+'  if (a1 && d1) d1.checked = a1.checked;' +
+'  var d2 = document.getElementById("dupSlotStepGoal"), g2 = document.getElementById("stepGoal");' +
+'  if (d2 && g2 && document.activeElement !== d2) d2.value = g2.value;' +
+'  var wt = document.getElementById("weatherIconStyleTrigger2"), wt1 = document.getElementById("weatherIconStyleTrigger");' +
+'  if (wt && wt1) wt.innerHTML = wt1.innerHTML;' +
+'}' +
+'function dupBgAnimChange(val) { selectVerticalOption("bgAnimModeGroup", "bgAnimMode", val); syncDupControls(); if (typeof refreshAllSectionSubheaders === "function") refreshAllSectionSubheaders(); }' +
+'function dupIndexMarginAutoChange(on) { document.getElementById("indexMarginAuto").checked = on; onIndexMarginAutoChange(); syncDupControls(); updatePreview(); }' +
+'function dupIndexMarginInput(el) {' +
+'  var m = document.getElementById(el.id.replace("dupIndexMargin", "indexMargin"));' +
+'  if (!m) return; m.value = el.value; onIndexMarginInput(m); syncDupControls();' +
+'}' +
+'function dupStepGoalInput(el) { var sg = document.getElementById("stepGoal"); if (sg) { sg.value = el.value; sg.dispatchEvent(new Event("input", { bubbles: true })); sg.dispatchEvent(new Event("change", { bubbles: true })); } syncDupControls(); }' +
+'function dupBgAutoSchemeChange(on) { var a = document.getElementById("bgAutoScheme"); if (a) { a.checked = on; if (typeof bgRefresh === "function") bgRefresh(); } syncDupControls(); updatePreview(); }' +
+'function scrollToBackgroundAutoScheme() { try { openRelocPopup("background"); } catch (e) { } }' +
 'function startupAnimToggle(bit) {' +
 '  var el = document.getElementById("startupClockAnimMode");' +
 '  var v = parseInt(el.value, 10) || 0;' +
@@ -4338,6 +4413,8 @@ require('./config/config-runtime') +
 '  if (document.getElementById("bgAnimMode").value === "2") parts.push("indices and seconds on start");' +
 '  if ((parseInt(document.getElementById("shakeAnimMode").value, 10) || 0) & 1) parts.push("smooth second hand on shake");' +
 '  if ((parseInt(document.getElementById("shakeAnimMode").value, 10) || 0) & 2) parts.push("complications animate on shake");' +
+'  if ((parseInt(document.getElementById("shakeAnimMode").value, 10) || 0) & 8) parts.push("shake-only complications animate");' +
+'  if ((document.getElementById("borderWeatherShake") || {}).checked) parts.push("border on shake only");' +
 '  if (document.getElementById("shakeHandsTranslucent").checked) parts.push("semi-transparent hands on shake");' +
 '  if (!parts.length) return "No animations active";' +
 '  var s = parts.join(", ");' +
@@ -4490,7 +4567,7 @@ require('./config/config-runtime') +
 '  }, 180);' +
 '}' +
 'updateSchemeActiveHighlight();' +
-'refreshAllSectionSubheaders();' +
+'refreshAllSectionSubheaders(); syncDupControls();' +
 'if (!document.getElementById("autoLoc").checked && document.getElementById("lat").value && document.getElementById("lon").value && !document.getElementById("locationName").value) {' +
 '  reverseGeocodeAndCacheLocationName();' +
 '}' +

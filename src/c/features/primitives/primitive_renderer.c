@@ -32,6 +32,7 @@ void primitive_renderer_draw_feature(GContext *ctx, int16_t box_x, int16_t box_y
                                      uint8_t outline_style, uint8_t icon_style, IconAnim *icon_anims, bool draw_debug) {
   if (!feature || feature->count == 0) return;
   uint8_t effective_outline_style = (slot && slot->allow_outline) ? outline_style : 0;
+  startup_flip_set_slot(slot && slot->shake_only);
 
   // Draw text outlines before drawing text content (icons split their own outline from their fill, see
   // feature_draw_phase(): in the OUTLINE phase only outlines are drawn, in the FILL phase only fills).

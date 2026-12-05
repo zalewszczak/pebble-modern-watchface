@@ -374,7 +374,7 @@ rule(PRIM.PRIM_METEOR_SHOWER_NAME, function (c) {
   if (c.s.errorCode) return err(false, 0, c.s.errorCode);
   var a = c.s.a;
   if (isNum(a.meteorIntensity) && a.meteorIntensity > 0 && a.meteorName) {
-    return T(a.meteorName, fd.meteorGradientColorByte(a.meteorIntensity), FORCE);
+    return T(a.meteorName, fd.meteorGradientColorByte(a.meteorIntensity), 0); // 0: follows the colour scheme (gradient only in COLOR)
   }
   return na(false);
 });

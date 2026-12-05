@@ -1,0 +1,21 @@
+{
+  "description": "The same four astro complications in the middle line slots instead of corners.",
+  "exampleStyle": 1,
+  "group": "astro",
+  "dataset": "snow",
+  "preset": {
+    "cornerTL": "0",
+    "cornerTR": "0",
+    "cornerBL": "0",
+    "cornerBR": "0",
+    "upperMiddleLine1Content": "36",
+    "upperMiddleLine2Content": "84",
+    "bottomMiddleLine1Content": "83",
+    "bottomMiddleLine2Content": "80",
+    "upperMiddleLine1Color": "3",
+    "upperMiddleLine2Color": "3",
+    "bottomMiddleLine1Color": "3",
+    "bottomMiddleLine2Color": "3"
+  },
+  "name": "astro-lines"
+}

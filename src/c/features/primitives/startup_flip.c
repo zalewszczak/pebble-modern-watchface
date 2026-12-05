@@ -12,6 +12,8 @@ static bool s_active;
 static bool s_played;
 static uint32_t s_start_ms;
 static uint16_t s_elapsed_ms;
+static bool s_only_shake_slots; // the running animation only touches "show only on shake" slots
+static bool s_slot_is_shake = true; // the slot being drawn right now
 
 static uint32_t now_ms(void) {
   time_t sec; uint16_t ms;
@@ -40,6 +42,7 @@ static void frame(void *context) {
 void startup_flip_start(const WatchData *data, Layer *features_layer) {
   if (s_played || !data || !(data->startup_clock_anim_mode & 2) || !features_layer) return;
   s_played = true;
+  s_only_shake_slots = false;
   s_active = true;
   s_layer = features_layer;
   s_elapsed_ms = 0;
@@ -48,8 +51,13 @@ void startup_flip_start(const WatchData *data, Layer *features_layer) {
   layer_mark_dirty(s_layer);
 }
 
-void startup_flip_trigger(Layer *features_layer) {
+void startup_flip_set_slot(bool shake_only) { s_slot_is_shake = shake_only; }
+
+void startup_flip_trigger(Layer *features_layer) { startup_flip_trigger_ex(features_layer, false); }
+
+void startup_flip_trigger_ex(Layer *features_layer, bool only_shake_slots) {
   if (!features_layer || s_active) return;
+  s_only_shake_slots = only_shake_slots;
   if (s_timer) { app_timer_cancel(s_timer); s_timer = NULL; }
   s_active = true;
   s_layer = features_layer;
@@ -69,6 +77,7 @@ bool startup_flip_active(void) { return s_active; }
 
 const char *startup_flip_text(const char *src, char *buf, size_t buf_size, uint8_t salt) {
   if (!s_active || !src || !buf || buf_size < 2) return src;
+  if (s_only_shake_slots && !s_slot_is_shake) return src;
   if (s_elapsed_ms < FLIP_ICON_ONLY_MS) return NULL;
   uint32_t frame_no = s_elapsed_ms / FLIP_FRAME_MS;
   size_t n = 0;

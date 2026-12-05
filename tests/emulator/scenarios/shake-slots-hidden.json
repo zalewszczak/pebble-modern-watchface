@@ -1,0 +1,16 @@
+{
+  "description": "Complications flagged 'show on shake' are hidden while the watch is at rest.",
+  "exampleStyle": 1,
+  "group": "shake",
+  "preset": {
+    "cornerTL": "2",
+    "cornerTLShake": "1",
+    "cornerTR": "1",
+    "cornerTRShake": "0",
+    "cornerBL": "3",
+    "cornerBLShake": "1",
+    "cornerBR": "10",
+    "cornerBRShake": "0"
+  },
+  "name": "shake-slots-hidden"
+}
