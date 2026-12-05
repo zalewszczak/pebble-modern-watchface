@@ -16,7 +16,10 @@ module.exports = [
     'Settings shown in two places stay in sync',
     'Per-hand shadow moved to the Shadow tab',
     'Air quality, KP and ISS show data again',
-    'Meteor shower follows the color scheme'
+    'Meteor shower follows the color scheme',
+    'Styles list the plugins they need, with a Get plugin button',
+    'New Plugin background examples popup',
+    'B&W watches: all indices are built in again'
   ] },
   { version: '4.0.9', items: [
     'Color scheme picker with live watch previews',

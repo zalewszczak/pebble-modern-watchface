@@ -30,3 +30,13 @@ var SETTINGS_KEY_SCHEMA_VERSION = 4;
   } catch (e) {
   }
 })();
+
+// The B&W watches no longer have downloaded indices (style 20): go back to the style used before it, or Modern.
+(function dropDownloadedIndicesOnBw() {
+  try {
+    if (!require('../platform').bw) return;
+    if (settings.getRaw('CONFIG_BIG_ANALOG_MARKER_STYLE') !== '20') return;
+    var last = parseInt(settings.getRaw('CONFIG_LAST_INDEX_STYLE'), 10);
+    settings.setSetting('CONFIG_BIG_ANALOG_MARKER_STYLE', String(isNaN(last) || last < 0 || last >= 20 ? 3 : last));
+  } catch (e) { }
+})();

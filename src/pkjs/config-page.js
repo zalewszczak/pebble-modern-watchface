@@ -122,6 +122,7 @@ var schemeColorOptionsHtml = require('./config/config-colors').schemeColorOption
 var configBackground = require('./config/config-background');
 var configDownloaded = require('./config/config-downloaded');
 var configStylesMore = require('./config/config-styles-more');
+var configPluginStyles = require('./config/config-plugin-styles');
 var configMarkerPopup = require('./config/config-marker-popup');
 var configBattery = require('./config/config-battery');
 var configChangelog = require('./config/config-changelog');
@@ -669,6 +670,7 @@ configChangelog.css() +
     configDownloaded.downloadedCss() +
     configMarkerPopup.popupCss() +
     configBorder.borderCss() +
+configPluginStyles.styleCss() +
 '</style></head>' +
 '<body>' +
 
@@ -992,12 +994,14 @@ configPresetSchedule.modalHtml +
 '</div>' +
 
 configStylesMore.moreStylesModalHtml() +
+configPluginStyles.showcaseModalHtml() +
 
 '<div class="modal-overlay" id="exampleStyleModal" onclick="if (event.target === this) closeExampleStyleModal();">' +
 '  <div class="modal-box">' +
 '    <img class="example-style-modal-img" id="exampleStyleModalImg" src="" alt="">' +
 '    <div class="example-style-modal-title" id="exampleStyleModalTitle"></div>' +
 '    <div class="help" id="exampleStyleModalDesc" style="text-align:center;"></div>' +
+configPluginStyles.warningBoxHtml() +
 '    <button type="button" class="modal-confirm-btn" id="exampleStyleModalApplyBtn" onclick="confirmExampleStyleApply()">Apply this style</button>' +
 '    <button type="button" class="modal-cancel-btn" onclick="closeExampleStyleModal()">Cancel</button>' +
 '  </div>' +
@@ -1722,7 +1726,9 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '  img.src = imgSrc || "";' +
 '  document.getElementById("exampleStyleModalTitle").textContent = entry.title || "Style";' +
 '  document.getElementById("exampleStyleModalDesc").textContent = entry.description || "";' +
+'  psRenderWarning(entry);' +
 '  document.getElementById("exampleStyleModal").className = "modal-overlay open";' +
+'  if (entry.preset && psRequiredUuids(entry.preset).length) psRefreshPlugins().then(function () { psRenderWarning(entry); });' +
 '}' +
 'function openExampleStyleModal(n) {' +
 '  var entry = EXAMPLE_STYLE_PRESETS[String(n)];' +
@@ -1735,7 +1741,9 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '  img.src = src || "";' +
 '  document.getElementById("exampleStyleModalTitle").textContent = entry.title || ("Example " + n);' +
 '  document.getElementById("exampleStyleModalDesc").textContent = entry.description || "";' +
+'  psRenderWarning(entry);' +
 '  document.getElementById("exampleStyleModal").className = "modal-overlay open";' +
+'  if (entry.preset && psRequiredUuids(entry.preset).length) psRefreshPlugins().then(function () { psRenderWarning(entry); });' +
 '}' +
 'function closeExampleStyleModal() {' +
 '  document.getElementById("exampleStyleModal").className = "modal-overlay";' +
@@ -2200,6 +2208,7 @@ require('./config/config-preview') +
 configBackground.backgroundScript(current) +
 configDownloaded.downloadedScript(current) +
 configStylesMore.moreStylesScript() +
+configPluginStyles.script() +
 configMarkerPopup.popupScript(current) +
 configBorder.borderScript() +
 
@@ -3048,7 +3057,11 @@ configPlugins.pluginScript(current, platform.suffix) +
 
 'var MARKER_BITMAP_STYLES = ' + JSON.stringify(platform.round
   ? [{ value: '3', title: 'Modern' }, { value: '6', title: 'Bell' }, { value: '11', title: 'Modern Bold' }]
-  : [{ value: '3', title: 'Modern' }, { value: '4', title: markerTitle('4', 'Shadow') }, { value: '5', title: 'Tally' }]) + ';' +
+  : (platform.bw
+    ? [{ value: '3', title: 'Modern' }, { value: '4', title: markerTitle('4', 'Shadow') }, { value: '5', title: 'Tally' }, { value: '6', title: 'Bell' }, { value: '7', title: 'Fancy' }]
+    : [{ value: '3', title: 'Modern' }, { value: '4', title: markerTitle('4', 'Shadow') }, { value: '5', title: 'Tally' }])) + ';' +
+// B&W watches have all their bitmap indices inside the app (the variants are listed with the others, no MORE / UPLOAD tabs)
+'var MARKER_ALL_BUILTIN = ' + (platform.bw ? 'true' : 'false') + ';' +
 // Bell, Fancy and the Modern/Roman variants (MARKER_VARIANT_STYLES) are no longer in the app: they are
 // downloaded from GitHub (data/moved-indices.js). Their ids stay valid in presets, the phone swaps in the download.
 'var MOVED_STYLE_TITLES = ' + JSON.stringify(movedIndicesTitles()) + ';' +
@@ -3130,6 +3143,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '      if (radio) radio.checked = true;' +
 '      return;' +
 '    }' +
+'    if (id === "pluginBgSource") psEnsureBgSourceOption(obj[id]);' +
 '    if (el.type === "checkbox") el.checked = !!obj[id]; else el.value = obj[id];' +
 '  });' +
 '  if (obj.indexMarginAuto === undefined) document.getElementById("indexMarginAuto").checked = true;' +

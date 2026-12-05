@@ -3,6 +3,17 @@
 
 #define KEY_HEADER 199
 #define KEY_CHUNK_BASE 6000
+
+#if defined(PBL_BW)
+// Frees the storage a version with downloaded indices may have filled (a full 144x168 image is 14 chunks, ~3.4 KB of
+// the 4 KB the app has). Deleting a key that does not exist is harmless.
+void marker_download_purge_stale(void) {
+  if (!persist_exists(KEY_HEADER)) return;
+  persist_delete(KEY_HEADER);
+  for (uint16_t i = 0; i < 24; i++) persist_delete(KEY_CHUNK_BASE + i);
+}
+#else
+
 #define CHUNK_BYTES 255
 
 typedef struct { uint32_t stamp; uint16_t w, h, chunks; } DlHeader;
@@ -124,3 +135,4 @@ void marker_download_draw(GContext *ctx, GRect bounds, GColor color, bool transl
     }
   }
 }
+#endif // !PBL_BW

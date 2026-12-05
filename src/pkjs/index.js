@@ -19,6 +19,7 @@ var markerImageSync = require('./bg-image/marker-image-sync');
 var movedIndices = require('./bg-image/moved-indices');
 // Pushes the downloaded index image to the watch; a style that moved to the GitHub folder is fetched first.
 function syncMarkerImage() {
+  if (require('./platform').bw) return; // the B&W watches keep every indices style inside the app: nothing to send
   try {
     movedIndices.resolve(function (changed) {
       try { if (changed) sendFlatDict({}); markerImageSync.syncIfNeeded(); } catch (err) { console.log('modern: downloaded index sync failed - ' + err.message); }

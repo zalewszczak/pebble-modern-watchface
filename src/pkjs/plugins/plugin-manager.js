@@ -31,18 +31,19 @@ function humanize(s) {
 
 function readCatalogue() {
   if (!hasApi()) {
-    return { status: 'unsupported', sources: [], imageSources: [],
+    return { status: 'unsupported', sources: [], imageSources: [], installed: [],
       message: 'Plugins are not enabled: this version of the Pebble app does not support plugins. Update the app to use them.' };
   }
   var plugins;
   try {
     plugins = Pebble.enumeratePlugins();
   } catch (e) {
-    return { status: 'disabled', sources: [], imageSources: [],
+    return { status: 'disabled', sources: [], imageSources: [], installed: [],
       message: 'Plugins are not enabled in the Pebble app (' + ((e && e.message) || 'unavailable') + '). Turn on plugins in the app\'s settings.' };
   }
-  var sources = [], weatherProviders = [], imageSources = [], extras = {};
+  var sources = [], weatherProviders = [], imageSources = [], extras = {}, installed = [];
   (plugins || []).forEach(function (plugin) {
+    if (plugin && plugin.uuid) installed.push({ uuid: String(plugin.uuid), name: plugin.name || 'Plugin' });
     (plugin.sources || []).forEach(function (source) {
       var props = source.properties || {};
       if (source.category === 'weather' && (source.items || []).indexOf('location') !== -1 && props.temperature &&
@@ -75,7 +76,7 @@ function readCatalogue() {
       });
     });
   });
-  return { status: 'ok', sources: sources, imageSources: imageSources, weatherProviders: weatherProviders, extras: extras, message: sources.length ? '' : 'No plugin provides text data right now.' };
+  return { status: 'ok', sources: sources, imageSources: imageSources, installed: installed, weatherProviders: weatherProviders, extras: extras, message: sources.length ? '' : 'No plugin provides text data right now.' };
 }
 
 function status() { return readCatalogue().status; }

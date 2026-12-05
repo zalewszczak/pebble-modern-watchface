@@ -28,7 +28,8 @@ var TITLES = platform.round
   ? { '12': 'Roman Tall', '13': 'Bebas', '16': 'Segments', '18': 'Speed' }
   : (platform.bw ? { '11': 'Rays', '12': 'Heavy', '13': 'Classy', '15': 'Squared', '16': 'Maurice', '17': 'Quickie', '18': 'Speed' } : {});
 
-function lookup(id) { return MOVED.hasOwnProperty(String(id)) ? MOVED[String(id)] : null; }
+// The B&W watches keep every bitmap style inside the app (they have no downloaded indices), so nothing moved there.
+function lookup(id) { return (!platform.bw && MOVED.hasOwnProperty(String(id))) ? MOVED[String(id)] : null; }
 function isMoved(id) { return !!lookup(id); }
 function titleOf(id) { var m = lookup(id); return m ? (TITLES[String(id)] || m.title) : ''; }
 

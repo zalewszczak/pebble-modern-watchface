@@ -27,13 +27,15 @@ function moreStylesModalHtml() {
 function moreStylesScript() {
   return '' +
 'var ES_FOLDER = ' + JSON.stringify(FOLDER) + ';' +
-'var esItems = null;' +       // [{ n, png, json }] sorted by number; null = not loaded
+'var esItems = null, esManifestUrl = "", esMeta = {}, esLoading = null;' +       // [{ n, png, json }] sorted by number; null = not loaded
 'var esJsonCache = {};' +
 'var esEntry = null;' +       // style shown in the detail modal: { title, description, preset }
 'function esSortKey(a, b) { return a.n - b.n; }' +
 'function esParseList(list) {' +
 '  var png = {}, json = {};' +
+'  esManifestUrl = "";' +
 '  list.forEach(function (e) {' +
+'    if (e.type === "file" && e.download_url && /^styles\\.json$/i.test(e.name)) esManifestUrl = e.download_url;' +
 '    if (e.type !== "file" || !e.download_url) return;' +
 '    var m = /^(\\d+)\\.(png|json)$/i.exec(e.name);' +
 '    if (!m) return;' +
@@ -56,16 +58,30 @@ function moreStylesScript() {
 '  img.setAttribute("data-fb", "1");' +
 '  dlViaPhone(esItems[i].png, true).then(function (r) { img.src = "data:image/png;base64," + r.b64; }, function () {});' +
 '}' +
+// one load of the folder list (+ styles.json when the folder has one), shared by the MORE popup and the plugin background showcase
+'function esEnsureLoaded() {' +
+'  if (esItems) return Promise.resolve(esItems);' +
+'  if (esLoading) return esLoading;' +
+'  var url = "https://api.github.com/repos/" + DL_REPO + "/contents/" + ES_FOLDER;' +
+'  esLoading = dlFetchText(url).then(function (t) {' +
+'    var list = JSON.parse(t);' +
+'    if (!Array.isArray(list)) throw new Error("GitHub answered with: " + t.slice(0, 160));' +
+'    var items = esParseList(list);' +
+'    if (!esManifestUrl) return items;' +
+'    return dlFetchText(esManifestUrl).then(function (mt) {' +
+'      var m = JSON.parse(mt), all = (m && m.styles) || {};' +
+'      Object.keys(all).forEach(function (k) { if (all[k] && typeof all[k] === "object") esMeta[k] = all[k]; });' +
+'      return items;' +
+'    }, function () { return items; });' +
+'  }).then(function (items) { esItems = items; esLoading = null; return items; }, function (err) { esLoading = null; throw err; });' +
+'  return esLoading;' +
+'}' +
 'function openMoreStyles() {' +
 '  document.getElementById("moreStylesModal").className = "modal-overlay open";' +
 '  var st = document.getElementById("esStatus");' +
 '  if (esItems) { st.textContent = esItems.length ? "" : "Nothing in the folder yet."; esRenderGrid(); return; }' +
 '  st.textContent = "Loading from github\\u2026";' +
-'  var url = "https://api.github.com/repos/" + DL_REPO + "/contents/" + ES_FOLDER;' +
-'  dlFetchText(url).then(function (t) {' +
-'    var list = JSON.parse(t);' +
-'    if (!Array.isArray(list)) throw new Error("GitHub answered with: " + t.slice(0, 160));' +
-'    esItems = esParseList(list);' +
+'  esEnsureLoaded().then(function () {' +
 '    st.textContent = esItems.length ? "" : "Nothing in the folder yet.";' +
 '    esRenderGrid();' +
 '  }).catch(function (err) {' +
@@ -81,7 +97,19 @@ function moreStylesScript() {
 '  var title = (hasWrap && (j.title || j.name)) || ("Style " + n);' +
 '  var desc = (hasWrap && j.description) || "";' +
 '  if (hasWrap && j.author) desc = (desc ? desc + " " : "") + "(by " + j.author + ")";' +
-'  return { title: title, description: desc, preset: preset };' +
+'  var plugins = hasWrap && Array.isArray(j.plugins) ? j.plugins.filter(function (p) { return p && typeof p === "object" && p.uuid; }) : [];' +
+'  return { title: title, description: desc, preset: preset, plugins: plugins, pluginBackgroundShowcase: !!(hasWrap && j.pluginBackgroundShowcase === true) };' +
+'}' +
+'function esFetchEntry(n) {' +
+'  if (esJsonCache[n]) return Promise.resolve(esJsonCache[n]);' +
+'  var it = (esItems || []).filter(function (x) { return x.n === n; })[0];' +
+'  if (!it) return Promise.reject(new Error("no such style"));' +
+'  return dlFetchText(it.json).then(function (t) {' +
+'    var entry = esNormalize(JSON.parse(t), n);' +
+'    if (!entry) throw new Error("not a style file");' +
+'    esJsonCache[n] = entry;' +
+'    return entry;' +
+'  });' +
 '}' +
 'function esOpen(i) {' +
 '  var it = esItems[i], st = document.getElementById("esStatus");' +

@@ -204,6 +204,9 @@ static bool handle_bg_image_message(DictionaryIterator *iter) {
 
 // The "Downloaded" index image (slot MARKER_DL_SLOT of the BG_IMG messages, same BEGIN / INDEX+DATA / END shape, see
 // bg_image_store). The DATA/END messages carry no slot, so a transfer is followed from its BEGIN to its END.
+#if defined(PBL_BW)
+static bool handle_marker_image_message(DictionaryIterator *iter) { (void)iter; return false; } // B&W: no downloaded indices
+#else
 static bool handle_marker_image_message(DictionaryIterator *iter) {
   const uint32_t base = MESSAGE_KEY_MESSAGE_TYPE;
   Tuple *begin = dict_find(iter, base + MK_BG_IMG_BEGIN);
@@ -237,6 +240,7 @@ static bool handle_marker_image_message(DictionaryIterator *iter) {
   if (changed && s_data_applied) s_data_applied(COMMS_CHANGE_NONE, s_data_context);
   return true;
 }
+#endif
 
 static void inbox_received_handler(DictionaryIterator *iter, void *context) {
   (void)context;

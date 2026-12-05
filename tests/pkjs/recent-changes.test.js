@@ -89,3 +89,32 @@ test('starter styles: three per platform shape, valid, no unknown values, person
   [1, 2, 3].forEach((n) => assert.strictEqual(titles[n].size, 1, 'the same persona on every platform'));
   assert.strictEqual(new Set([...titles[1], ...titles[2], ...titles[3]]).size, 3);
 });
+
+test('B&W watches: all 14 bitmap indices are resources of the app, nothing is downloaded', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const media = pkg.pebble.resources.media;
+  const names = ['MODERN', 'SHADOW', 'TALLY', 'BELL', 'FANCY', 'MODERN_BOLD', 'MODERN_F', 'MODERN_H', 'MODERN_P', 'MODERN_PR', 'MODERN_S', 'MODERN_W', 'MODERN_WR', 'ROMAN'];
+  names.forEach((n) => {
+    const e = media.find((m) => m.name === n + '_BACKGROUND' && (m.targetPlatforms || []).includes('flint'));
+    assert.ok(e, n + ' missing for flint');
+    assert.strictEqual(e.file, 'legacy/indices/' + n.toLowerCase() + '_background.png');
+    assert.ok((e.targetPlatforms || []).includes('diorite'));
+  });
+  const c = fs.readFileSync(path.join(ROOT, 'src/c/rendering/dial/marker_bitmap.c'), 'utf8');
+  const bw = c.slice(c.indexOf('#if defined(PBL_BW)'), c.indexOf('#elif defined(PBL_ROUND)'));
+  [4, 5, 6, 7, 11, 12, 13, 14, 15, 16, 17, 18, 19].forEach((n) => assert.match(bw, new RegExp('case ' + n + ':')));
+  const h = fs.readFileSync(path.join(ROOT, 'src/c/rendering/dial/marker_bitmap.h'), 'utf8');
+  assert.match(h, /defined\(PBL_BW\)\s*\n\s*return \(style >= 3 && style <= 7\) \|\| \(style >= 11 && style <= 19\);/);
+  const d = fs.readFileSync(path.join(ROOT, 'src/c/rendering/dial/marker_download.c'), 'utf8');
+  assert.match(d, /#if defined\(PBL_BW\)[\s\S]*marker_download_purge_stale[\s\S]*#else[\s\S]*#endif/);
+});
+
+test('B&W phone side: no moved indices, no style 20, no index upload', () => {
+  const r = (store) => inNode('flint', store, `
+    const moved = require('./src/pkjs/data/moved-indices');
+    const codecs = require('./src/pkjs/settings/settings-codecs');
+    console.log(JSON.stringify({ moved: [6, 7, 11, 19].map(moved.isMoved), code: codecs.bigAnalogMarkerStyleCode() }));`);
+  assert.deepStrictEqual(r({ CONFIG_BIG_ANALOG_MARKER_STYLE_BW: '12' }), { moved: [false, false, false, false], code: 12 });
+  const out = r({ CONFIG_BIG_ANALOG_MARKER_STYLE_BW: '20', CONFIG_LAST_INDEX_STYLE_BW: '7' });
+  assert.ok(out.code !== 20, 'a stored Downloaded style must not reach a B&W watch');
+});

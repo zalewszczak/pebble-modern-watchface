@@ -3,6 +3,7 @@
 #include "../data/watch_defaults.h"
 #include "../comms/comms.h"
 #include "../persistence/persistence.h"
+#include "../rendering/dial/marker_download.h"
 #include "../power/battery_saver.h"
 #include "../power/battery_saver_controller.h"
 #include "../input/input.h"
@@ -232,6 +233,7 @@ void app_controller_init(void) {
   // Stored settings win; a watch that has never been configured (or whose
   // stored layout is from another version) starts from the built-in
   // defaults -- the Modern dial -- before the phone has sent anything.
+  marker_download_purge_stale(); // B&W: frees what a version with downloaded indices stored
   if (!persistence_load(&s_data)) watch_defaults_apply(&s_data);
   battery_saver_controller_init(&s_data);
 

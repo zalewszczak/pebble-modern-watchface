@@ -1,3 +1,4 @@
+var configPluginStyles = require('./config-plugin-styles');
 // custom background: settings-page half
 var esc = require('./config-template').esc;
 var platform = require('../platform');
@@ -149,6 +150,7 @@ function backgroundSectionHtml(current) {
 '      <label for="pluginBgSource">Image source</label>' +
 '      <select id="pluginBgSource" onchange="bgRefresh()"' + (pluginSrc.any ? '' : ' disabled') + '>' + pluginSrc.html + '</select>' +
 (pluginSrc.message ? '      <div class="help" style="color:#d9822b;">' + esc(pluginSrc.message) + '</div>' : '') +
+'      ' + configPluginStyles.showcaseButtonHtml() +
 '    </div>' +
 '    <div id="weatherBgStyleBox" style="' + (isWeatherOn(current) ? '' : 'display:none;') + '">' +
 '      <label for="weatherBgStyle">Style</label>' +

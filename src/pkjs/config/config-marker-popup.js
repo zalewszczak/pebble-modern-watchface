@@ -43,7 +43,7 @@ function popupCss() {
 }
 
 function popupHtml(current) {
-  var tabs = TABS.map(function (t) {
+  var tabs = TABS.filter(function (t) { return !(platform.bw && (t[0] === 'more' || t[0] === 'upload')); }).map(function (t) {
     return '<button type="button" class="mode-btn" data-tab="' + t[0] + '" onclick="msTabClick(\'' + t[0] + '\')">' + t[1] + '</button>';
   }).join('');
   return '' +
@@ -55,7 +55,7 @@ function popupHtml(current) {
 '    <div id="msEditPinned" style="display:none; flex:0 0 auto;"><div class="ms-edit-preview"><div class="ms-edit-preview-box"><img id="msEditImg" alt=""></div></div></div>' +
 '    <div class="modal-scroll-body" id="msBody">' +
 '      <div class="ms-view" id="msView-none"><div class="ms-note" id="msNoneNote"></div></div>' +
-'      <div class="ms-view" id="msView-bitmaps"><div class="style-picker-grid" id="msGrid-bitmaps"></div><div class="help">Bell, Fancy, the Modern and Roman variants and more are in the MORE tab.</div></div>' +
+'      <div class="ms-view" id="msView-bitmaps"><div class="style-picker-grid" id="msGrid-bitmaps"></div>' + (platform.bw ? '' : '<div class="help">Bell, Fancy, the Modern and Roman variants and more are in the MORE tab.</div>') + '</div>' +
 '      <div class="ms-view" id="msView-procedural"><div class="style-picker-grid" id="msGrid-procedural"></div></div>' +
 '      <div class="ms-view" id="msView-edit">' +
 '        <button type="button" class="marker-edit-btn" onclick="msAcc(\'hour\')">Hour indices: <span id="cmHourStatusLabel"></span> <span class="ms-arrow" id="msArrow-hour">&#9656;</span></button>' +
@@ -162,10 +162,10 @@ function browserCode() {
   }
   function msTabForStyle(val) {
     if (val === '0') return 'none';
-    if (val === '20') return (dlCurrent && String(dlCurrent.name).indexOf('u:') === 0) ? 'upload' : 'more';
+    if (val === '20' && !MARKER_ALL_BUILTIN) return (dlCurrent && String(dlCurrent.name).indexOf('u:') === 0) ? 'upload' : 'more';
     if (val === '8') return msMatchingPreset() ? 'procedural' : 'edit';
     if (val === '9' || val === '1' || val === '2' || val === '10') return 'procedural';
-    if (typeof MOVED_STYLE_TITLES === 'object' && MOVED_STYLE_TITLES.hasOwnProperty(val)) return 'more';
+    if (!MARKER_ALL_BUILTIN && typeof MOVED_STYLE_TITLES === 'object' && MOVED_STYLE_TITLES.hasOwnProperty(val)) return 'more';
     return 'bitmaps';
   }
 
@@ -176,7 +176,7 @@ function browserCode() {
   }
   function msRenderGrids() {
     var html = '';
-    MARKER_BITMAP_STYLES.forEach(function (s) { // the other bitmap styles are in the Downloaded tab
+    (MARKER_ALL_BUILTIN ? MARKER_BITMAP_STYLES.concat(MARKER_VARIANT_STYLES) : MARKER_BITMAP_STYLES).forEach(function (s) { // colour watches: the other bitmap styles are in the MORE tab
       html += msTile(MARKER_PREVIEW_IMAGES[s.value], s.title, msStage.style === s.value, 'msPick(\'' + s.value + '\')');
     });
     var g = document.getElementById('msGrid-bitmaps');

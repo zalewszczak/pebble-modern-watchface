@@ -90,6 +90,10 @@ var MARKER_STYLE_DOWNLOADED = 20;
 function storedMarkerStyleId() {
   var id = parseInt(getSetting('CONFIG_BIG_ANALOG_MARKER_STYLE', String(MARKER_STYLE_DEFAULT)), 10);
   if (isNaN(id) || id < 0 || id > 20) id = MARKER_STYLE_DEFAULT;
+  if (id === MARKER_STYLE_DOWNLOADED && require('../platform').bw) { // the B&W watches have no downloaded indices
+    var last = parseInt(getSetting('CONFIG_LAST_INDEX_STYLE', String(MARKER_STYLE_DEFAULT)), 10);
+    id = (isNaN(last) || last < 0 || last >= MARKER_STYLE_DOWNLOADED) ? MARKER_STYLE_DEFAULT : last;
+  }
   return id;
 }
 function activeMarkerPresetFields() {

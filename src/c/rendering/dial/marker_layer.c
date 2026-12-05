@@ -243,11 +243,13 @@ void marker_layer_draw(GContext *ctx, MarkerLayerState *state, GPoint center, GR
                               MarkerDrawPart part, bool anim_active, int32_t anim_progress_1000, bool draw_debug) {
   uint8_t marker_style = d->big_analog_marker_style;
 
+#if !defined(PBL_BW)
   if (marker_style == MARKER_STYLE_DOWNLOADED) { // drawn straight from storage, no bitmap
     marker_bitmap_release(&state->bitmap, &state->bitmap_style, &state->bitmap_tinted);
-    marker_download_draw(ctx, screen, PBL_IF_BW_ELSE(bw_color(main_color), main_color), d->bitmap_marker_transparent);
+    marker_download_draw(ctx, screen, main_color, d->bitmap_marker_transparent);
     return;
   }
+#endif
 
   bool is_bitmap_style = marker_style_is_bitmap(marker_style);
 

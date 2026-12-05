@@ -829,6 +829,116 @@
         },
         {
           "type": "bitmap",
+          "name": "BELL_BACKGROUND",
+          "file": "legacy/indices/bell_background.png",
+          "memoryFormat": "1BitPalette",
+          "targetPlatforms": [
+            "flint",
+            "diorite"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "FANCY_BACKGROUND",
+          "file": "legacy/indices/fancy_background.png",
+          "memoryFormat": "1BitPalette",
+          "targetPlatforms": [
+            "flint",
+            "diorite"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "MODERN_BOLD_BACKGROUND",
+          "file": "legacy/indices/modern_bold_background.png",
+          "memoryFormat": "1BitPalette",
+          "targetPlatforms": [
+            "flint",
+            "diorite"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "MODERN_F_BACKGROUND",
+          "file": "legacy/indices/modern_f_background.png",
+          "memoryFormat": "1BitPalette",
+          "targetPlatforms": [
+            "flint",
+            "diorite"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "MODERN_H_BACKGROUND",
+          "file": "legacy/indices/modern_h_background.png",
+          "memoryFormat": "1BitPalette",
+          "targetPlatforms": [
+            "flint",
+            "diorite"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "MODERN_P_BACKGROUND",
+          "file": "legacy/indices/modern_p_background.png",
+          "memoryFormat": "1BitPalette",
+          "targetPlatforms": [
+            "flint",
+            "diorite"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "MODERN_PR_BACKGROUND",
+          "file": "legacy/indices/modern_pr_background.png",
+          "memoryFormat": "1BitPalette",
+          "targetPlatforms": [
+            "flint",
+            "diorite"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "MODERN_S_BACKGROUND",
+          "file": "legacy/indices/modern_s_background.png",
+          "memoryFormat": "1BitPalette",
+          "targetPlatforms": [
+            "flint",
+            "diorite"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "MODERN_W_BACKGROUND",
+          "file": "legacy/indices/modern_w_background.png",
+          "memoryFormat": "1BitPalette",
+          "targetPlatforms": [
+            "flint",
+            "diorite"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "MODERN_WR_BACKGROUND",
+          "file": "legacy/indices/modern_wr_background.png",
+          "memoryFormat": "1BitPalette",
+          "targetPlatforms": [
+            "flint",
+            "diorite"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "ROMAN_BACKGROUND",
+          "file": "legacy/indices/roman_background.png",
+          "memoryFormat": "1BitPalette",
+          "targetPlatforms": [
+            "flint",
+            "diorite"
+          ]
+        },
+        {
+          "type": "bitmap",
           "name": "BG_PRESET_1",
           "file": "square/backgrounds/1.png",
           "targetPlatforms": [
