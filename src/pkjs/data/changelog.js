@@ -19,7 +19,7 @@ module.exports = [
     'Meteor shower follows the color scheme',
     'Styles list the plugins they need, with a Get plugin button',
     'New Plugin background examples popup',
-    'B&W watches: all indices are built in again'
+    'B&W watches: built-in indices and spacing restored'
   ] },
   { version: '4.0.9', items: [
     'Color scheme picker with live watch previews',
