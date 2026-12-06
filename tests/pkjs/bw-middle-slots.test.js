@@ -17,7 +17,7 @@ function ids(platformName, store) {
 }
 
 test('flint sends middle-left content (not an empty slot)', () => {
-  const store = { CONFIG_MIDDLE_LEFT_LINE1_CONTENT: '1', CONFIG_MIDDLE_RIGHT_LINE1_CONTENT: '1', CONFIG_MARKER_STYLE: '3' };
+  const store = { CONFIG_MIDDLE_LEFT_LINE1_CONTENT_BW: '1', CONFIG_MIDDLE_RIGHT_LINE1_CONTENT_BW: '1', CONFIG_MARKER_STYLE_BW: '3' };
   const empty = ids('flint', {});
   const withLeft = ids('flint', store);
   assert.notDeepStrictEqual(withLeft.ids, empty.ids);

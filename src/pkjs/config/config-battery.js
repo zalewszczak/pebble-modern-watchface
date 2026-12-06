@@ -161,8 +161,8 @@ function script(platform, primitiveSequences) {
 '  comp_outline: ["section", "corners", "outlineStyleGroup"],\n' +
 '  shake_smooth: ["section", "animation", "shakeAnimModeGroup"], shake_translucent: ["section", "animation", "shakeAnimModeGroup"], shake_only: ["section", "animation", "shakeAnimModeGroup"],\n' +
 '  startup_flip: ["section", "animation", "startupClockAnimModeGroup"], startup_hands: ["section", "animation", "startupClockAnimModeGroup"], startup_index: ["section", "animation", "startupClockAnimModeGroup"],\n' +
-'  refresh: ["section", "updates", "updateMins"], refresh_extra: ["section", "updates", "updateMins"], loc_check: ["section", "location", "locCheckMins"], loc_trigger: ["section", "location", "locTriggerEnabled"],\n' +
-'  vibe: ["section", "other", "hourlyVibeSubOptions"], bt_vibe: ["section", "other", "btLostVibeGroup"], no_saver: ["section", "other", "batterySaverEnabled"]\n' +
+'  refresh: ["section", "updates", "updateMins"], refresh_extra: ["section", "updates", "updateMins"], loc_check: ["section", "updates", "locCheckMins"], loc_trigger: ["section", "updates", "locTriggerEnabled"],\n' +
+'  vibe: ["section", "other", "hourlyVibeSubOptions"], bt_vibe: ["section", "other", "btLostVibeGroup"], no_saver: ["section", "updates", "batterySaverEnabled"]\n' +
 '};\n' +
 'function battFlash(el) {\n' +
 '  if (!el) return;\n' +

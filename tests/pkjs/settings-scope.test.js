@@ -38,12 +38,11 @@ test('gabbro and B&W write visual settings under their own suffix and share the 
   assert.strictEqual(f.CONFIG_HAND_HOUR_WIDTH_BW, '4'); // flint and diorite share a screen, so they share a look
 });
 
-test('a platform first takes over a copy of the old shared settings, then the two diverge', () => {
+test('a platform starts blank: nothing is copied from another watch, and the two stay apart', () => {
   const st = withStore({ CONFIG_CORNER_TL: '7', CONFIG_BG_SLOT_1: 'emery-picture', CONFIG_TEMP_UNIT: '2' }, () =>
-    run('gabbro', "s.setSetting('CONFIG_CORNER_TL', '9'); console.error('');"));
+    run('gabbro', "if (s.getSetting('CONFIG_CORNER_TL', 'x') !== 'x') throw new Error('copied'); if (s.getSetting('CONFIG_TEMP_UNIT', 'x') !== '2') throw new Error('shared lost'); s.setSetting('CONFIG_CORNER_TL', '9'); console.error('');"));
   assert.strictEqual(st.CONFIG_CORNER_TL, '7');        // emery's value untouched
   assert.strictEqual(st.CONFIG_CORNER_TL_R, '9');      // gabbro's own
-  assert.strictEqual(st.CONFIG_BG_SLOT_1_R, undefined); // pictures are screen sized, not copied
-  const inherited = withStore({ CONFIG_CORNER_TL: '7' }, () => run('diorite', "if (s.getSetting('CONFIG_CORNER_TL', 'x') !== '7') throw new Error('not adopted');"));
-  assert.strictEqual(inherited.CONFIG_CORNER_TL_BW, '7');
+  assert.strictEqual(st.CONFIG_BG_SLOT_1_R, undefined);
+  withStore({ CONFIG_CORNER_TL: '7' }, () => run('diorite', "if (s.getSetting('CONFIG_CORNER_TL', 'x') !== 'x') throw new Error('copied');"));
 });

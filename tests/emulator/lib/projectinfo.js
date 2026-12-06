@@ -18,6 +18,12 @@ function info(platform) {
   var base = Object.keys(markers).filter(function (k) { return k !== 'round' && k !== 'bw'; });
   var bitmap = shape === 'square' ? base : Object.keys(markers[shape] || {});
   if (!bitmap.length) bitmap = base;
+  // Downloaded indices (moved out of the app, see src/pkjs/data/moved-indices.js) are fetched from GitHub by the phone;
+  // the emulator has no phone, so the scenarios only use the indices that are built into the app.
+  var moved = shape === 'bw' ? [] : shape === 'round' ? ['4', '5', '7', '12', '13', '14', '15', '16', '17', '18', '19']
+    : ['6', '7', '11', '12', '13', '14', '15', '16', '17', '18', '19'];
+  var builtIn = bitmap.filter(function (id) { return moved.indexOf(String(id)) < 0; });
+  if (builtIn.length) bitmap = builtIn;
   var num = function (a, b) { return a - b; };
   return {
     shape: shape,

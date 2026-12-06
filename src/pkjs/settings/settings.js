@@ -15,32 +15,11 @@ function isScoped(key) {
 }
 function scopedKey(key) { return isScoped(key) ? key + platform.suffix : key; }
 
-// First start of this platform: take over a copy of the settings stored before the platforms were separated (they
-// all lived under the plain names), so an existing round or B&W setup is not lost; from then on the copies diverge.
-// Where the runtime cannot list its keys, reads fall back to the plain name until the key is written once.
-var lazyFallback = false;
-(function adoptLegacySettings() {
-  if (platform.suffix === '') return;
-  try {
-    var flag = 'SETTINGS_SCOPED' + platform.suffix;
-    if (localStorage.getItem(flag)) return;
-    var n = localStorage.length;
-    if (typeof n !== 'number' || typeof localStorage.key !== 'function') { lazyFallback = true; return; }
-    var keys = [], i;
-    for (i = 0; i < n; i++) keys.push(localStorage.key(i));
-    keys.forEach(function (k) {
-      // Background pictures are sized for one screen (bg-image-sync keeps its own per-platform copies).
-      if (!k || !isScoped(k) || /_(R|BW)$/.test(k) || /^CONFIG_BG_SLOT_/.test(k)) return;
-      if (localStorage.getItem(k + platform.suffix) === null) localStorage.setItem(k + platform.suffix, localStorage.getItem(k));
-    });
-    localStorage.setItem(flag, '1');
-  } catch (e) { lazyFallback = true; }
-})();
+// Each platform starts from blank defaults: nothing is copied over from the settings of another watch (a first
+// start on round or B&W used to take a copy of the Time 2 settings; that is gone on purpose).
 
 function getRaw(key) {
-  var v = localStorage.getItem(scopedKey(key));
-  if ((v === null || v === undefined) && lazyFallback && isScoped(key)) v = localStorage.getItem(key);
-  return v;
+  return localStorage.getItem(scopedKey(key));
 }
 
 function getSetting(key, fallback) {

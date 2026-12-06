@@ -99,6 +99,17 @@ function markRefreshDone(lat, lon) {
   setSetting('CACHE_LAST_FETCH_TS', String(Date.now()));
   setSetting('CACHE_LAST_FETCH_LAT', String(lat));
   setSetting('CACHE_LAST_FETCH_LON', String(lon));
+  setSetting('CACHE_LAST_FETCH_NEEDS', optionalSourcesInUse());
+}
+
+// Which optional downloads (air quality, ISS, aurora) the complications need right now. A style or setting that
+// switches one on must fetch it at once instead of waiting for the "fetched recently" shortcut to expire.
+function optionalSourcesInUse() {
+  return [
+    contentInUse('36', ['PRIM_AQI_TEXT', 'PRIM_AQI_VALUE']) ? 'aqi' : '',
+    contentInUse('83', ['PRIM_ISS_ICON', 'PRIM_ISS_NEXT_PASS']) ? 'iss' : '',
+    contentInUse('84', ['PRIM_AURORA_ICON', 'PRIM_AURORA_KP', 'PRIM_AURORA_KP_VALUE']) ? 'aurora' : ''
+  ].join(',');
 }
 
 function updateIntervalMins() {
@@ -125,6 +136,7 @@ function shouldSkipRefresh(lat, lon) {
   var lastLat = parseFloat(getSetting('CACHE_LAST_FETCH_LAT', ''));
   var lastLon = parseFloat(getSetting('CACHE_LAST_FETCH_LON', ''));
   if (!lastTs || isNaN(lastLat) || isNaN(lastLon)) return false;
+  if (getSetting('CACHE_LAST_FETCH_NEEDS', '') !== optionalSourcesInUse()) return false;
 
   if (Date.now() - lastTs >= updateIntervalMins() * 60000) return false;
   if (!locationTriggerActive()) return true;
