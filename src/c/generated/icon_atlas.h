@@ -41,3 +41,7 @@ enum {
   ICON_CELL_AURORA = 33,
   ICON_CELL_COUNT = 34,
 };
+
+// Full color art only exists on the colour watches. Bit i = the rim of cell i is light, so its outline is
+// black (else white): the outline has to contrast with the art, not with the text color. See rim_is_light().
+#define ICON_FULLCOLOR_RIM_LIGHT_MASK 0x00000003eeb9ffffULL

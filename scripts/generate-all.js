@@ -47,6 +47,7 @@ var STEPS = [
   { label: 'split-gabbro-backgrounds.py (round backgrounds -> top/bottom halves so gabbro can decode them; needs Pillow)', command: 'python3 scripts/split-gabbro-backgrounds.py' },
   { label: 'generate-backgrounds.js (predefined custom backgrounds: settings page + C resource table + package.json media)', command: 'node scripts/generate-backgrounds.js' },
   { label: 'generate-weather-backgrounds.js (weather background styles: settings page + C resource table + package.json media)', command: 'node scripts/generate-weather-backgrounds.js' },
+  { label: 'generate-bg-luma.py (brightness of the built-in pictures for "Day/night colors from picture brightness"; needs Pillow)', command: 'python3 scripts/generate-bg-luma.py' },
   // Must stay last: rewrites the PNG data URIs every generator above just wrote as lossless WebP.
   { label: 'optimize-generated-images.js (PNG data URIs -> lossless WebP, ~30% smaller .pbw JS)', command: 'node scripts/optimize-generated-images.js' }
 ];

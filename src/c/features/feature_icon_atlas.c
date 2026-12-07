@@ -90,6 +90,49 @@ static IconWindow track(IconAnim *a, uint8_t cell) {
   return win;
 }
 
+#ifdef PBL_COLOR
+// The outline of full color art has to follow the art itself: the hollow set is a different drawing (the hollow
+// shoe is not the shoe of the color art), so its silhouette left a blob around or behind the art. This builds a
+// 1-bit mask (1 = the art has a pixel there) of rows [first_row, first_row + rows) of the full color atlas, which
+// then goes through the same tinted, shifted draws as every other outline. NULL when the atlas format is not one
+// it can read (the caller falls back to the hollow silhouette).
+static GBitmap *art_silhouette(GBitmap *atlas, int16_t first_row, int16_t w, int16_t rows) {
+  GBitmapFormat fmt = gbitmap_get_format(atlas);
+  int bpp = fmt == GBitmapFormat8Bit ? 8 : fmt == GBitmapFormat4BitPalette ? 4 : fmt == GBitmapFormat2BitPalette ? 2
+          : fmt == GBitmapFormat1BitPalette ? 1 : 0;
+  const uint8_t *data = gbitmap_get_data(atlas);
+  GColor *src_palette = gbitmap_get_palette(atlas);
+  if (!bpp || !data || (bpp < 8 && !src_palette)) return NULL;
+  int16_t stride = (int16_t)gbitmap_get_bytes_per_row(atlas);
+  int16_t total_rows = ICON_CELL_COUNT * CELL_H;
+  GColor *palette = (GColor *)malloc(2 * sizeof(GColor));
+  if (!palette) return NULL;
+  palette[0] = GColorClear;
+  palette[1] = GColorBlack;
+  GBitmap *mask = gbitmap_create_blank_with_palette(GSize(w, rows), GBitmapFormat1BitPalette, palette, true);
+  if (!mask) { free(palette); return NULL; }
+  uint8_t *out = gbitmap_get_data(mask);
+  int16_t out_stride = (int16_t)gbitmap_get_bytes_per_row(mask);
+  for (int16_t r = 0; r < rows; r++) {
+    int16_t row = first_row + r;
+    if (row < 0 || row >= total_rows) continue;
+    const uint8_t *line = data + (int32_t)row * stride;
+    for (int16_t x = 0; x < w; x++) {
+      uint8_t argb;
+      if (bpp == 8) {
+        argb = line[x];
+      } else {
+        int per = 8 / bpp;
+        uint8_t idx = (uint8_t)((line[x / per] >> ((x % per) * bpp)) & ((1 << bpp) - 1));
+        argb = src_palette[idx].argb;
+      }
+      if ((argb >> 6) >= 2) out[r * out_stride + x / 8] |= (uint8_t)(1 << (x % 8));
+    }
+  }
+  return mask;
+}
+#endif
+
 void icon_atlas_draw(GContext *ctx, GPoint pos, uint8_t cell, IconAnim *anim, uint8_t style, uint8_t outline_style,
                      GColor outline_color, GColor color, int16_t w, int16_t h) {
   if (cell >= ICON_CELL_COUNT) return;
@@ -107,16 +150,25 @@ void icon_atlas_draw(GContext *ctx, GPoint pos, uint8_t cell, IconAnim *anim, ui
     // set = light rim); the outline is simply the opposite. One shift and compare, no pixel reading at run time.
     if (st == 2) outline_color = ((ICON_FULLCOLOR_RIM_LIGHT_MASK >> cell) & 1ULL) ? GColorBlack : GColorWhite;
 #endif
-    // Full color art has no tintable ink: its outline uses the hollow art's silhouette.
-    GBitmap *sil = atlas_view(st == 2 ? 1 : st, view);
+    const GPoint *offs; int offs_n;
+    feature_icon_assets_get_outline_offsets(outline_style, &offs, &offs_n);
+    GBitmap *own = NULL;
+    GBitmap *sil = NULL;
+#ifdef PBL_COLOR
+    if (st == 2) {
+      GBitmap *art = atlas_view(2, view);
+      if (art) sil = own = art_silhouette(art, win.y, w, rows);
+    }
+#endif
+    // Anything the art cannot give a silhouette for uses the hollow art's (full color art has no tintable ink).
+    if (!sil) sil = atlas_view(st == 2 ? 1 : st, view);
     if (sil) {
-      const GPoint *offs; int offs_n;
-      feature_icon_assets_get_outline_offsets(outline_style, &offs, &offs_n);
       for (int i = 0; i < offs_n; i++) {
         feature_icon_assets_draw_bitmap_tinted_sized(ctx, sil, GPoint(pos.x + offs[i].x, pos.y + offs[i].y),
                                                      outline_color, w, rows, false);
       }
     }
+    if (own) gbitmap_destroy(own);
   }
   if (feature_draw_phase() == FEATURE_PHASE_OUTLINE) return;
   GBitmap *bmp = atlas_view(st, view);

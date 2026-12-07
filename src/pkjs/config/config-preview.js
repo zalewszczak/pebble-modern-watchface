@@ -740,8 +740,8 @@ module.exports =
 '}' +
 // "Day/night colors from picture brightness": bright pictures use the day colors, dark ones the night colors.
 'function previewPictureIsBright() {' +
-'  var pb = document.getElementById("usePluginBg"), cb = document.getElementById("useCustomBg");' +
-'  var auto = (pb && pb.checked && (document.getElementById("pluginBgAutoScheme") || {}).checked) || (cb && cb.checked && (document.getElementById("bgAutoScheme") || {}).checked);' +
+'  var ab = document.getElementById("bgAutoScheme"), ar = document.getElementById("bgAutoSchemeRow");' +
+'  var auto = !!(ab && ab.checked && ar && ar.style.display !== "none");' +
 '  if (!auto) return null;' +
 '  var src = null;' +
 '  try { src = bgActiveSource(); } catch (e) { }' +

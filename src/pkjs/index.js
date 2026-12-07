@@ -37,6 +37,7 @@ var phoneMedia = require('./plugins/phone-media');
 var phoneMedia = require('./plugins/phone-media');
 var preferences = require('./plugins/preferences');
 var firstRun = require('./settings/first-run');
+var firstStyle = require('./settings/first-style');
 var configBridge = require('./plugins/config-bridge');
 var startBatterySaverHourlyCheck = refreshManager.startBatterySaverHourlyCheck;
 
@@ -57,12 +58,13 @@ function serveScheduledStyle() {
   return r.applied;
 }
 
+firstStyle.init();
 firstRun.seedIfFresh();
 
-function applyFirstRunPreferences() {
+function applyFirstRunPreferences(keepStyle) {
   if (!firstRun.pending()) return;
   preferences.capture(5000, function (prefs) {
-    if (!firstRun.applyPreferences(prefs, pluginManager)) return;
+    if (!firstRun.applyPreferences(prefs, pluginManager, keepStyle)) return;
     sendFlatDict({});
     refreshAndSend(false, false);
   });
@@ -81,7 +83,14 @@ Pebble.addEventListener('ready', function () {
   borderData.init(function (bytes) { enqueueFlatDict({ BORDER_DATA: bytes }); });
   phoneMedia.init(function (dict) { enqueueFlatDict(dict); messageEncoder.sendFeatureLayout(); }, function (art) { enqueueFlatDict({ MEDIA_ART: art }); });
   pluginBg.apply();
-  applyFirstRunPreferences();
+  applyFirstRunPreferences(firstStyle.pending());
+  firstStyle.run(function (applied) {
+    if (!applied) return;
+    sendFlatDict({});
+    refreshAndSend(false, false);
+    bgImageSync.syncIfNeeded();
+    syncMarkerImage();
+  });
   serveScheduledStyle();
   syncMarkerImage();
   refreshAndSend(false, false);
@@ -161,7 +170,6 @@ function buildCurrent() {
     pluginBgColor: getSetting('CONFIG_PLUGIN_BG_COLOR', 'neutral'),
     pluginBgFit: getSetting('CONFIG_PLUGIN_BG_FIT', 'fill'),
     bgAutoScheme: getSetting('CONFIG_BG_AUTO_SCHEME', 'false') === 'true',
-    pluginBgAutoScheme: getSetting('CONFIG_PLUGIN_BG_AUTO_SCHEME', 'false') === 'true',
     pluginBgCache: getSetting('CONFIG_PLUGIN_BG_CACHE', 'false') === 'true',
     borderSource: String(borderData.source()),
     borderCalMode: getSetting('CONFIG_BORDER_CAL_MODE', '1'),
@@ -477,7 +485,6 @@ function applySettingsObject(settings) {
   setSetting('CONFIG_PLUGIN_BG_COLOR', ['neutral', 'vivid', 'soft', 'bw', 'sepia'].indexOf(settings.CONFIG_PLUGIN_BG_COLOR) >= 0 ? settings.CONFIG_PLUGIN_BG_COLOR : 'neutral');
   setSetting('CONFIG_PLUGIN_BG_FIT', ['fill', 'full', '75', '50', 'center'].indexOf(settings.CONFIG_PLUGIN_BG_FIT) >= 0 ? settings.CONFIG_PLUGIN_BG_FIT : 'fill');
   setSetting('CONFIG_BG_AUTO_SCHEME', settings.CONFIG_BG_AUTO_SCHEME ? 'true' : 'false');
-  setSetting('CONFIG_PLUGIN_BG_AUTO_SCHEME', settings.CONFIG_PLUGIN_BG_AUTO_SCHEME ? 'true' : 'false');
   setSetting('CONFIG_PLUGIN_BG_CACHE', settings.CONFIG_PLUGIN_BG_CACHE ? 'true' : 'false');
   // CONFIG_BORDER_SOURCE: 0 off, 1 weather, 2 calendar. CONFIG_BORDER_WEATHER_MODE keeps the weather style (1-4) either way.
   if (['1','2','3','4'].indexOf(String(settings.CONFIG_BORDER_WEATHER_MODE)) >= 0) setSetting('CONFIG_BORDER_WEATHER_MODE', String(settings.CONFIG_BORDER_WEATHER_MODE));

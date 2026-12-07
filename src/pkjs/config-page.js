@@ -566,6 +566,7 @@ configChangelog.css() +
 '  #slotEditModal .modal-box { overflow: hidden; height: 90vh; max-height: 90vh; }' +
 '  #slotEditPrimitives { display: none !important; }' +
 '  .slot-edit-scroll { flex: 1 1 auto !important; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }' +
+'  .perm-warning.tappable { cursor:pointer; }' +
 '  .perm-warning { color:#b3261e; background:rgba(224,60,49,0.10); border:1px solid rgba(224,60,49,0.45); border-radius:8px; padding:8px 10px; margin:8px 0; font-size:12.5px; line-height:1.4; }' +
 '  .slot-edit-footer { flex: 0 0 auto; padding-top: 10px; border-top: 1px solid var(--border-light); background: var(--card-bg); }' +
 '  #slotEditModal .modal-box > * { flex-shrink: 0; }' +
@@ -698,6 +699,24 @@ configPluginStyles.styleCss() +
 '  </div>' +
 '</div>' +
 
+'<div class="modal-overlay" id="extrasInfoModal" onclick="if (event.target === this) closeExtrasInfo();">' +
+'  <div class="modal-box">' +
+'    <div class="modal-title">Modern extras plugin</div>' +
+'    <div class="modal-scroll-body">' +
+'      <div style="font-size:13.5px; line-height:1.5;">' +
+'        <p style="margin:0 0 8px;">Modern extras is a small companion plugin (a Pebble data source) that supplies the extra data the weather plugin of your choice does not provide:</p>' +
+'        <ul style="margin:0 0 8px; padding-left:18px;"><li>cloud cover</li><li>air pressure and its trend</li><li>dew point</li><li>detailed conditions such as fog and thunder</li><li>air quality</li><li>aurora (Kp index)</li><li>ISS passes</li></ul>' +
+'        <p style="margin:0 0 8px;">Without it, the complications that need this data show ERR / N/A on the watch. Install it once from the Pebble App Store; no settings are needed, and the watchface finds it by itself afterwards.</p>' +
+'        <p style="margin:0; opacity:.75;">After installing, come back here and reopen the settings so the page notices it.</p>' +
+'      </div>' +
+'    </div>' +
+'    <div class="modal-footer">' +
+'      <button type="button" class="modal-confirm-btn" onclick="openExtrasStore()">Open Modern extras in the App Store</button>' +
+'      <button type="button" class="modal-cancel-btn" onclick="closeExtrasInfo()">Close</button>' +
+'    </div>' +
+'  </div>' +
+'</div>' +
+
 '<div class="modal-overlay" id="aboutModal" onclick="if (event.target === this) closeAboutModal();">' +
 '  <div class="modal-box about-modal-box">' +
 '    ' + aboutLogoMarkup('about-logo', ' id="aboutEasterEggLogo" role="img" aria-label="Modern logo" onclick="tapAboutLogo()" title="Modern"') +
@@ -738,7 +757,7 @@ configChangelog.modalHtml() +
 '    <select id="slotEditContent" onchange="onSlotEditContentChange()">' + cornerContentOptionsHtml(0) + '</select>' +
 '    <div class="primitive-strip" id="slotEditPrimitives" style="display:none !important;"></div>' +
 '    <div class="perm-warning" id="slotEditPermWarn" style="display:none;"></div>' +
-'    <div class="perm-warning" id="slotEditExtrasWarn" style="display:none;"></div>' +
+'    <div class="perm-warning tappable" id="slotEditExtrasWarn" style="display:none;" onclick="openExtrasInfo()"></div>' +
 '    <div class="help" id="slotEditCategoryHelp" style="display:none;">Shows the time-zone option used for the selected location. Daylight saving rules may vary by location.</div>' +
 '    </div>' +
 '    <div id="slotEditCustomPrimsSection" style="display:none;">' +
@@ -1097,7 +1116,7 @@ configPluginStyles.warningBoxHtml() +
 '      <button type="button" class="slot-btn slot-middle-right-l1" id="slotBtn-middleRightLine1" onclick="openSlotEditor(\'middleRightLine1\')"></button>' +
 '      <button type="button" class="slot-btn slot-middle-right-l2" id="slotBtn-middleRightLine2" onclick="openSlotEditor(\'middleRightLine2\')"></button>' +
 '    </div>' +
-'    <div class="perm-warning" id="extrasNotice" style="display:none;"></div>' +
+'    <div class="perm-warning tappable" id="extrasNotice" style="display:none;" onclick="openExtrasInfo()"></div>' +
 '    <div class="slot-legend" id="slotShakeLegend" style="display:none;"><span class="slot-legend-sample">&nbsp;&nbsp;&nbsp;</span> Complications with an orange dashed border are hidden until you shake the watch.</div>' +
 
 '    <div class="checkbox-row" id="bitmapCornerOverrideRow" style="margin-top:12px;' + ((isBitmapMarkerStyle && markerStyleNum !== 5) ? '' : ' display:none;') + '">' +
@@ -1228,7 +1247,7 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '      <input type="checkbox" id="dupBgAutoScheme" onchange="dupBgAutoSchemeChange(this.checked)">' +
 '      <label for="dupBgAutoScheme" style="margin:0;">Day/night colors from picture brightness</label>' +
 '    </div>' +
-'    <div class="help">Same switch as in Background (needs a &quot;My images&quot; background): bright pictures use the day colors, dark ones the night colors.</div>' +
+'    <div class="help">Same switch as in Background, for every kind of background picture (image, weather or plugin): bright pictures use the day colors, dark ones the night colors.</div>' +
 
 '    <div class="subsection" id="daySchemeSubsection">' +
 '      <label>Colors<span class="scheme-active-badge" id="daySchemeActiveBadge" style="display:none;">Active now</span></label>' +
@@ -2333,7 +2352,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  return have[need[0]] ? "" : need[1];' +
 '}' +
 'function extrasWarnText(labels) {' +
-'  return "The \\"Modern extras\\" plugin data source is needed for " + labels.join(", ") + ". It is not installed, so " + (labels.length > 1 ? "these complications show" : "this complication shows") + " ERR on the watch.";' +
+'  return "The \\"Modern extras\\" plugin data source is needed for " + labels.join(", ") + ". It is not installed, so " + (labels.length > 1 ? "these complications show" : "this complication shows") + " ERR on the watch. >> more";' +
 '}' +
 'function refreshExtrasNotice() {' +
 '  var el = document.getElementById("extrasNotice"); if (!el) return;' +
@@ -4217,6 +4236,13 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '  box.style.setProperty("--about-dx", (originX - window.innerWidth / 2) + "px");' +
 '  box.style.setProperty("--about-dy", (originY - window.innerHeight / 2) + "px");' +
 '  modal.className = "modal-overlay open";' +
+'}' +
+'var EXTRAS_STORE_URL = "https://apps.repebble.com/d4b8b9a705f548cf873a1cf9";' +
+'function openExtrasInfo() { var m = document.getElementById("extrasInfoModal"); if (m) m.className = "modal-overlay open"; }' +
+'function closeExtrasInfo() { var m = document.getElementById("extrasInfoModal"); if (m) m.className = "modal-overlay"; }' +
+'function openExtrasStore() {' +
+'  try { Pebble.openUrl(EXTRAS_STORE_URL); return; } catch (e) { }' +
+'  try { window.open(EXTRAS_STORE_URL, "_blank"); } catch (e2) { }' +
 '}' +
 'function closeAboutModal() {' +
 '  document.getElementById("aboutModal").className = "modal-overlay";' +

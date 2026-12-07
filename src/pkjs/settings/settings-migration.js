@@ -40,3 +40,11 @@ var SETTINGS_KEY_SCHEMA_VERSION = 4;
     settings.setSetting('CONFIG_BIG_ANALOG_MARKER_STYLE', String(isNaN(last) || last < 0 || last >= 20 ? 3 : last));
   } catch (e) { }
 })();
+// "Day/night colors from picture brightness" used to be two switches (own images / plugin picture); it is one now.
+(function mergeBgAutoScheme() {
+  try {
+    if (settings.getRaw('CONFIG_PLUGIN_BG_AUTO_SCHEME') === null || settings.getRaw('CONFIG_PLUGIN_BG_AUTO_SCHEME') === undefined) return;
+    if (settings.getRaw('CONFIG_PLUGIN_BG_AUTO_SCHEME') === 'true') settings.setSetting('CONFIG_BG_AUTO_SCHEME', 'true');
+    localStorage.removeItem(settings.scopedKey ? settings.scopedKey('CONFIG_PLUGIN_BG_AUTO_SCHEME') : 'CONFIG_PLUGIN_BG_AUTO_SCHEME');
+  } catch (e) { }
+})();

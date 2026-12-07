@@ -1,5 +1,9 @@
 #include <pebble.h>
 #include "./watch_ui.h"
+#ifndef PBL_BW
+#include "../generated/bg_luma.h"
+#include "../generated/weather_backgrounds.h"
+#endif
 
 #define TWILIGHT_S 1800
 
@@ -22,13 +26,37 @@ bool watch_ui_is_daylight(const WatchData *d, time_t now) {
   return offset <= span;
 }
 
+// Brightness threshold of "Day/night colors from picture brightness" (the phone uses the same one).
+#define BG_LUMA_BRIGHT 110
+
+// bg_scheme_override == 3: the picture is built into the watchface (predefined image or weather background),
+// so the watch knows its brightness itself (generated/bg_luma.h) and follows the picture that is shown now.
+// Returns true when that picture is dark; without a known brightness it falls back to sunrise/sunset.
+static bool watch_ui_builtin_picture_is_dark(const WatchData *d, time_t now, bool *known) {
+  *known = false;
+#ifndef PBL_BW
+  uint8_t luma = 255;
+  if (d->custom_bg_mode == 1) luma = bg_preset_luma(d->custom_bg_preset);
+  else if (d->custom_bg_mode == 3) luma = weatherbg_luma(d->custom_bg_preset, d->valid ? d->weather_wx_now : 0, !watch_ui_is_daylight(d, now));
+  if (luma != 255) { *known = true; return luma < BG_LUMA_BRIGHT; }
+#else
+  (void)d; (void)now;
+#endif
+  return false;
+}
+
 void watch_ui_get_active_color_scheme(const WatchData *data, time_t now,
                                       GColor *background, GColor *text, GColor *accent) {
-  // A plugin picture can force the scheme by its brightness (1 = day colors, 2 = night colors);
+  // A plugin picture can force the scheme by its brightness (1 = day colors, 2 = night colors, 3 = by the brightness of a built-in picture);
   // otherwise the night scheme, when enabled, follows sunrise/sunset.
-  const bool night = data->bg_scheme_override
-      ? data->bg_scheme_override == 2
-      : (data->night_scheme_enabled && !watch_ui_is_daylight(data, now));
+  bool night = data->night_scheme_enabled && !watch_ui_is_daylight(data, now);
+  if (data->bg_scheme_override == 3) {
+    bool known;
+    const bool dark = watch_ui_builtin_picture_is_dark(data, now, &known);
+    if (known) night = dark;
+  } else if (data->bg_scheme_override) {
+    night = data->bg_scheme_override == 2;
+  }
   if (night) {
     *background = watch_ui_color_from_packed(data->night_custom_bg);
     *text = watch_ui_color_from_packed(data->night_custom_text);

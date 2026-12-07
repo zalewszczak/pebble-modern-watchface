@@ -167,6 +167,13 @@ function backgroundSectionHtml(current) {
 '      <button type="button" class="help-btn" onclick="toggleHelp(\'help-bgTranslucent\')">?</button>' +
 '    </div>' +
 '    <div class="help" id="help-bgTranslucent" style="display:none;">Draws only every other pixel of the image (a checkerboard) and fills the rest with the background color, so the picture looks faded and the indices and complications stay easy to read.</div>' +
+'    <div class="checkbox-row" id="bgAutoSchemeRow" style="margin-top:10px;' + (isOn(current) || isWeatherOn(current) || isPluginOn(current) ? '' : 'display:none;') + '">' +
+'      <input type="checkbox" id="bgAutoScheme" ' + (current && (current.bgAutoScheme || current.pluginBgAutoScheme) ? 'checked' : '') + ' onchange="bgRefresh()">' +
+'      <label for="bgAutoScheme" style="margin:0;">Day/night colors from picture brightness</label>' +
+'      <button type="button" class="help-btn" onclick="toggleHelp(\'help-bgAutoScheme\')">?</button>' +
+'    </div>' +
+'    <div class="help" id="help-bgAutoScheme" style="display:none;">Works with every background: predefined and own images (also while cycling through them), weather backgrounds and plugin pictures. Bright pictures use the <b>day</b> colors and dark pictures use the <b>night</b> colors (instead of sunrise/sunset), so text stays legible. Set a <b>white (light) background</b> in the day colors and a <b>dark background</b> in the night colors, with contrasting text. The night colors are used for this even when the night color scheme is switched off.</div>' +
+'    <div id="bgCustomSchemeWarn" class="help" style="display:none;color:#e07a00;font-weight:600;"></div>' +
 '    <div id="bgCycleRow" style="margin-top:10px;">' +
 '      <div class="field-label-row"><label for="bgCycle">Cycle through my images</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-bgCycle\')">?</button></div>' +
 '      <select id="bgCycle"' + (isOn(current) && parseSource(current).charAt(0) === 'u' ? '' : ' disabled') + '>' +
@@ -176,23 +183,7 @@ function backgroundSectionHtml(current) {
 '      </select>' +
 '      <div class="help" id="help-bgCycle" style="display:none;">Works while one of "My images" is selected and at least two of your own images are stored. The watchface then picks among all your own images: randomly each time it starts, or a different one every day (switching at midnight).</div>' +
 '    </div>' +
-'    <div id="bgAutoSchemeRow" style="margin-top:10px;">' +
-'      <div class="checkbox-row">' +
-'        <input type="checkbox" id="bgAutoScheme" ' + (current && current.bgAutoScheme ? 'checked' : '') + ' onchange="bgRefresh()">' +
-'        <label for="bgAutoScheme" style="margin:0;">Day/night colors from picture brightness</label>' +
-'        <button type="button" class="help-btn" onclick="toggleHelp(\'help-bgAutoScheme\')">?</button>' +
-'      </div>' +
-'      <div class="help" id="help-bgAutoScheme" style="display:none;">Works with "My images", also together with cycling through them. Bright pictures use the <b>day</b> colors and dark pictures use the <b>night</b> colors (instead of sunrise/sunset). Set a <b>white (light) background</b> in the day colors and a <b>dark background</b> in the night colors, with contrasting text.</div>' +
-'    </div>' +
-'    <div id="bgCustomSchemeWarn" class="help" style="display:none;color:#e07a00;font-weight:600;"></div>' +
 '    <div id="pluginBgChecks" style="' + (isPluginOn(current) ? '' : 'display:none;') + '">' +
-'      <div class="checkbox-row" style="margin-top:10px;">' +
-'        <input type="checkbox" id="pluginBgAutoScheme" ' + (current && current.pluginBgAutoScheme ? 'checked' : '') + ' onchange="bgRefresh()">' +
-'        <label for="pluginBgAutoScheme" style="margin:0;">Day/night colors from picture brightness</label>' +
-'        <button type="button" class="help-btn" onclick="toggleHelp(\'help-pluginBgAutoScheme\')">?</button>' +
-'      </div>' +
-'      <div class="help" id="help-pluginBgAutoScheme" style="display:none;">Bright pictures use the <b>day</b> colors and dark pictures use the <b>night</b> colors (instead of sunrise/sunset), so text stays legible. Set a <b>white (light) background</b> in the day colors and a <b>dark background</b> in the night colors, with contrasting text. The night colors are used for this even when the night color scheme is switched off.</div>' +
-'      <div id="pluginBgSchemeWarn" class="help" style="display:none;color:#e07a00;font-weight:600;"></div>' +
 '      <div class="checkbox-row" style="margin-top:10px;">' +
 '        <input type="checkbox" id="pluginBgCache" ' + (current && current.pluginBgCache ? 'checked' : '') + ' onchange="bgRefresh()">' +
 '        <label for="pluginBgCache" style="margin:0;">Cache picture on the watch</label>' +
@@ -611,15 +602,11 @@ var CLIENT_BODY =
 '  var sel = bgParseSource();\n' +
 '  var csel = bgEl("bgCycle");\n' +
 '  if (csel) csel.disabled = !(box && box.checked && sel.kind === "u");\n' +
-'  var asel = bgEl("bgAutoScheme"), arow = bgEl("bgAutoSchemeRow");\n' +
-'  if (asel) asel.disabled = !(box && box.checked && sel.kind === "u");\n' +
-'  if (arow) arow.style.opacity = (asel && asel.disabled) ? "0.5" : "";\n' +
+'  var arow = bgEl("bgAutoSchemeRow");\n' +
+'  if (arow) arow.style.display = bmode === 0 ? "none" : "";\n' +
 '  if (crow) crow.style.opacity = (csel && csel.disabled) ? "0.5" : "";\n' +
 '  var imageTab = !!(box && box.checked);\n' +
 '  if (crow) crow.style.display = imageTab ? "" : "none";\n' +
-'  if (arow) arow.style.display = imageTab ? "" : "none";\n' +
-'  var cwarn = bgEl("bgCustomSchemeWarn");\n' +
-'  if (cwarn && !imageTab) cwarn.style.display = "none";\n' +
 '  var pbx = bgEl("bgPresetBox"), cbx = bgEl("bgCustomBox"), kg = bgEl("bgKindGroup");\n' +
 '  if (pbx) pbx.style.display = sel.kind === "p" ? "" : "none";\n' +
 '  if (cbx && kg) cbx.style.display = sel.kind === "u" ? "" : "none";\n' +
@@ -728,16 +715,15 @@ var CLIENT_BODY =
 '  return ((b >> 4) & 3) * 3 + ((b >> 2) & 3) * 6 + (b & 3);\n' +
 '}\n' +
 'function bgSchemeWarn() {\n' +
-'  var box = bgEl("pluginBgAutoScheme"), warn = bgEl("pluginBgSchemeWarn"), cbox = bgEl("bgAutoScheme");\n' +
-'  var cwarn = bgEl("bgCustomSchemeWarn");\n' +
-'  if (!warn && !cwarn) return;\n' +
+'  var box = bgEl("bgAutoScheme"), warn = bgEl("bgCustomSchemeWarn");\n' +
+'  if (!warn) return;\n' +
 '  var msgs = [];\n' +
-'  if ((box && box.checked) || (cbox && cbox.checked && !cbox.disabled)) {\n' +
+'  if (box && box.checked && !(box.offsetParent === null)) {\n' +
 '    var d = bgEl("customBgValue"), n = bgEl("nightCustomBgValue");\n' +
 '    if (d && bgPackedLum(d.value) < 18) msgs.push("&#9888; The day colors background is dark: set a white (light) background for the day colors, or bright pictures will be hard to read.");\n' +
 '    if (n && bgPackedLum(n.value) > 10) msgs.push("&#9888; The night colors background is light: set a dark background for the night colors, or dark pictures will be hard to read.");\n' +
 '  }\n' +
-'  [warn, cwarn].forEach(function (w) { if (w) { w.innerHTML = msgs.join("<br>"); w.style.display = msgs.length ? "" : "none"; } });\n' +
+'  warn.innerHTML = msgs.join("<br>"); warn.style.display = msgs.length ? "" : "none";\n' +
 '}\n' +
 'function bgInit() {\n' +
 '  var s = bgParseSource();\n' +

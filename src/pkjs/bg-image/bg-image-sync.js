@@ -119,7 +119,7 @@ function modeCode() { return selection().mode; }
 function presetCode() { var sel = selection(); s_lastCycleSlot = sel.slot || 0; return sel.preset; }
 
 // Color scheme the watch should use because of the plugin picture (see plugin-bg.schemeOverride):
-// 0 = sunrise/sunset as usual, 1 = day colors, 2 = night colors. Remembers what was last sent so a
+// 0 = sunrise/sunset as usual, 1 = day colors, 2 = night colors, 3 = the watch decides from its built-in picture. Remembers what was last sent so a
 // new picture only triggers a settings push when the verdict actually changed.
 var s_sentScheme = 0;
 // Own pictures: with "Day/night colors from picture brightness" the picture that is shown (the cycled one, if any)
@@ -135,7 +135,10 @@ function customSchemeOverride(sel) {
 }
 function wantedScheme() {
   var sel = selection();
-  return sel.mode === 4 ? pluginBg.schemeOverride() : (sel.mode === 2 ? customSchemeOverride(sel) : 0);
+  if (sel.mode === 4) return pluginBg.schemeOverride();
+  if (sel.mode === 2) return customSchemeOverride(sel);
+  // Predefined and weather pictures are built into the watchface: 3 = it measures them itself (generated/bg_luma.h).
+  return (sel.mode === 1 || sel.mode === 3) && customAutoScheme() ? 3 : 0;
 }
 function schemeOverrideCode() { s_sentScheme = wantedScheme(); return s_sentScheme; }
 function schemeChanged() { return wantedScheme() !== s_sentScheme; }

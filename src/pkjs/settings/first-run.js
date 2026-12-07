@@ -62,7 +62,8 @@ function markDone() {
 
 function pending() { return getState() === 'seeded'; }
 
-function applyPreferences(prefs, pluginManager) {
+// keepStyle: the watch is getting an example style, whose complications must stay as they are.
+function applyPreferences(prefs, pluginManager, keepStyle) {
   if (!pending()) return false;
   setState('done');
   var changed = false;
@@ -70,7 +71,7 @@ function applyPreferences(prefs, pluginManager) {
   var units = preferences.unitSettings(prefs && prefs.units);
   Object.keys(units).forEach(function (k) { setSetting(k, units[k]); changed = true; });
 
-  var comps = (prefs && prefs.complications) || [];
+  var comps = keepStyle ? [] : ((prefs && prefs.complications) || []);
   if (comps.length) {
     var slots = pluginManager.getSlots();
     var used = 0;

@@ -44,7 +44,7 @@ function options() {
 // sent again when it changed).
 function cacheWanted() { return getSetting('CONFIG_PLUGIN_BG_CACHE', 'false') === 'true'; }
 
-function autoScheme() { return getSetting('CONFIG_PLUGIN_BG_AUTO_SCHEME', 'false') === 'true'; }
+function autoScheme() { return getSetting('CONFIG_BG_AUTO_SCHEME', 'false') === 'true'; }
 
 function optionsKey(o) { return o.dither + '|' + o.color + '|' + o.fit; }
 

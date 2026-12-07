@@ -193,10 +193,10 @@ function script() {
 '  psEnsureBgSourceOption(preset.pluginBgSource);\n' +
 '  bgSetMode(3);\n' +
 '  document.getElementById("pluginBgSource").value = preset.pluginBgSource;\n' +
-'  ["pluginBgFit", "pluginBgDither", "pluginBgColor", "pluginBgCache", "bgTranslucent", "pluginBgAutoScheme"].forEach(function (id) {\n' +
-'    var el = document.getElementById(id);\n' +
-'    if (!el || preset[id] === undefined) return;\n' +
-'    if (el.type === "checkbox") el.checked = (preset[id] === true || preset[id] === "true"); else el.value = preset[id];\n' +
+'  ["pluginBgFit", "pluginBgDither", "pluginBgColor", "pluginBgCache", "bgTranslucent", "bgAutoScheme"].forEach(function (id) {\n' +
+'    var el = document.getElementById(id), pv = (id === "bgAutoScheme" && preset[id] === undefined) ? preset.pluginBgAutoScheme : preset[id];\n' +
+'    if (!el || pv === undefined) return;\n' +
+'    if (el.type === "checkbox") el.checked = (pv === true || pv === "true"); else el.value = preset[id];\n' +
 '  });\n' +
 '  if (typeof bgRefresh === "function") bgRefresh();\n' +
 '  if (typeof updatePreview === "function") updatePreview();\n' +

@@ -57,7 +57,7 @@ function weatherSourceHtml(current) {
   var extras = cat.extras || {};
   var extrasLine = (extras.atmosphere || extras.air_quality || extras.space)
     ? '<span style="color:#3fa34d;">&#10003; Installed: ' + esc(extras.atmosphere || extras.air_quality || extras.space) + '</span>'
-    : '<span style="color:#d9822b;">Not installed: cloud cover, pressure, air quality, aurora and ISS complications show N/A.</span>';
+    : '<a href="#" style="color:#d9822b; text-decoration:none;" onclick="event.preventDefault(); openExtrasInfo(); return false;">Not installed: cloud cover, pressure, air quality, aurora and ISS complications show N/A. &gt;&gt; more</a>';
   return '' +
 '    <div class="weather-plugin-note">' +
 '      <b>Weather comes from Pebble plugins.</b> This watchface has no weather service, API key or account of its own, so there is nothing to enter here. ' +

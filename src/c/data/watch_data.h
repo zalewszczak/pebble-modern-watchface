@@ -83,7 +83,8 @@ typedef struct {
   // Optional night color scheme.
   bool night_scheme_enabled;
   // Set by the phone while a plugin background picture picks the scheme by its brightness:
-  // 0 = follow sunrise/sunset, 1 = day colors, 2 = night colors (even if the night scheme is off).
+  // 0 = follow sunrise/sunset, 1 = day colors, 2 = night colors (even if the night scheme is off),
+  // 3 = the watch decides by the brightness of the built-in picture it shows (predefined image / weather background).
   uint8_t bg_scheme_override;
   uint8_t night_custom_bg;
   uint8_t night_custom_text;

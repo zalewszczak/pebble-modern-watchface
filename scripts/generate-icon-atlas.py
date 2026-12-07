@@ -51,6 +51,10 @@ TARGETS = [
 # folder -> bit mask over the cells (bit i = cell i has a light rim in its full color art); filled by build()
 FULLCOLOR_LIGHT_MASK = {}
 
+# The outline colour of a full color icon is measured (rim_is_light) and can be forced here by hand where the
+# measurement is not what looks right: 'black' or 'white'. Example: {'foot': 'white', 'iss': 'black'}.
+OUTLINE_OVERRIDES = {}
+
 
 def rim_is_light(im):
     """True when the rim of a full color icon is light, so its outline has to be black (else white).
@@ -88,8 +92,10 @@ def build(folder, cw, ch, style):
         im = Image.open(path).convert('RGBA')
         if im.width > cw or im.height > ch:
             sys.exit('%s is %dx%d, larger than the %dx%d cell' % (os.path.relpath(path, ROOT), im.width, im.height, cw, ch))
-        if style == 'fullcolor' and rim_is_light(im):
-            light_mask |= 1 << i
+        if style == 'fullcolor':
+            forced = OUTLINE_OVERRIDES.get(name)
+            if forced == 'black' or (forced is None and rim_is_light(im)):
+                light_mask |= 1 << i
         if style != 'fullcolor':
             # simple / hollow are tinted at draw time and need exactly two palette entries: opaque black and clear.
             px = im.load()
