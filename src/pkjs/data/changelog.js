@@ -5,24 +5,13 @@
 // Keep every bullet to a few words. The version at index 0 is what the NEW! button pulses for.
 module.exports = [
   { version: '4.0.10', items: [
-    'Hands: Outline and its color are one dropdown (Off option)',
-    'Outlines are drawn under every icon and text',
-    'Hand outline thickness is chosen per hand',
-    'Animation: shake options in one list',
+    'Outlines for icons and text improevements',
     'Animate only "show on shake" complications',
-    'Smooth second hand and semi-transparent hands on shake',
-    'Border can show only on shake',
-    'Day/night colors from picture brightness also in Colors',
-    'Settings shown in two places stay in sync',
-    'Per-hand shadow moved to the Shadow tab',
-    'Air quality, KP and ISS show data again',
-    'Meteor shower follows the color scheme',
-    'Styles list the plugins they need, with a Get plugin button',
-    'New Plugin background examples popup',
-    'B&W watches: built-in indices and spacing restored',
-    'New complication data is fetched right away',
-    'Battery tips jump to the right setting',
-    'Each watch model starts with blank settings'
+    'Air quality, KP and ISS complicaitons fixed',
+    'Better plugin support for example styles',
+    'Legacy watches: downloadable indices removed to save RAM',
+    'Improving complications data fetching on watch',
+    'Battery tips would sometimes jump to wrong setting - fixed',
   ] },
   { version: '4.0.9', items: [
     'Color scheme picker with live watch previews',
