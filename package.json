@@ -1,7 +1,7 @@
 {
   "name": "pebble-modern-watchface",
   "author": "zalew",
-  "version": "4.0.10",
+  "version": "4.0.11",
   "keywords": [
     "pebble-app",
     "watchface",
@@ -541,6 +541,16 @@
           "type": "bitmap",
           "name": "ICON_ATLAS_FULLCOLOR",
           "file": "common/images/atlas_fullcolor.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "ICON_ATLAS_OUTLINE",
+          "file": "common/images/atlas_outline.png",
+          "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "emery",
             "gabbro"

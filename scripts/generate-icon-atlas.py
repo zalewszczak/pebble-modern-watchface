@@ -9,7 +9,7 @@ Sources (kept as the editable art, one PNG per icon, NOT listed in package.json 
     resources/common/images/<style>/<name>.png      emery + gabbro, 16x16 (sun_time_*: 20x16)
     resources/legacy/images/<style>/<name>.png      flint + diorite, 12x12 (sun_time_*: 15x12)
 Outputs:
-    resources/common/images/atlas_{simple,hollow,fullcolor}.png
+    resources/common/images/atlas_{simple,hollow,fullcolor,outline}.png   (outline = silhouette of the full color art)
     resources/legacy/images/atlas_{simple,hollow}.png
     src/c/generated/icon_atlas.h                    ICON_CELL_* indices, shared by all atlases, plus
                                                     ICON_FULLCOLOR_RIM_LIGHT_MASK (see rim_is_light())
@@ -84,6 +84,7 @@ def rim_is_light(im):
 
 def build(folder, cw, ch, style):
     atlas = Image.new('RGBA', (cw, ch * len(CELLS)), (0, 0, 0, 0))
+    outline = Image.new('RGBA', (cw, ch * len(CELLS)), (0, 0, 0, 0))  # full color only: the art's own silhouette
     light_mask = 0
     for i, name in enumerate(CELLS):
         path = os.path.join(ROOT, 'resources', folder, 'images', style, name + '.png')
@@ -93,6 +94,15 @@ def build(folder, cw, ch, style):
         if im.width > cw or im.height > ch:
             sys.exit('%s is %dx%d, larger than the %dx%d cell' % (os.path.relpath(path, ROOT), im.width, im.height, cw, ch))
         if style == 'fullcolor':
+            # The outline of full color art is drawn from this silhouette (one opaque-black pixel wherever the art has
+            # one), not from the hollow set, which is a different drawing and left blobs around the art.
+            sil = Image.new('RGBA', im.size, (0, 0, 0, 0))
+            sp, ip = sil.load(), im.load()
+            for y in range(im.height):
+                for x in range(im.width):
+                    if ip[x, y][3] >= 128:
+                        sp[x, y] = (0, 0, 0, 255)
+            outline.paste(sil, (0, i * ch))
             forced = OUTLINE_OVERRIDES.get(name)
             if forced == 'black' or (forced is None and rim_is_light(im)):
                 light_mask |= 1 << i
@@ -107,6 +117,9 @@ def build(folder, cw, ch, style):
     atlas.save(out, optimize=True)
     if style == 'fullcolor':
         FULLCOLOR_LIGHT_MASK[folder] = light_mask
+        outline_out = os.path.join(ROOT, 'resources', folder, 'images', 'atlas_outline.png')
+        outline.save(outline_out, optimize=True)
+        return [out, outline_out]
     return out
 
 
@@ -140,7 +153,8 @@ def main():
     written = []
     for folder, cw, ch, styles in TARGETS:
         for style in styles:
-            written.append(build(folder, cw, ch, style))
+            built = build(folder, cw, ch, style)
+            written.extend(built if isinstance(built, list) else [built])
     written.append(write_header())
     for w in written:
         print('wrote', os.path.relpath(w, ROOT))

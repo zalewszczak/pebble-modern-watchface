@@ -72,73 +72,27 @@ void feature_icon_assets_draw_bitmap_tinted_sized(GContext *ctx, GBitmap *bmp, G
 
 
 
-static void feature_icon_assets_draw_resource_native_sized(GContext *ctx, GPoint top_left, uint32_t resource_id,
-                                                     int16_t w, int16_t h) {
-  GBitmap *bmp = gbitmap_create_with_resource(resource_id);
-  if (!bmp) return;
-  graphics_context_set_compositing_mode(ctx, GCompOpSet);
-  graphics_draw_bitmap_in_rect(ctx, bmp, GRect(top_left.x, top_left.y, w, h));
-  gbitmap_destroy(bmp);
-}
-
-
-
+// Only the forecast hour/day digits still go through resource sets (every other icon is an atlas cell, see
+// feature_icon_atlas.c), and those have one tinted piece of art: simple or hollow.
 uint32_t feature_icon_assets_resolve_styled(const IconResourceSet *set, uint8_t style) {
-  switch (style) {
-    case 0: return set->simple;
-#ifdef PBL_COLOR
-    case 2: return set->fullcolor;
-#else
-    case 2: return set->simple; // no full-colour art on a B&W watch (the phone never sends 2)
-#endif
-    case 1:
-    default: return set->hollow;
-  }
+  return style == 0 ? set->simple : set->hollow;
 }
-
-
-
-void feature_icon_assets_draw_styled(GContext *ctx, GPoint top_left, const IconResourceSet *set, uint8_t style,
-                                     GColor color, int16_t w, int16_t h) {
-  uint32_t resource_id = feature_icon_assets_resolve_styled(set, style);
-  if (!resource_id) return;
-  if (style == 2) {
-    feature_icon_assets_draw_resource_native_sized(ctx, top_left, resource_id, w, h);
-  } else {
-    GBitmap *bmp = gbitmap_create_with_resource(resource_id);
-    if (!bmp) return;
-    feature_icon_assets_draw_bitmap_tinted_sized(ctx, bmp, top_left, color, w, h, false);
-    gbitmap_destroy(bmp);
-  }
-}
-
-
 
 void feature_icon_assets_draw_styled_with_outline(GContext *ctx, GPoint pos, const IconResourceSet *set, uint8_t style,
                                                    uint8_t outline_style, GColor outline_color, GColor color,
                                                    int16_t w, int16_t h) {
+  uint32_t resource = feature_icon_assets_resolve_styled(set, style);
+  if (!resource) return;
+  GBitmap *bmp = gbitmap_create_with_resource(resource);
+  if (!bmp) return;
   if (outline_style != 0 && s_draw_phase != FEATURE_PHASE_FILL) {
-    // Full color art has no transparent-ink channel to tint, so its outline
-    // pass borrows the hollow set's silhouette instead (same trick the old
-    // per-style weather switch used).
-    uint8_t outline_pick_style = (style == 2) ? 1 : style;
-    uint32_t outline_resource = feature_icon_assets_resolve_styled(set, outline_pick_style);
-    if (outline_resource) {
-      GBitmap *bmp = gbitmap_create_with_resource(outline_resource);
-      if (bmp) {
-        const GPoint *offs; int offs_n;
-        feature_icon_assets_get_outline_offsets(outline_style, &offs, &offs_n);
-        for (int i = 0; i < offs_n; i++) {
-          GPoint shifted = GPoint(pos.x + offs[i].x, pos.y + offs[i].y);
-          feature_icon_assets_draw_bitmap_tinted_sized(ctx, bmp, shifted, outline_color, w, h, false);
-        }
-        gbitmap_destroy(bmp);
-      }
+    const GPoint *offs; int offs_n;
+    feature_icon_assets_get_outline_offsets(outline_style, &offs, &offs_n);
+    for (int i = 0; i < offs_n; i++) {
+      feature_icon_assets_draw_bitmap_tinted_sized(ctx, bmp, GPoint(pos.x + offs[i].x, pos.y + offs[i].y),
+                                                   outline_color, w, h, false);
     }
   }
-  if (s_draw_phase == FEATURE_PHASE_OUTLINE) return;
-  feature_icon_assets_draw_styled(ctx, pos, set, style, color, w, h);
+  if (s_draw_phase != FEATURE_PHASE_OUTLINE) feature_icon_assets_draw_bitmap_tinted_sized(ctx, bmp, pos, color, w, h, false);
+  gbitmap_destroy(bmp);
 }
-
-
-

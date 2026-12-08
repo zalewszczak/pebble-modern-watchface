@@ -62,16 +62,19 @@ function markDone() {
 
 function pending() { return getState() === 'seeded'; }
 
-// keepStyle: the watch is getting an example style, whose complications must stay as they are.
-function applyPreferences(prefs, pluginManager, keepStyle) {
-  if (!pending()) return false;
-  setState('done');
+// Units are taken over only on the very first start of the phone app (they are shared by all watches); the user's
+// preferred complications also go into a watch that is starting with an example style (styleStart), into the two
+// middle slots only, on top of the style.
+function applyPreferences(prefs, pluginManager, styleStart) {
+  var first = pending();
+  if (!first && !styleStart) return false;
+  if (first) setState('done');
   var changed = false;
 
-  var units = preferences.unitSettings(prefs && prefs.units);
+  var units = first ? preferences.unitSettings(prefs && prefs.units) : {};
   Object.keys(units).forEach(function (k) { setSetting(k, units[k]); changed = true; });
 
-  var comps = keepStyle ? [] : ((prefs && prefs.complications) || []);
+  var comps = (prefs && prefs.complications) || [];
   if (comps.length) {
     var slots = pluginManager.getSlots();
     var used = 0;

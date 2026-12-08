@@ -61,10 +61,10 @@ function serveScheduledStyle() {
 firstStyle.init();
 firstRun.seedIfFresh();
 
-function applyFirstRunPreferences(keepStyle) {
-  if (!firstRun.pending()) return;
+function applyFirstRunPreferences(styleStart) {
+  if (!firstRun.pending() && !styleStart) return;
   preferences.capture(5000, function (prefs) {
-    if (!firstRun.applyPreferences(prefs, pluginManager, keepStyle)) return;
+    if (!firstRun.applyPreferences(prefs, pluginManager, styleStart)) return;
     sendFlatDict({});
     refreshAndSend(false, false);
   });
@@ -83,7 +83,8 @@ Pebble.addEventListener('ready', function () {
   borderData.init(function (bytes) { enqueueFlatDict({ BORDER_DATA: bytes }); });
   phoneMedia.init(function (dict) { enqueueFlatDict(dict); messageEncoder.sendFeatureLayout(); }, function (art) { enqueueFlatDict({ MEDIA_ART: art }); });
   pluginBg.apply();
-  applyFirstRunPreferences(firstStyle.pending());
+  var styleStart = firstStyle.pending();
+  // The style first, then the user's preferred complications on top of it (they arrive later, asynchronously).
   firstStyle.run(function (applied) {
     if (!applied) return;
     sendFlatDict({});
@@ -91,6 +92,7 @@ Pebble.addEventListener('ready', function () {
     bgImageSync.syncIfNeeded();
     syncMarkerImage();
   });
+  applyFirstRunPreferences(styleStart);
   serveScheduledStyle();
   syncMarkerImage();
   refreshAndSend(false, false);
