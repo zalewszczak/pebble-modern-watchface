@@ -34,12 +34,7 @@ function sunPosition(T) {
   return { ra: ra, dec: dec, distanceAU: R, semidiameterDeg: semidiameter, eclipticLon: norm360(apparentLong) };
 }
 
-function sunAltitude(sun, latDeg, lstDeg) {
-  var H = norm360(lstDeg - sun.ra);
-  return asind(sind(latDeg) * sind(sun.dec) + cosd(latDeg) * cosd(sun.dec) * cosd(H));
-}
-
 module.exports = {
   sunPosition: sunPosition,
-  sunAltitude: sunAltitude
+  sunAltitude: angles.sunAltitude
 };

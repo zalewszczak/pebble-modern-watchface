@@ -77,9 +77,6 @@ bool bg_image_store_commit(uint32_t stamp);
 // Empties `slot` (the image was removed on the phone); the plugin slot's memory is freed.
 void bg_image_store_clear(uint8_t slot);
 
-// Slot currently being received (1-based), or 0 when no transfer is active.
-uint8_t bg_image_store_pending_slot(void);
-
 // Number of chunks written so far in the active transfer (highest index + 1).
 uint16_t bg_image_store_pending_progress(void);
 

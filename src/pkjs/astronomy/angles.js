@@ -52,5 +52,6 @@ module.exports = {
   julianCenturies: julianCenturies,
   greenwichSiderealDeg: greenwichSiderealDeg,
   angularSeparation: angularSeparation,
-  altAz: altAz
+  altAz: altAz,
+  sunAltitude: sunAltitude
 };

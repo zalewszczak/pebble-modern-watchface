@@ -2,9 +2,7 @@
 // and a "ask once, wait for the first answer" subscription.
 var permissions = require('../settings/permissions');
 
-function hasApi() {
-  try { return typeof Pebble !== 'undefined' && typeof Pebble.subscribeToSource === 'function'; } catch (e) { return false; }
-}
+var hasApi = require('../plugins/plugin-util').hasApi;
 
 // numericValue / shortText -> number (Fahrenheit becomes Celsius when asked for)
 function numberOf(payloads, asCelsius) {

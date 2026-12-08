@@ -74,6 +74,3 @@ void status_label_set(const char *text, GColor color, bool hidden) {
   }
 }
 
-void status_label_mark_dirty(void) {
-  if (s_layer) layer_mark_dirty(s_layer);
-}

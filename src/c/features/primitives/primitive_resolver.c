@@ -159,38 +159,29 @@ static bool resolve_builder_extra(PrimitiveId id, uint8_t aux_in, const WatchDat
 }
 
 
-bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData *data, time_t now, struct tm *t, PrimitiveResolved *out) {
-  // `now` is used by PRIM_WEATHER_CONDITION_ICON's day/night check below;
-  // every other case only needs `t` (already-broken-down local time).
-  memset(out, 0, sizeof(*out));
-  {
-    bool extra_ok = false;
-    if (resolve_builder_extra(id, aux_in, data, now, t, out, &extra_ok)) return extra_ok;
-  }
-  // Every currently-covered date/time primitive shares this one gradient
-  // (the same one date resolver() uses for every content id
-  // enabled for transport so far -- see primitive_transport.h) -- computed
-  // once here rather than per-case, since date/time cases below all want
-  // the same value.
-  GColor date_c = feature_colors_date_year_progress_gradient(t);
-  // Sized for the longest strftime/snprintf result written into it below --
-  // "11:59:59 PM" (PRIM_TIME_HMS, 12h style) is the longest at 11 chars + NUL.
-  char buf[16];
+typedef enum { RES_SKIP, RES_OK, RES_FAIL } ResolveResult; // SKIP = not this helper's id; try the next one
 
+// Clock, date and weather-status primitives: all read off the watch clock and the weather timestamp.
+static ResolveResult resolve_clock_and_weather_status(PrimitiveId id, uint8_t aux_in, const WatchData *data, time_t now, struct tm *t, PrimitiveResolved *out) {
+  (void)aux_in; (void)data; (void)now; (void)t;
+  // Every date/time primitive shares this one gradient (see primitive_transport.h), computed once.
+  GColor date_c = feature_colors_date_year_progress_gradient(t);
+  // Sized for the longest strftime/snprintf result written below: "11:59:59 PM" (PRIM_TIME_HMS, 12h style) is 11 chars + NUL.
+  char buf[16];
   switch (id) {
     case PRIM_SPACE:
       out->kind = PRIMITIVE_KIND_SPACE;
       out->dynamic_color = date_c;
-      return true;
+      return RES_OK;
     case PRIM_SLASH:
       out->kind = PRIMITIVE_KIND_SLASH;
       out->dynamic_color = date_c;
-      return true;
+      return RES_OK;
     case PRIM_DASH:
       // Resolve the dash spacer; layout and rendering handle its appearance.
       out->kind = PRIMITIVE_KIND_DASH;
       out->dynamic_color = date_c;
-      return true;
+      return RES_OK;
 
     // ---- clock cluster (date resolver's plain time/second
     // cases, content 18/63-72/86) -- all watch-runtime, read straight off
@@ -198,112 +189,112 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
     case PRIM_TIME_HM:
       strftime(buf, sizeof(buf), clock_is_24h_style() ? "%H:%M" : "%I:%M %p", t);
       resolve_text(out, buf, feature_colors_daynight_gradient(now, data->sun_rise, data->sun_set));
-      return true;
+      return RES_OK;
     case PRIM_TIME_HMS:
       strftime(buf, sizeof(buf), clock_is_24h_style() ? "%H:%M:%S" : "%I:%M:%S %p", t);
       resolve_text(out, buf, feature_colors_daynight_gradient(now, data->sun_rise, data->sun_set));
-      return true;
+      return RES_OK;
     case PRIM_HOUR_24_PAD:
       snprintf(buf, sizeof(buf), "%02d", t->tm_hour);
       resolve_text(out, buf, feature_colors_linear_white_black(t->tm_hour, 0, 23));
-      return true;
+      return RES_OK;
     case PRIM_HOUR_24:
       snprintf(buf, sizeof(buf), "%d", t->tm_hour);
       resolve_text(out, buf, feature_colors_linear_white_black(t->tm_hour, 0, 23));
-      return true;
+      return RES_OK;
     case PRIM_HOUR_12: {
       int hour12 = t->tm_hour % 12; if (hour12 == 0) hour12 = 12;
       snprintf(buf, sizeof(buf), "%d", hour12);
       resolve_text(out, buf, feature_colors_linear_white_black(hour12, 1, 12));
-      return true;
+      return RES_OK;
     }
     case PRIM_MINUTE:
       snprintf(buf, sizeof(buf), "%d", t->tm_min);
       resolve_text(out, buf, feature_colors_linear_white_black(t->tm_min, 0, 59));
-      return true;
+      return RES_OK;
     case PRIM_MINUTE_PAD:
       snprintf(buf, sizeof(buf), "%02d", t->tm_min);
       resolve_text(out, buf, feature_colors_linear_white_black(t->tm_min, 0, 59));
-      return true;
+      return RES_OK;
     case PRIM_SECOND:
       snprintf(buf, sizeof(buf), "%d", t->tm_sec);
       resolve_text(out, buf, feature_colors_linear_white_black(t->tm_sec, 0, 59));
-      return true;
+      return RES_OK;
     case PRIM_SECOND_PAD:
       snprintf(buf, sizeof(buf), "%02d", t->tm_sec);
       resolve_text(out, buf, feature_colors_linear_white_black(t->tm_sec, 0, 59));
-      return true;
+      return RES_OK;
     case PRIM_SECOND_TENS:
       snprintf(buf, sizeof(buf), "%d", t->tm_sec / 10);
       resolve_text(out, buf, feature_colors_linear_white_black(t->tm_sec / 10, 0, 5));
-      return true;
+      return RES_OK;
     case PRIM_SECOND_ONES:
       snprintf(buf, sizeof(buf), "%d", t->tm_sec % 10);
       resolve_text(out, buf, feature_colors_linear_white_black(t->tm_sec % 10, 0, 9));
-      return true;
+      return RES_OK;
     case PRIM_AMPM:
       resolve_text(out, t->tm_hour < 12 ? "AM" : "PM", (t->tm_hour < 12) ? GColorBlack : GColorWhite);
-      return true;
+      return RES_OK;
 
     case PRIM_WEEKDAY_SHORT_MIXED:
       strftime(buf, sizeof(buf), "%a", t);
       resolve_text(out, buf, date_c);
-      return true;
+      return RES_OK;
     case PRIM_WEEKDAY_SHORT_UPPER:
       strftime(buf, sizeof(buf), "%a", t);
       feature_rules_to_upper_str(buf);
       resolve_text(out, buf, date_c);
-      return true;
+      return RES_OK;
     case PRIM_MONTH_SHORT_UPPER:
       strftime(buf, sizeof(buf), "%b", t);
       feature_rules_to_upper_str(buf);
       resolve_text(out, buf, date_c);
-      return true;
+      return RES_OK;
     case PRIM_DAY_OF_MONTH:
       snprintf(buf, sizeof(buf), "%d", t->tm_mday);
       resolve_text(out, buf, date_c);
-      return true;
+      return RES_OK;
     case PRIM_MONTH_NUMBER:
       snprintf(buf, sizeof(buf), "%d", t->tm_mon + 1);
       resolve_text(out, buf, date_c);
-      return true;
+      return RES_OK;
     case PRIM_YEAR_FULL: {
       char ybuf[12];
       snprintf(ybuf, sizeof(ybuf), "%d", t->tm_year + 1900);
       resolve_text(out, ybuf, date_c);
-      return true;
+      return RES_OK;
     }
     case PRIM_YEAR_SHORT:
       snprintf(buf, sizeof(buf), "%02d", (t->tm_year + 1900) % 100);
       resolve_text(out, buf, date_c);
-      return true;
+      return RES_OK;
 
     // Date components share one gradient so a component keeps the same
     // color wherever it appears.
     case PRIM_WEEK_NUMBER:
       strftime(buf, sizeof(buf), "%V", t);
       resolve_text(out, buf, date_c);
-      return true;
+      return RES_OK;
     case PRIM_MONTH_SHORT_MIXED:
       strftime(buf, sizeof(buf), "%b", t);
       resolve_text(out, buf, date_c);
-      return true;
+      return RES_OK;
     case PRIM_WEEKDAY_LONG: {
       char lbuf[12];
       strftime(lbuf, sizeof(lbuf), "%A", t);
       resolve_text(out, lbuf, date_c);
-      return true;
+      return RES_OK;
     }
     case PRIM_MONTH_LONG: {
       char lbuf[12];
       strftime(lbuf, sizeof(lbuf), "%B", t);
       resolve_text(out, lbuf, date_c);
-      return true;
+      return RES_OK;
     }
     // "WK" is a constant glyph that takes the week number's own colour (the shared date gradient).
     case PRIM_LABEL_WK_PREFIX:
       resolve_text(out, "WK", date_c);
-      return true;
+      return RES_OK;
 
     // The weather icon stays on the watch: its day/night art depends on the watch clock and the sun times.
     // PKJS sends the category and its colour (weather_last_update > 0 once weather has been received).
@@ -312,7 +303,7 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
       bool night = !watch_ui_is_daylight(data, now); // day/night art for sun/partly-cloudy
       resolve_icon(out, 14, data->weather_icon_category, night,
                    have ? feature_color_from_packed(data->weather_icon_color) : GColorLightGray);
-      return true;
+      return RES_OK;
     }
     case PRIM_WEATHER_REFRESH_ICON:
     case PRIM_WEATHER_LAST_UPDATE_LONG_TEXT:
@@ -328,23 +319,32 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
         snprintf(buf2, sizeof(buf2), "N/A");
       }
       GColor c = feature_colors_weather_staleness_gradient(now, data->weather_last_update);
-      if (id == PRIM_WEATHER_REFRESH_ICON) { resolve_icon(out, 28, 0, false, c); return true; }
+      if (id == PRIM_WEATHER_REFRESH_ICON) { resolve_icon(out, 28, 0, false, c); return RES_OK; }
       resolve_text(out, buf2, c);
-      return true;
+      return RES_OK;
     }
 
 
+    default:
+      return RES_SKIP;
+  }
+}
+
+// Health, battery, Bluetooth, Quiet Time, bell and sleep primitives (Pebble's own services).
+static ResolveResult resolve_health_and_device(PrimitiveId id, uint8_t aux_in, const WatchData *data, time_t now, struct tm *t, PrimitiveResolved *out) {
+  (void)aux_in; (void)data; (void)now; (void)t;
+  switch (id) {
     // Health and status values come directly from Pebble's watch services.
 #ifndef PBL_PLATFORM_GABBRO
     case PRIM_HEART_RATE_ICON:
     case PRIM_HEART_RATE_VALUE: {
       int bpm = feature_health_peek_current_bpm();
       GColor c = (bpm > 0) ? feature_colors_heart_rate_gradient(bpm) : GColorLightGray;
-      if (id == PRIM_HEART_RATE_ICON) { resolve_icon(out, 1, 0, false, c); return true; }
+      if (id == PRIM_HEART_RATE_ICON) { resolve_icon(out, 1, 0, false, c); return RES_OK; }
       char vbuf[6];
       snprintf(vbuf, sizeof(vbuf), bpm > 0 ? "%d" : "N/A", bpm);
       resolve_text(out, vbuf, c);
-      return true;
+      return RES_OK;
     }
 #endif
     case PRIM_CALORIES_ICON:
@@ -354,7 +354,7 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
       const bool have = feature_health_metric_available(HealthMetricActiveKCalories) ||
                         feature_health_metric_available(HealthMetricRestingKCalories);
       GColor c = have ? GColorOrange : GColorLightGray;
-      if (id == PRIM_CALORIES_ICON) { resolve_icon(out, 38, 0, false, c); return true; }
+      if (id == PRIM_CALORIES_ICON) { resolve_icon(out, 38, 0, false, c); return RES_OK; }
       char kbuf[8];
       if (!have) {
         snprintf(kbuf, sizeof(kbuf), "N/A");
@@ -364,7 +364,7 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
         snprintf(kbuf, sizeof(kbuf), "%d", (int)kcal);
       }
       resolve_text(out, kbuf, c);
-      return true;
+      return RES_OK;
     }
     case PRIM_STEPS_ICON:
     case PRIM_STEPS_VALUE:
@@ -373,12 +373,12 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
       uint16_t goal = data->daily_step_goal > 0 ? data->daily_step_goal : 10000;
       int32_t pct = (steps * 100) / goal;
       GColor icon_c = feature_colors_red_green_gradient((uint8_t)(pct > 100 ? 100 : pct));
-      if (id == PRIM_STEPS_ICON) { resolve_icon(out, 2, 0, false, icon_c); return true; }
+      if (id == PRIM_STEPS_ICON) { resolve_icon(out, 2, 0, false, icon_c); return RES_OK; }
       if (id == PRIM_STEPS_VALUE) {
         char vbuf[8];
         snprintf(vbuf, sizeof(vbuf), "%d", (int)steps);
         resolve_text(out, vbuf, icon_c);
-        return true;
+        return RES_OK;
       }
       // PRIM_STEP_GOAL_PCT: content 3's own pct can exceed 100% (shown
       // uncapped up to 999), unlike the icon color above which clamps at
@@ -387,19 +387,19 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
       char pbuf[16];
       snprintf(pbuf, sizeof(pbuf), "%d%%", (int)pct);
       resolve_text(out, pbuf, feature_colors_red_green_gradient((uint8_t)(pct > 100 ? 100 : pct)));
-      return true;
+      return RES_OK;
     }
     case PRIM_BATTERY_ICON:
     case PRIM_BATTERY_PCT_TEXT:
     case PRIM_BATTERY_LOGO_ICON: {
       BatteryChargeState bs = battery_state_service_peek();
       GColor c = bs.is_charging ? GColorGreen : feature_colors_red_green_gradient((uint8_t)bs.charge_percent);
-      if (id == PRIM_BATTERY_LOGO_ICON) { resolve_icon(out, 12, bs.charge_percent, bs.is_charging, c); return true; }
-      if (id == PRIM_BATTERY_ICON) { resolve_icon(out, 3, bs.charge_percent, bs.is_charging, c); return true; }
+      if (id == PRIM_BATTERY_LOGO_ICON) { resolve_icon(out, 12, bs.charge_percent, bs.is_charging, c); return RES_OK; }
+      if (id == PRIM_BATTERY_ICON) { resolve_icon(out, 3, bs.charge_percent, bs.is_charging, c); return RES_OK; }
       char pbuf[8];
       snprintf(pbuf, sizeof(pbuf), bs.is_charging ? "%d%%+" : "%d%%", bs.charge_percent);
       resolve_text(out, pbuf, c);
-      return true;
+      return RES_OK;
     }
     case PRIM_BLUETOOTH_ICON:
     case PRIM_BLUETOOTH_STATUS_TEXT: {
@@ -413,7 +413,7 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
       if (id == PRIM_BLUETOOTH_ICON) { resolve_icon(out, 13, 0, !connected, c); }
       else { resolve_text(out, connected ? "Connected" : "No phone", c); }
       out->force_color = true;
-      return true;
+      return RES_OK;
     }
     case PRIM_QUIET_TIME_ICON:
     case PRIM_QUIET_TIME_PLAIN_ICON:
@@ -422,22 +422,22 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
       GColor c = active ? GColorRed : GColorWhite;
       // The stateful icon is crossed out while Quiet Time is active. The
       // plain variant leaves the icon unchanged and reports state as text.
-      if (id == PRIM_QUIET_TIME_ICON) { resolve_icon(out, 29, 0, active, c); return true; }
-      if (id == PRIM_QUIET_TIME_PLAIN_ICON) { resolve_icon(out, 29, 0, false, c); return true; }
+      if (id == PRIM_QUIET_TIME_ICON) { resolve_icon(out, 29, 0, active, c); return RES_OK; }
+      if (id == PRIM_QUIET_TIME_PLAIN_ICON) { resolve_icon(out, 29, 0, false, c); return RES_OK; }
       resolve_text(out, active ? "ON" : "OFF", c);
-      return true;
+      return RES_OK;
     }
     case PRIM_BATTERY_ODD_ICON: {
       BatteryChargeState bs = battery_state_service_peek();
-      if (bs.charge_percent >= 20) { resolve_icon(out, 35, 0, false, GColorWhite); return true; } // blank, keeps the width
+      if (bs.charge_percent >= 20) { resolve_icon(out, 35, 0, false, GColorWhite); return RES_OK; } // blank, keeps the width
       resolve_icon(out, 3, bs.charge_percent, bs.is_charging, bs.is_charging ? GColorGreen : feature_colors_red_green_gradient((uint8_t)bs.charge_percent));
-      return true;
+      return RES_OK;
     }
     case PRIM_BLUETOOTH_ODD_ICON: {
-      if (connection_service_peek_pebble_app_connection()) { resolve_icon(out, 36, 0, false, GColorWhite); return true; }
+      if (connection_service_peek_pebble_app_connection()) { resolve_icon(out, 36, 0, false, GColorWhite); return RES_OK; }
       resolve_icon(out, 13, 0, true, GColorFromRGB(255, 0, 0));
       out->force_color = true;
-      return true;
+      return RES_OK;
     }
     case PRIM_BELL_ICON:
     case PRIM_BELL_ODD_ICON: {
@@ -447,22 +447,22 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
       bool configured = false; // no speaker: the sound option does nothing here
 #endif
       bool muted = quiet_time_is_active(); // Quiet Time mutes the speaker for every app
-      if (id == PRIM_BELL_ODD_ICON && !configured) { resolve_icon(out, 41, 0, false, GColorWhite); return true; } // blank, keeps the width
+      if (id == PRIM_BELL_ODD_ICON && !configured) { resolve_icon(out, 41, 0, false, GColorWhite); return RES_OK; } // blank, keeps the width
       bool crossed = !configured || muted;
       resolve_icon(out, 40, 0, crossed, crossed ? GColorRed : GColorWhite);
-      return true;
+      return RES_OK;
     }
     case PRIM_QUIET_TIME_ODD_ICON: {
-      if (!quiet_time_is_active()) { resolve_icon(out, 37, 0, false, GColorWhite); return true; }
+      if (!quiet_time_is_active()) { resolve_icon(out, 37, 0, false, GColorWhite); return RES_OK; }
       resolve_icon(out, 29, 0, true, GColorRed);
-      return true;
+      return RES_OK;
     }
     case PRIM_BLUETOOTH_ONOFF_TEXT: {
       // Same always-its-own-color rule as the other Bluetooth primitives.
       bool connected = connection_service_peek_pebble_app_connection();
       resolve_text(out, connected ? "ON" : "OFF", connected ? GColorFromRGB(64, 224, 208) : GColorFromRGB(255, 0, 0));
       out->force_color = true;
-      return true;
+      return RES_OK;
     }
     case PRIM_SLEEP_TOTAL_ICON:
     case PRIM_SLEEP_TOTAL_TEXT:
@@ -476,18 +476,18 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
       if (feature_health_metric_available(metric)) {
         HealthValue secs = feature_health_sum_today(metric);
         GColor c = feature_colors_seven_stop_gradient_reversed((int32_t)secs, 0, range_secs);
-        if (is_icon) { resolve_icon(out, icon_kind, 0, false, c); return true; }
+        if (is_icon) { resolve_icon(out, icon_kind, 0, false, c); return RES_OK; }
         char dbuf[8];
         feature_health_format_duration_hm(dbuf, sizeof(dbuf), (int32_t)secs);
         resolve_text(out, dbuf, c);
-        return true;
+        return RES_OK;
       }
       // N/A: always gray, bypassing color_mode entirely -- see
       // primitive health-value resolution()'s case 39/40 comment.
       if (is_icon) { resolve_icon(out, icon_kind, 0, false, GColorLightGray); }
       else { resolve_text(out, "N/A", GColorLightGray); }
       out->force_color = true;
-      return true;
+      return RES_OK;
     }
     case PRIM_SLEEP_QUALITY_ICON:
     case PRIM_SLEEP_QUALITY_PCT: {
@@ -497,16 +497,16 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
         int pct = (total > 0) ? (int)((restful * 100) / total) : 0;
         if (pct > 100) pct = 100;
         GColor c = feature_colors_red_green_gradient((uint8_t)pct);
-        if (id == PRIM_SLEEP_QUALITY_ICON) { resolve_icon(out, 20, 0, false, c); return true; }
+        if (id == PRIM_SLEEP_QUALITY_ICON) { resolve_icon(out, 20, 0, false, c); return RES_OK; }
         char pbuf[16];
         snprintf(pbuf, sizeof(pbuf), "%d%%", pct);
         resolve_text(out, pbuf, c);
-        return true;
+        return RES_OK;
       }
       if (id == PRIM_SLEEP_QUALITY_ICON) { resolve_icon(out, 20, 0, false, GColorLightGray); }
       else { resolve_text(out, "N/A", GColorLightGray); }
       out->force_color = true;
-      return true;
+      return RES_OK;
     }
     case PRIM_BED_TIME_ICON:
     case PRIM_BED_TIME_TEXT:
@@ -519,19 +519,28 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
       if (span.found) {
         time_t event = wake ? span.latest_end : span.earliest_start;
         GColor c = feature_colors_daynight_gradient(event, data->sun_rise, data->sun_set);
-        if (is_icon) { resolve_icon(out, icon_kind, 0, false, c); return true; }
+        if (is_icon) { resolve_icon(out, icon_kind, 0, false, c); return RES_OK; }
         struct tm *et = localtime(&event);
         char tbuf[8];
         strftime(tbuf, sizeof(tbuf), clock_is_24h_style() ? "%H:%M" : "%I:%M %p", et);
         resolve_text(out, tbuf, c);
-        return true;
+        return RES_OK;
       }
       if (is_icon) { resolve_icon(out, icon_kind, 0, false, GColorLightGray); }
       else { resolve_text(out, "N/A", GColorLightGray); }
       out->force_color = true;
-      return true;
+      return RES_OK;
     }
 
+    default:
+      return RES_SKIP;
+  }
+}
+
+// Timezone cluster and the astronomy values that depend on the watch clock (next sun event, planets, ISS, compass).
+static ResolveResult resolve_timezone_and_sky(PrimitiveId id, uint8_t aux_in, const WatchData *data, time_t now, struct tm *t, PrimitiveResolved *out) {
+  (void)aux_in; (void)data; (void)now; (void)t;
+  switch (id) {
     // ---- timezone cluster (timezone resolver) --------------
     // aux_in is the zone index (feature_timezone_get()'s own index space,
     // 0-18) rather than a raw UTC offset -- see primitive_resolver.h's own
@@ -547,14 +556,14 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
     case PRIM_TIMEZONE_TIME:
     case PRIM_TIMEZONE_AMPM: {
       const TimezoneInfo *tz = feature_timezone_get(aux_in);
-      if (!tz) return false; // out-of-range zone index -- never trust a bad wire value
+      if (!tz) return RES_FAIL; // out-of-range zone index -- never trust a bad wire value
       int16_t offset_min = feature_timezone_current_offset_min(tz, now);
       time_t local_time = now + (int32_t)offset_min * 60;
       int32_t local_secs_of_day = ((local_time % 86400) + 86400) % 86400;
       int local_hour24 = (int)(local_secs_of_day / 3600);
       int local_min = (int)((local_secs_of_day % 3600) / 60);
       GColor c = feature_timezone_daylight_color(local_hour24);
-      if (id == PRIM_TIMEZONE_ABBR) { resolve_text(out, tz->abbr, c); return true; }
+      if (id == PRIM_TIMEZONE_ABBR) { resolve_text(out, tz->abbr, c); return RES_OK; }
       if (id == PRIM_TIMEZONE_AMPM) {
         // The transmitted sequence is fixed at content-selection time and
         // can't vary with clock_is_24h_style() (a runtime, watch-only
@@ -565,7 +574,7 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
         // when nothing should be there -- letting one fixed sequence
         // ([ABBR, SPACE, TIME, SPACE, AMPM]) work correctly either way.
         resolve_text(out, clock_is_24h_style() ? "" : (local_hour24 < 12 ? "AM" : "PM"), c);
-        return true;
+        return RES_OK;
       }
       char tbuf[8];
       if (clock_is_24h_style()) {
@@ -575,7 +584,7 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
         snprintf(tbuf, sizeof(tbuf), "%d:%02d", hour12, local_min);
       }
       resolve_text(out, tbuf, c);
-      return true;
+      return RES_OK;
     }
 
     // ---- Astronomy: only what depends on the watch clock stays here (next sun event, planets above
@@ -596,7 +605,7 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
         resolve_text(out, tbuf, GColorWhite);
       }
       out->dynamic_is_main = true;
-      return true;
+      return RES_OK;
     }
     case PRIM_PLANETS_VISIBLE_ICON:
     case PRIM_PLANETS_VISIBLE_COUNT: {
@@ -606,14 +615,14 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
         if (id == PRIM_PLANETS_VISIBLE_ICON) { resolve_icon(out, 23, 0, false, GColorRed); }
         else { resolve_text(out, pbuf, GColorRed); }
         out->force_color = true;
-        return true;
+        return RES_OK;
       }
       uint8_t count = feature_count_visible_planets(data, now);
       snprintf(pbuf, sizeof(pbuf), "%d planet%s", count, count == 1 ? "" : "s");
       if (id == PRIM_PLANETS_VISIBLE_ICON) { resolve_icon(out, 23, 0, false, GColorWhite); }
       else { resolve_text(out, pbuf, GColorWhite); }
       out->dynamic_is_main = true;
-      return true;
+      return RES_OK;
     }
 
     case PRIM_NEXT_PLANET_RISE: {
@@ -622,7 +631,7 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
         snprintf(rbuf, sizeof(rbuf), "ERR %d", data->error_code);
         resolve_text(out, rbuf, GColorRed);
         out->force_color = true;
-        return true;
+        return RES_OK;
       }
       static const char *const PLANET_ABBR[PLANET_COUNT] = { "MER", "VEN", "MAR", "JUP", "SAT" };
       int best = -1;
@@ -631,14 +640,14 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
         time_t r = data->planet_rise[p];
         if (r > now && (best == -1 || r < best_t)) { best = p; best_t = r; }
       }
-      if (best < 0) { resolve_text(out, "N/A", GColorLightGray); out->force_color = true; return true; }
+      if (best < 0) { resolve_text(out, "N/A", GColorLightGray); out->force_color = true; return RES_OK; }
       char tb[8];
       struct tm *bt = localtime(&best_t);
       strftime(tb, sizeof(tb), clock_is_24h_style() ? "%H:%M" : "%I:%M", bt);
       snprintf(rbuf, sizeof(rbuf), "%s %s", PLANET_ABBR[best], tb);
       resolve_text(out, rbuf, GColorWhite);
       out->dynamic_is_main = true;
-      return true;
+      return RES_OK;
     }
     case PRIM_ISS_ICON:
     case PRIM_ISS_NEXT_PASS: {
@@ -660,7 +669,7 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
       if (id == PRIM_ISS_ICON) { resolve_icon(out, 25, 0, false, c); } else { resolve_text(out, ibuf, c); }
       out->force_color = forced;
       out->dynamic_is_main = !forced;
-      return true;
+      return RES_OK;
     }
 
     case PRIM_COMPASS_ICON:
@@ -671,7 +680,7 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
         resolve_icon(out, 27, (int16_t)(input_compass_feature_heading_deg() % 360), asleep, GColorWhite);
         out->dynamic_is_main = true;
         out->two_tone_accent_main = true;
-        return true;
+        return RES_OK;
       }
       static const char *const COMPASS_DIRS[16] = {
         "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -684,10 +693,24 @@ bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData 
         resolve_text(out, COMPASS_DIRS[idx], GColorWhite);
       }
       out->dynamic_is_main = true;
-      return true;
+      return RES_OK;
     }
 
     default:
-      return false; // The primitive ID is unsupported.
+      return RES_SKIP;
   }
+}
+
+bool primitive_resolver_resolve(PrimitiveId id, uint8_t aux_in, const WatchData *data, time_t now, struct tm *t, PrimitiveResolved *out) {
+  // `now` is used by PRIM_WEATHER_CONDITION_ICON's day/night check below;
+  // every other case only needs `t` (already-broken-down local time).
+  memset(out, 0, sizeof(*out));
+  {
+    bool extra_ok = false;
+    if (resolve_builder_extra(id, aux_in, data, now, t, out, &extra_ok)) return extra_ok;
+  }
+  ResolveResult r = resolve_clock_and_weather_status(id, aux_in, data, now, t, out);
+  if (r == RES_SKIP) r = resolve_health_and_device(id, aux_in, data, now, t, out);
+  if (r == RES_SKIP) r = resolve_timezone_and_sky(id, aux_in, data, now, t, out);
+  return r == RES_OK; // RES_SKIP: the primitive ID is unsupported.
 }

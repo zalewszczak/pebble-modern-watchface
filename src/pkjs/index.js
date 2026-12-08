@@ -1,4 +1,6 @@
-var configPage = require('./config-page');
+// The settings page tree is ~2 MB of source; load it only when the page is opened.
+function configPage() { return require('./config-page'); }
+var platform = require('./platform');
 var changelogState = require('./settings/changelog-state');
 var CHANGELOG = require('./data/changelog');
 var servicelog = require('./servicelog');
@@ -19,7 +21,7 @@ var markerImageSync = require('./bg-image/marker-image-sync');
 var movedIndices = require('./bg-image/moved-indices');
 // Pushes the downloaded index image to the watch; a style that moved to the GitHub folder is fetched first.
 function syncMarkerImage() {
-  if (require('./platform').bw) return; // the B&W watches keep every indices style inside the app: nothing to send
+  if (platform.bw) return; // the B&W watches keep every indices style inside the app: nothing to send
   try {
     movedIndices.resolve(function (changed) {
       try { if (changed) sendFlatDict({}); markerImageSync.syncIfNeeded(); } catch (err) { console.log('modern: downloaded index sync failed - ' + err.message); }
@@ -33,7 +35,6 @@ var refreshAndSend = refreshManager.refreshAndSend;
 var scheduleRefresh = refreshManager.scheduleRefresh;
 var pluginManager = require('./plugins/plugin-manager');
 var borderData = require('./border/border-data');
-var phoneMedia = require('./plugins/phone-media');
 var phoneMedia = require('./plugins/phone-media');
 var preferences = require('./plugins/preferences');
 var firstRun = require('./settings/first-run');
@@ -79,6 +80,7 @@ setInterval(function () { if (bgImageSync.cycleChanged()) { sendFlatDict({}); bg
 
 Pebble.addEventListener('ready', function () {
   console.log('modern: PKJS ready, capabilities OK, starting first refresh');
+  messageQueue.resetKnown(); // a (re)started watch app holds nothing yet
   pluginManager.init(function () { messageEncoder.sendFeatureLayout(); });
   borderData.init(function (bytes) { enqueueFlatDict({ BORDER_DATA: bytes }); });
   phoneMedia.init(function (dict) { enqueueFlatDict(dict); messageEncoder.sendFeatureLayout(); }, function (art) { enqueueFlatDict({ MEDIA_ART: art }); });
@@ -101,6 +103,8 @@ Pebble.addEventListener('ready', function () {
 });
 
 Pebble.addEventListener('appmessage', function (e) {
+  // The watch asking for data (startup, retry, shake refresh) may have lost what it held: send everything again.
+  if (e && e.payload && e.payload.REQUEST_UPDATE) messageQueue.resetKnown();
   if (e && e.payload && e.payload.REQUEST_SCHEDULED_STYLE) {
     if (!serveScheduledStyle()) {
       messageQueue.enqueueFlatDict({ 'NEXT_STYLE_CHECK': scheduledStyle.nextCheckSeconds(Date.now()) });
@@ -158,13 +162,13 @@ function buildCurrent() {
     cornerTRShake: getSetting('CONFIG_CORNER_TR_SHAKE', '0'),
     cornerBLShake: getSetting('CONFIG_CORNER_BL_SHAKE', '0'),
     cornerBRShake: getSetting('CONFIG_CORNER_BR_SHAKE', '0'),
-    useCustomBg: !require('./platform').bw && getSetting('CONFIG_USE_CUSTOM_BG', 'false') === 'true', // no picture backgrounds on B&W
+    useCustomBg: !platform.bw && getSetting('CONFIG_USE_CUSTOM_BG', 'false') === 'true', // no picture backgrounds on B&W
     bgSource: getSetting('CONFIG_BG_SOURCE', 'p:1'),
-    useWeatherBg: !require('./platform').bw && getSetting('CONFIG_USE_WEATHER_BG', 'false') === 'true',
+    useWeatherBg: !platform.bw && getSetting('CONFIG_USE_WEATHER_BG', 'false') === 'true',
     weatherBgStyle: getSetting('CONFIG_WEATHER_BG_STYLE', ''),
     bgTranslucent: getSetting('CONFIG_BG_TRANSLUCENT', 'false') === 'true',
     bgCycle: getSetting('CONFIG_BG_CYCLE', '0'),
-    usePluginBg: !require('./platform').bw && getSetting('CONFIG_USE_PLUGIN_BG', 'false') === 'true',
+    usePluginBg: !platform.bw && getSetting('CONFIG_USE_PLUGIN_BG', 'false') === 'true',
     pluginBgStatus: pluginBg.status(),
     pluginBgRaw: pluginBg.rawPayload(),
     pluginBgSource: getSetting('CONFIG_PLUGIN_BG_SOURCE', ''),
@@ -202,8 +206,8 @@ function buildCurrent() {
     customHourStyle: getSetting('CONFIG_CUSTOM_HOUR_STYLE', '0'),
     customHourThickness: getSetting('CONFIG_CUSTOM_HOUR_THICKNESS', '3'),
     customHourInnerThickness: getSetting('CONFIG_CUSTOM_HOUR_INNER_THICKNESS', '3'),
-    customHourInnerEcc: getSetting('CONFIG_CUSTOM_HOUR_INNER_ECC', require('./platform').eccDefault),
-    customHourOuterEcc: getSetting('CONFIG_CUSTOM_HOUR_OUTER_ECC', require('./platform').eccDefault),
+    customHourInnerEcc: getSetting('CONFIG_CUSTOM_HOUR_INNER_ECC', platform.eccDefault),
+    customHourOuterEcc: getSetting('CONFIG_CUSTOM_HOUR_OUTER_ECC', platform.eccDefault),
     customHourInnerBorder: getSetting('CONFIG_CUSTOM_HOUR_INNER_BORDER', '20'),
     customHourOuterBorder: getSetting('CONFIG_CUSTOM_HOUR_OUTER_BORDER', '100'),
     customHourTranslucent: getSetting('CONFIG_CUSTOM_HOUR_TRANSLUCENT', 'false'),
@@ -211,8 +215,8 @@ function buildCurrent() {
     customSecStyle: getSetting('CONFIG_CUSTOM_SEC_STYLE', '0'),
     customSecThickness: getSetting('CONFIG_CUSTOM_SEC_THICKNESS', '1'),
     customSecInnerThickness: getSetting('CONFIG_CUSTOM_SEC_INNER_THICKNESS', '1'),
-    customSecInnerEcc: getSetting('CONFIG_CUSTOM_SEC_INNER_ECC', require('./platform').eccDefault),
-    customSecOuterEcc: getSetting('CONFIG_CUSTOM_SEC_OUTER_ECC', require('./platform').eccDefault),
+    customSecInnerEcc: getSetting('CONFIG_CUSTOM_SEC_INNER_ECC', platform.eccDefault),
+    customSecOuterEcc: getSetting('CONFIG_CUSTOM_SEC_OUTER_ECC', platform.eccDefault),
     customSecInnerBorder: getSetting('CONFIG_CUSTOM_SEC_INNER_BORDER', '70'),
     customSecOuterBorder: getSetting('CONFIG_CUSTOM_SEC_OUTER_BORDER', '100'),
     customSecTranslucent: getSetting('CONFIG_CUSTOM_SEC_TRANSLUCENT', 'false'),
@@ -326,15 +330,7 @@ function buildCurrent() {
     hourlyVibeEndTime: getSetting('CONFIG_HOURLY_VIBE_END_TIME', '00:00'),
     hourlyVibeDaysMask: getSetting('CONFIG_HOURLY_VIBE_DAYS_MASK', '127'),
     hourlyVibeOverrideQuiet: getSetting('CONFIG_HOURLY_VIBE_OVERRIDE_QUIET', 'true') === 'true',
-    rawMessageLog: (function () {
-      try {
-        var raw = localStorage.getItem('RAW_MESSAGE_LOG');
-        var parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
-    })(),
+    rawMessageLog: messageQueue.rawLog(),
     debugOverrideEnabled: getSetting('CONFIG_DEBUG_OVERRIDE_ENABLED', 'false') === 'true',
     debugOverrideData: getSetting('CONFIG_DEBUG_OVERRIDE_DATA', ''),
     fullKeysetJson: JSON.stringify(buildFullKeysetDict(), null, 2),
@@ -373,7 +369,7 @@ function buildCurrent() {
 }
 
 Pebble.addEventListener('showConfiguration', function () {
-  var html = configPage.buildConfigHtml(buildCurrent());
+  var html = configPage().buildConfigHtml(buildCurrent());
   Pebble.openURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
 });
 
@@ -475,13 +471,13 @@ function applySettingsObject(settings) {
   setSetting('CONFIG_CORNER_TR_SHAKE', settings.CONFIG_CORNER_TR_SHAKE === '1' ? '1' : '0');
   setSetting('CONFIG_CORNER_BL_SHAKE', settings.CONFIG_CORNER_BL_SHAKE === '1' ? '1' : '0');
   setSetting('CONFIG_CORNER_BR_SHAKE', settings.CONFIG_CORNER_BR_SHAKE === '1' ? '1' : '0');
-  setSetting('CONFIG_USE_CUSTOM_BG', (settings.CONFIG_USE_CUSTOM_BG && !require('./platform').bw) ? 'true' : 'false');
+  setSetting('CONFIG_USE_CUSTOM_BG', (settings.CONFIG_USE_CUSTOM_BG && !platform.bw) ? 'true' : 'false');
   setSetting('CONFIG_BG_SOURCE', settings.CONFIG_BG_SOURCE || 'p:1');
-  setSetting('CONFIG_USE_WEATHER_BG', (settings.CONFIG_USE_WEATHER_BG && !require('./platform').bw) ? 'true' : 'false'); // no weather backgrounds on B&W
+  setSetting('CONFIG_USE_WEATHER_BG', (settings.CONFIG_USE_WEATHER_BG && !platform.bw) ? 'true' : 'false'); // no weather backgrounds on B&W
   setSetting('CONFIG_WEATHER_BG_STYLE', settings.CONFIG_WEATHER_BG_STYLE || '');
   setSetting('CONFIG_BG_TRANSLUCENT', settings.CONFIG_BG_TRANSLUCENT ? 'true' : 'false');
   setSetting('CONFIG_BG_CYCLE', (settings.CONFIG_BG_CYCLE === '1' || settings.CONFIG_BG_CYCLE === '2') ? settings.CONFIG_BG_CYCLE : '0');
-  setSetting('CONFIG_USE_PLUGIN_BG', (settings.CONFIG_USE_PLUGIN_BG && !require('./platform').bw) ? 'true' : 'false');
+  setSetting('CONFIG_USE_PLUGIN_BG', (settings.CONFIG_USE_PLUGIN_BG && !platform.bw) ? 'true' : 'false');
   setSetting('CONFIG_PLUGIN_BG_SOURCE', settings.CONFIG_PLUGIN_BG_SOURCE || '');
   setSetting('CONFIG_PLUGIN_BG_DITHER', ['none', 'fs', 'atkinson', 'bayer4', 'bayer8'].indexOf(settings.CONFIG_PLUGIN_BG_DITHER) >= 0 ? settings.CONFIG_PLUGIN_BG_DITHER : 'fs');
   setSetting('CONFIG_PLUGIN_BG_COLOR', ['neutral', 'vivid', 'soft', 'bw', 'sepia'].indexOf(settings.CONFIG_PLUGIN_BG_COLOR) >= 0 ? settings.CONFIG_PLUGIN_BG_COLOR : 'neutral');
@@ -520,8 +516,8 @@ function applySettingsObject(settings) {
   setSetting('CONFIG_CUSTOM_HOUR_STYLE', settings.CONFIG_CUSTOM_HOUR_STYLE || '0');
   setSetting('CONFIG_CUSTOM_HOUR_THICKNESS', settings.CONFIG_CUSTOM_HOUR_THICKNESS || '3');
   setSetting('CONFIG_CUSTOM_HOUR_INNER_THICKNESS', settings.CONFIG_CUSTOM_HOUR_INNER_THICKNESS || '3');
-  setSetting('CONFIG_CUSTOM_HOUR_INNER_ECC', settings.CONFIG_CUSTOM_HOUR_INNER_ECC || require('./platform').eccDefault);
-  setSetting('CONFIG_CUSTOM_HOUR_OUTER_ECC', settings.CONFIG_CUSTOM_HOUR_OUTER_ECC || require('./platform').eccDefault);
+  setSetting('CONFIG_CUSTOM_HOUR_INNER_ECC', settings.CONFIG_CUSTOM_HOUR_INNER_ECC || platform.eccDefault);
+  setSetting('CONFIG_CUSTOM_HOUR_OUTER_ECC', settings.CONFIG_CUSTOM_HOUR_OUTER_ECC || platform.eccDefault);
   setSetting('CONFIG_CUSTOM_HOUR_INNER_BORDER', settings.CONFIG_CUSTOM_HOUR_INNER_BORDER || '20');
   setSetting('CONFIG_CUSTOM_HOUR_OUTER_BORDER', settings.CONFIG_CUSTOM_HOUR_OUTER_BORDER || '100');
   setSetting('CONFIG_CUSTOM_HOUR_TRANSLUCENT', settings.CONFIG_CUSTOM_HOUR_TRANSLUCENT ? 'true' : 'false');
@@ -529,8 +525,8 @@ function applySettingsObject(settings) {
   setSetting('CONFIG_CUSTOM_SEC_STYLE', settings.CONFIG_CUSTOM_SEC_STYLE || '0');
   setSetting('CONFIG_CUSTOM_SEC_THICKNESS', settings.CONFIG_CUSTOM_SEC_THICKNESS || '1');
   setSetting('CONFIG_CUSTOM_SEC_INNER_THICKNESS', settings.CONFIG_CUSTOM_SEC_INNER_THICKNESS || '1');
-  setSetting('CONFIG_CUSTOM_SEC_INNER_ECC', settings.CONFIG_CUSTOM_SEC_INNER_ECC || require('./platform').eccDefault);
-  setSetting('CONFIG_CUSTOM_SEC_OUTER_ECC', settings.CONFIG_CUSTOM_SEC_OUTER_ECC || require('./platform').eccDefault);
+  setSetting('CONFIG_CUSTOM_SEC_INNER_ECC', settings.CONFIG_CUSTOM_SEC_INNER_ECC || platform.eccDefault);
+  setSetting('CONFIG_CUSTOM_SEC_OUTER_ECC', settings.CONFIG_CUSTOM_SEC_OUTER_ECC || platform.eccDefault);
   setSetting('CONFIG_CUSTOM_SEC_INNER_BORDER', settings.CONFIG_CUSTOM_SEC_INNER_BORDER || '70');
   setSetting('CONFIG_CUSTOM_SEC_OUTER_BORDER', settings.CONFIG_CUSTOM_SEC_OUTER_BORDER || '100');
   setSetting('CONFIG_CUSTOM_SEC_TRANSLUCENT', settings.CONFIG_CUSTOM_SEC_TRANSLUCENT ? 'true' : 'false');
@@ -689,5 +685,5 @@ function applySettingsObject(settings) {
 configBridge.install(function () {
   var current = buildCurrent();
   current.liveMode = true;
-  return configPage.buildConfigHtml(current);
+  return configPage().buildConfigHtml(current);
 }, applySettingsObject, pluginManager, preferences);

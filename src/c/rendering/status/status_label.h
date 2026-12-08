@@ -25,4 +25,3 @@ void status_label_bring_to_front(Layer *parent);
 #endif
 
 void status_label_set(const char *text, GColor color, bool hidden);
-void status_label_mark_dirty(void);

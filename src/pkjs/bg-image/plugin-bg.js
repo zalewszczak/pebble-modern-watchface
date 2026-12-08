@@ -24,11 +24,7 @@ var s_heard = false; // the plugin has reported (a picture or none) since we sub
 var s_lastNight = null; // last brightness verdict: true = dark picture
 var s_loggedShape = false;
 
-function hasApi() {
-  try {
-    return typeof Pebble !== 'undefined' && typeof Pebble.subscribeToSource === 'function';
-  } catch (e) { return false; }
-}
+var hasApi = require('../plugins/plugin-util').hasApi;
 
 function enabled() { return getSetting('CONFIG_USE_PLUGIN_BG', 'false') === 'true'; }
 

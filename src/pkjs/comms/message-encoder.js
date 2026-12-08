@@ -419,23 +419,31 @@ function dropUnknownKeys(dict) {
   });
 }
 
+var s_lastCachedJson = null;
+
 function sendFlatDict(dict) {
   populateSettingsFields(dict);
 
   try {
     if (Object.prototype.hasOwnProperty.call(dict, 'SUN_RISE')) {
-      localStorage.setItem('LAST_FULL_COMPUTED_DICT', JSON.stringify(dict));
+      var json = JSON.stringify(dict);
+      if (json !== s_lastCachedJson) { // the cache is rewritten only when something changed
+        localStorage.setItem('LAST_FULL_COMPUTED_DICT', json);
+        s_lastCachedJson = json;
+      }
     }
   } catch (e) {
   }
 
   var toSend = dict;
+  var overridden = false;
 
   if (getSetting('CONFIG_DEBUG_OVERRIDE_ENABLED', 'false') === 'true') {
     try {
       var parsed = JSON.parse(getSetting('CONFIG_DEBUG_OVERRIDE_DATA', ''));
       if (parsed && typeof parsed === 'object') {
         toSend = parsed;
+        overridden = true;
         console.log('modern: DEBUG OVERRIDE active, sending user-edited data instead of computed data');
       }
     } catch (e) {
@@ -443,7 +451,8 @@ function sendFlatDict(dict) {
     }
   }
 
-  enqueueFlatDict(toSend);
+  // Only what changed since the watch last acknowledged it is sent (the debug override always sends everything).
+  enqueueFlatDict(toSend, { delta: !overridden });
 }
 
 function sendInvalid(errorCode) {

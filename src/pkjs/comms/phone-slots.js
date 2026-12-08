@@ -556,6 +556,5 @@ module.exports = {
   compile: compile,
   isPhoneOwned: isPhoneOwned,
   // for tests
-  _rules: RULES,
   _recordBytes: recordBytes
 };

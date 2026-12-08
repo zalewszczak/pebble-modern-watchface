@@ -5,9 +5,7 @@ var MAX_COMPLICATIONS = 5;
 
 var cache = loadCache();
 
-function hasApi() {
-  try { return typeof Pebble !== 'undefined' && typeof Pebble.subscribeToSource === 'function'; } catch (e) { return false; }
-}
+var hasApi = require('./plugin-util').hasApi;
 
 function loadCache() {
   try {

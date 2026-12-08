@@ -53,8 +53,6 @@ void startup_flip_start(const WatchData *data, Layer *features_layer) {
 
 void startup_flip_set_slot(bool shake_only) { s_slot_is_shake = shake_only; }
 
-void startup_flip_trigger(Layer *features_layer) { startup_flip_trigger_ex(features_layer, false); }
-
 void startup_flip_trigger_ex(Layer *features_layer, bool only_shake_slots) {
   if (!features_layer || s_active) return;
   s_only_shake_slots = only_shake_slots;

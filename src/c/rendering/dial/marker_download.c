@@ -39,7 +39,6 @@ static void load(void) {
 
 uint32_t marker_download_stamp(void) { load(); return s_hdr.stamp; }
 bool marker_download_active(void) { return s_pending; }
-void marker_download_abort(void) { s_pending = false; }
 
 void marker_download_clear(void) {
   load();

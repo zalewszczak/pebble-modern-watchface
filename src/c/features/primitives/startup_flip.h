@@ -9,9 +9,7 @@
 void startup_flip_start(const WatchData *data, Layer *features_layer);
 void startup_flip_deinit(void);
 bool startup_flip_active(void);
-// Plays the animation again ("show only on shake" complications that appear on a shake); the length is fixed.
-void startup_flip_trigger(Layer *features_layer);
-// Same, but only the "show only on shake" complications flip; the others stay as they are (only_shake_slots).
+// Plays the animation again; with only_shake_slots only the "show only on shake" complications flip, the others stay as they are.
 void startup_flip_trigger_ex(Layer *features_layer, bool only_shake_slots);
 // Called before each slot is drawn: tells whether that slot is a "show only on shake" one (see only_shake_slots).
 void startup_flip_set_slot(bool shake_only);

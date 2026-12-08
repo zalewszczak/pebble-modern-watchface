@@ -10,8 +10,8 @@ var WATCH_KEY = 'DL_INDEX_WATCH' + platform.suffix;
 var WATCH_SLOT = 11;
 var CHUNK_BYTES = 255;
 
-function le32(v) { return [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]; }
-function le16(v) { return [v & 0xFF, (v >>> 8) & 0xFF]; }
+var le32 = require('./le').le32;
+var le16 = require('./le').le16;
 function stride(w) { return ((w + 31) >> 5) << 2; }
 
 function stampOf(bytes) {
@@ -134,6 +134,5 @@ module.exports = {
   applyLibraryOps: applyLibraryOps,
   syncIfNeeded: syncIfNeeded,
   stampOf: stampOf,
-  cleanMeta: cleanMeta,
-  forgetWatchCopy: function () { setWatchStamp(0xFFFFFFFF); } // e.g. the watch app was reinstalled
+  cleanMeta: cleanMeta
 };

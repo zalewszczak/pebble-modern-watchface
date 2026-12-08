@@ -113,7 +113,6 @@ void bg_image_store_clear(uint8_t slot) {
   if (slot == BG_IMG_PLUGIN_SLOT) s_plugin_persist = false;
 }
 
-uint8_t bg_image_store_pending_slot(void) { return s_pending_slot; }
 uint16_t bg_image_store_pending_progress(void) { return s_pending_slot ? s_pending_written : 0; }
 uint16_t bg_image_store_pending_chunks(void) { return s_pending_slot ? s_pending.chunks : 0; }
 

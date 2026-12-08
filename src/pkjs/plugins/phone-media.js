@@ -24,14 +24,10 @@ var phoneStatus = { state: 'off', message: '' };
 var music = { state: 0, pos: 0, dur: 0, title: '', artist: '', art: null, artSig: '', sentAt: 0, sentPos: 0, sentState: -1, sentTitle: null };
 var musicStatus = { state: 'off', message: '', props: [] };
 
-function hasApi() {
-  try { return typeof Pebble !== 'undefined' && typeof Pebble.subscribeToSource === 'function'; } catch (e) { return false; }
-}
-function pickKey(keys, re, notRe) {
-  for (var i = 0; i < keys.length; i++) if (re.test(keys[i]) && !(notRe && notRe.test(keys[i]))) return keys[i];
-  return null;
-}
-function num(p) { return (p && p.numericValue && typeof p.numericValue.value === 'number') ? p.numericValue.value : null; }
+var pluginUtil = require('./plugin-util');
+var hasApi = pluginUtil.hasApi;
+var pickKey = pluginUtil.pickKey;
+var num = pluginUtil.numOf;
 // Tolerant reader for the battery level: the iOS and Android phone plugins may wrap the number differently
 // (numericValue, a bare number, a numeric string, another shape holding value/percent/level, a nested object).
 function numAny(p, depth) {
@@ -46,13 +42,8 @@ function numAny(p, depth) {
   for (var k in p) if (p.hasOwnProperty(k) && p[k] && typeof p[k] === 'object') { r = numAny(p[k], (depth || 0) + 1); if (r !== null) return r; }
   return null;
 }
-function text(p) {
-  if (!p) return '';
-  if (p.shortText && typeof p.shortText.text === 'string') return p.shortText.text;
-  if (p.longText && typeof p.longText.text === 'string') return p.longText.text;
-  return '';
-}
-function bool(p) { return (p && p.boolean && typeof p.boolean.value === 'boolean') ? p.boolean.value : null; }
+var text = pluginUtil.textOf;
+var bool = pluginUtil.boolOf;
 
 // ---- wire blocks ------------------------------------------------------------------------------------------------
 

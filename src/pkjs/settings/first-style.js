@@ -4,7 +4,6 @@
 // and settings that already exist are never replaced.
 var settings = require('./settings');
 var platform = require('../platform');
-var presets = require('../example-style-presets');
 var scheduledStyle = require('../scheduled-style');
 
 var DONE_KEY = 'CONFIG_FIRST_STYLE_DONE';
@@ -38,7 +37,7 @@ function pending() {
 // done(applied): applied is true when the style was stored.
 function run(done, presetTable) {
   if (!pending()) { done(false); return; }
-  var entry = (presetTable || presets)['1'];
+  var entry = (presetTable || require('../example-style-presets'))['1'];
   var preset = entry && entry.preset;
   if (!preset) { done(false); return; }
   scheduledStyle.applyPreset(preset);

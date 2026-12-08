@@ -14,14 +14,10 @@ var listeners = {};   // name -> function; each user of the calendar (border rin
 var owners = {};      // name -> true while that user needs the subscription
 var pushTimer = null;
 
-function hasApi() {
-  try { return typeof Pebble !== 'undefined' && typeof Pebble.subscribeToSource === 'function'; } catch (e) { return false; }
-}
+var pluginUtil = require('../plugins/plugin-util');
+var hasApi = pluginUtil.hasApi;
 
-function pickKey(keys, re, notRe) {
-  for (var i = 0; i < keys.length; i++) if (re.test(keys[i]) && !(notRe && notRe.test(keys[i]))) return keys[i];
-  return null;
-}
+var pickKey = pluginUtil.pickKey;
 
 // A timestamp payload to milliseconds. The guide says epoch seconds; tolerate milliseconds too.
 function tsMs(p) {
@@ -31,14 +27,9 @@ function tsMs(p) {
   if (v === null || isNaN(v)) return null;
   return v < 1e11 ? v * 1000 : v;
 }
-function textOf(p) {
-  if (!p) return '';
-  if (p.shortText && typeof p.shortText.text === 'string') return p.shortText.text;
-  if (p.longText && typeof p.longText.text === 'string') return p.longText.text;
-  return '';
-}
-function numOf(p) { return (p && p.numericValue && typeof p.numericValue.value === 'number') ? p.numericValue.value : null; }
-function boolOf(p) { return (p && p.boolean && typeof p.boolean.value === 'boolean') ? p.boolean.value : null; }
+var textOf = pluginUtil.textOf;
+var numOf = pluginUtil.numOf;
+var boolOf = pluginUtil.boolOf;
 
 function q(v) { v = v >> 6; return v < 0 ? 0 : (v > 3 ? 3 : v); }
 // A colour payload (0xRRGGBB number, Android ARGB int, or "#RRGGBB" text) to a GColor8 byte, or null.
@@ -159,5 +150,5 @@ module.exports = {
   setOnChange: function (fn) { listeners.border = fn; },
   addListener: function (name, fn) { listeners[name] = fn; },
   // exposed for tests
-  _parse: parse, _setList: function (l, st) { list = l; state = st || { state: 'ok', message: '', events: l.length, props: [] }; }
+  _setList: function (l, st) { list = l; state = st || { state: 'ok', message: '', events: l.length, props: [] }; }
 };

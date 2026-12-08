@@ -22,7 +22,6 @@ void marker_download_write(uint16_t index, const uint8_t *data, uint16_t len);
 bool marker_download_commit(uint32_t stamp);
 void marker_download_clear(void);
 bool marker_download_active(void);   // a transfer is in progress
-void marker_download_abort(void);
 // Identifies the stored image (0 = none); changes whenever it does.
 uint32_t marker_download_stamp(void);
 // Draws the stored image (nothing when there is none) centred in `bounds`, in `color`, without allocating memory.

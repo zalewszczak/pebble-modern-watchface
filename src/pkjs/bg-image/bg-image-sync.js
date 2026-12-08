@@ -13,8 +13,13 @@ var MESSAGE_PAYLOAD_BYTES = PERSIST_CHUNK_BYTES * 4;
 var platform = require('../platform');
 var WATCH_STAMPS_KEY = 'BG_WATCH_STAMPS' + platform.suffix;
 
-var presetNumbers = [];
-try { presetNumbers = require('../platform').bw ? [] : (require('../data/generated/background-images').numbers || []); } catch (e) { presetNumbers = []; }
+// The bundled picture numbers; the picture data itself (hundreds of KB) is only loaded on first use.
+var presetNumbers = null;
+function bundledNumbers() {
+  if (presetNumbers) return presetNumbers;
+  try { presetNumbers = platform.bw ? [] : (require('../data/generated/background-images').numbers || []); } catch (e) { presetNumbers = []; }
+  return presetNumbers;
+}
 
 var s_sending = false;
 var s_resync = false;
@@ -105,7 +110,7 @@ function selection() {
   if (!m) return none;
   var n = parseInt(m[2], 10);
   if (m[1] === 'p') {
-    if (presetNumbers.indexOf(n) === -1) return none;
+    if (bundledNumbers().indexOf(n) === -1) return none;
     return { mode: 1, preset: n, data: null, stamp: 0 };
   }
   if (!(n >= 1 && n <= SLOT_COUNT)) return none;
@@ -143,8 +148,8 @@ function wantedScheme() {
 function schemeOverrideCode() { s_sentScheme = wantedScheme(); return s_sentScheme; }
 function schemeChanged() { return wantedScheme() !== s_sentScheme; }
 
-function le32(v) { return [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]; }
-function le16(v) { return [v & 0xFF, (v >>> 8) & 0xFF]; }
+var le32 = require('./le').le32;
+var le16 = require('./le').le16;
 
 function loadWatchStamps() {
   var out = [];
