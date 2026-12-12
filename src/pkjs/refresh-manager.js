@@ -254,19 +254,20 @@ function refreshAndSend(force, resendOnSkip) {
 
     var astroData;
     try {
-      var riseSetFor = function (start, getter) { return astro.findRiseSet(start, lat, lon, getter); };
+      var SUN_HORIZON = -0.833;   // the Sun's upper edge on the horizon, refraction included
+      var riseSetFor = function (start, getter, horizon) { return astro.findRiseSet(start, lat, lon, getter, horizon); };
       var nextDayStart = new Date(dayStart.getTime() + 86400000);
       astroData = {
         moonPhase: astro.computeMoonPhase(now),
         riseSet: {
-          sun: riseSetFor(dayStart, function (g) { return g.sunAlt; }),
+          sun: riseSetFor(dayStart, function (g) { return g.sunAlt; }, SUN_HORIZON),
           mercury: riseSetFor(dayStart, function (g) { return g.mercuryAlt; }),
           venus: riseSetFor(dayStart, function (g) { return g.venusAlt; }),
           mars: riseSetFor(dayStart, function (g) { return g.marsAlt; }),
           jupiter: riseSetFor(dayStart, function (g) { return g.jupiterAlt; }),
           saturn: riseSetFor(dayStart, function (g) { return g.saturnAlt; })
         },
-        sunRiseTomorrow: riseSetFor(nextDayStart, function (g) { return g.sunAlt; }).rise,
+        sunRiseTomorrow: riseSetFor(nextDayStart, function (g) { return g.sunAlt; }, SUN_HORIZON).rise,
         saturnRingOpenPct: astro.saturnRingOpenPct(now, lat, lon),
         meteorShower: astro.activeMeteorShower(now)
       };
@@ -282,6 +283,17 @@ function refreshAndSend(force, resendOnSkip) {
     weatherSource.getSnapshot(lat, lon, now, function (snapErr, snapshot) {
       var weatherCls = servicelog.recordAttempt('weather', snapErr);
       if (snapErr) console.log('modern: weather fetch failed - ' + snapErr.message);
+      // Sunrise and sunset: use the weather plugin's times (the ones Pebble OS shows in its own sunrise / sunset
+      // notifications), so the complications and the notifications agree to the minute. Our own calculation
+      // (above) stays as the fallback and for the days the plugin does not cover.
+      var st = snapshot && snapshot.sunTimes;
+      if (st) {
+        if (st.todayRise) astroData.riseSet.sun.rise = st.todayRise;
+        if (st.todaySet) astroData.riseSet.sun.set = st.todaySet;
+        if (st.tomorrowRise) astroData.sunRiseTomorrow = st.tomorrowRise;
+        console.log('modern: sun times from the weather plugin' + (st.todayRise ? ' rise ' + st.todayRise.toString().slice(16, 21) : '') +
+          (st.todaySet ? ' set ' + st.todaySet.toString().slice(16, 21) : ''));
+      }
       var locationName = rememberLocationName(snapshot.locationName);
       // the headline cloud cover is the next three hours' average from the extras plugin (none without it)
       var headlineCloud = snapshot.extrasOk && typeof snapshot.cloudOutlookPct === 'number' ? snapshot.cloudOutlookPct : 0;

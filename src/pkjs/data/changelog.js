@@ -5,6 +5,9 @@
 // Keep every bullet to a few words. The version at index 0 is what the NEW! button pulses for.
 module.exports = [
   { version: '4.0.11', items: [
+    'Sunrise/sunset: horizon fix, plugin sun times',
+    'Pressure trend from weather plugin',
+    'New long complications: health, weather, status',
     'Phone app starts faster and uses less memory',
     'Watch gets only changed data, fewer messages',
     'Watch saves only changed settings to storage',

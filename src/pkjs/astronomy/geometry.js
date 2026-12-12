@@ -76,15 +76,19 @@ function computeGeometry(date, latDeg, lonDeg) {
   };
 }
 
-function findRiseSet(dayStart, latDeg, lonDeg, altGetter) {
+// First rise and following set of a body within 24 h from dayStart, scanned in 5 minute steps and interpolated.
+// `horizon` is the altitude in degrees that counts as "on the horizon": 0 for the planets; for the Sun -0.833 (the
+// Sun's radius plus the refraction of the air), which is what almanacs and the phone's weather services use.
+function findRiseSet(dayStart, latDeg, lonDeg, altGetter, horizon) {
+  var h = horizon || 0;
   var stepMs = 5 * 60000;
   var steps = Math.floor((24 * 3600000) / stepMs);
-  var prevT = dayStart, prevAlt = altGetter(computeGeometry(dayStart, latDeg, lonDeg));
+  var prevT = dayStart, prevAlt = altGetter(computeGeometry(dayStart, latDeg, lonDeg)) - h;
   var rise = null, set = null;
 
   for (var i = 1; i <= steps; i++) {
     var t = new Date(dayStart.getTime() + i * stepMs);
-    var alt = altGetter(computeGeometry(t, latDeg, lonDeg));
+    var alt = altGetter(computeGeometry(t, latDeg, lonDeg)) - h;
 
     if (prevAlt < 0 && alt >= 0 && !rise) {
       var fracR = -prevAlt / (alt - prevAlt);

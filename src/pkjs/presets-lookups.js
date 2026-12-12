@@ -884,6 +884,15 @@ CORNER_CATEGORIES.filter(function (c) { return c.id === 'utilities'; })[0].items
   { id: 247, label: 'Bluetooth + Quiet Time + Hourly chimes icons (odd states only)', preview: '(bt!)(quiet!)(bell!)', oddOf: 245 }
 );
 
+// Long predefined complications (phone-compiled sequences, see config/primitive-decompose.js).
+CORNER_CATEGORIES.filter(function (c) { return c.id === 'wide'; })[0].items.push(
+  { id: 250, label: 'Heart rate + steps + calories (icons and values)', preview: '(heart) 72 (steps) 5234 (flame) 1840' },
+  { id: 251, label: 'Steps + calories (icons and values)', preview: '(steps) 5234 (flame) 1840' },
+  { id: 252, label: 'Weather now + high and low', preview: '(sun) 21 (H24 L12)' },
+  { id: 253, label: 'Battery + phone battery + Bluetooth + Quiet Time + Hourly chimes', preview: '(batt) 68% (phone) 74% (bt) (quiet) (bell)' },
+  { id: 254, label: 'Battery + phone battery + Bluetooth + Quiet Time', preview: '(batt) 68% (phone) 74% (bt) (quiet)' }
+);
+
 // Order of the "Content" dropdown: groups, each with its small heading, in the order shown. Items missing from a
 // list keep their relative order after the listed ones (under the last group), so a new item can never vanish.
 var CONTENT_GROUPS = {
@@ -931,10 +940,10 @@ var CONTENT_GROUPS = {
     ['Sky events', [80, 83, 84]]
   ],
   wide: [
-    ['Health', [100, 101, 104]],
+    ['Health', [100, 250, 251, 101, 104]],
     ['Date & sun', [105, 106]],
-    ['Weather', [96, 97]],
-    ['Status', [118]]
+    ['Weather', [252, 96, 97]],
+    ['Status', [118, 253, 254]]
   ],
   phone: [
     ['Phone', [226, 227]],
@@ -1595,7 +1604,7 @@ var HAND_PRESETS_LEGACY = {
 // options that are only the bell are dropped; the combined status icons lose the bell (the ones that would then
 // duplicate an existing Battery + Bluetooth + Quiet Time option are dropped, the others are renamed).
 if (!platform.speaker) {
-  var DROP_NO_SPEAKER = [240, 241, 244, 246];
+  var DROP_NO_SPEAKER = [240, 241, 244, 246, 253];
   CORNER_CATEGORIES.forEach(function (cat) {
     cat.items = cat.items.filter(function (it) { return DROP_NO_SPEAKER.indexOf(it.id) < 0; });
     cat.items.forEach(function (it) {
@@ -1609,7 +1618,7 @@ if (!platform.speaker) {
 // not offered there (and the watch build has no code for them).
 if (platform.round) {
   CORNER_CATEGORIES.forEach(function (cat) {
-    cat.items = cat.items.filter(function (it) { return it.id !== 1 && it.id !== 100; });
+    cat.items = cat.items.filter(function (it) { return it.id !== 1 && it.id !== 100 && it.id !== 250; });
   });
 }
 

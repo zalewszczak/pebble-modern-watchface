@@ -70,6 +70,31 @@ function dewPoint(tempC, rh) {
 
 function clampPct(v) { return Math.max(0, Math.min(100, Math.round(v))); }
 
+// The plugin's sunrise / sunset of today and of tomorrow (local calendar days), from its daily series and, failing
+// that, from the plain "next sunrise / sunset" properties. null when it gave none of them.
+function localDayStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0).getTime(); }
+function sunTimes(dRise, dSet, w, nowDate) {
+  var day0 = localDayStart(nowDate), day1 = localDayStart(new Date(day0 + 36 * HOUR)), day2 = localDayStart(new Date(day1 + 36 * HOUR));
+  var out = { todayRise: null, todaySet: null, tomorrowRise: null };
+  function scan(series, fn) {
+    if (!series) return;
+    for (var i = 0; i < series.values.length; i++) {
+      var ms = pd.msOf(pd.valueAt(series, series.startMs + i * series.stepMs, 'num'));
+      if (ms !== null) fn(ms);
+    }
+  }
+  function place(ms, kind) {
+    if (ms >= day0 && ms < day1) { if (kind === 'rise') out.todayRise = out.todayRise || new Date(ms); else out.todaySet = out.todaySet || new Date(ms); }
+    else if (ms >= day1 && ms < day2 && kind === 'rise') out.tomorrowRise = out.tomorrowRise || new Date(ms);
+  }
+  scan(dRise, function (ms) { place(ms, 'rise'); });
+  scan(dSet, function (ms) { place(ms, 'set'); });
+  var r = pd.timestampMs(w.sunrise), s = pd.timestampMs(w.sunset);
+  if (r !== null) place(r, 'rise');
+  if (s !== null) place(s, 'set');
+  return (out.todayRise || out.todaySet || out.tomorrowRise) ? out : null;
+}
+
 // Everything the watch needs from the plugin answers. w = weather plugin properties, x = extras properties or null.
 function buildSnapshot(w, x, nowDate) {
   var snap = emptySnapshot();
@@ -106,6 +131,7 @@ function buildSnapshot(w, x, nowDate) {
   if (set === null && dSet) set = pd.msOf(pd.valueAt(dSet, nowMs, 'num'));
   snap.sunrise = rise === null ? null : new Date(rise);
   snap.sunset = set === null ? null : new Date(set);
+  snap.sunTimes = sunTimes(dRise, dSet, w, nowDate);
 
   var nowCode = pd.textOf(w.condition_code).trim().toLowerCase();
   var info = CODE_INFO[nowCode];
@@ -141,7 +167,8 @@ function buildSnapshot(w, x, nowDate) {
   snap.dewPointC = dp !== null ? dp : dewPoint(temp, snap.humidityPct);
   snap.pressureHpa = x ? pd.numberOf(x.pressure, false) : null;
   var trend = x ? pd.numberOf(x.pressure_trend, false) : null;
-  snap.pressureTrend = trend === null ? 0 : trend;
+  // the plugin reports hPa change over 3 h; the watch wants 0 flat, 1 rising, 2 falling
+  snap.pressureTrend = trend === null ? 0 : (pd.unitOf(x.pressure_trend) ? (trend > 1 ? 1 : (trend < -1 ? 2 : 0)) : trend);
 
   // +1..+6 h in slots 0-5, +7..+12 h in slots 9-14, +1..+3 days in slots 6-8
   for (var fh = 0; fh < 12; fh++) {
