@@ -33,6 +33,7 @@ void primitive_renderer_draw_feature(GContext *ctx, int16_t box_x, int16_t box_y
   if (!feature || feature->count == 0) return;
   uint8_t effective_outline_style = (slot && slot->allow_outline) ? outline_style : 0;
   startup_flip_set_slot(slot && slot->shake_only);
+  feature_icons_set_zoom(slot && slot->big_icons);
 
   // Draw text outlines before drawing text content (icons split their own outline from their fill, see
   // feature_draw_phase(): in the OUTLINE phase only outlines are drawn, in the FILL phase only fills).
@@ -43,8 +44,10 @@ void primitive_renderer_draw_feature(GContext *ctx, int16_t box_x, int16_t box_y
     const char *text = (p->kind == PRIMITIVE_KIND_TEXT || p->kind == PRIMITIVE_KIND_PUNCT) ? p->text : spacer_glyph(p->kind);
     char flip[24];
     if (p->kind == PRIMITIVE_KIND_TEXT || p->kind == PRIMITIVE_KIND_PUNCT) {
-      text = startup_flip_text(text, flip, sizeof(flip), (uint8_t)(box_y + i));
-      if (!text) continue;
+      if (!p->aux_flag) {   // aux_flag of a text = scrolling ticker text: never flipped
+        text = startup_flip_text(text, flip, sizeof(flip), (uint8_t)(box_y + i));
+        if (!text) continue;
+      }
     }
     GRect box = text_box_for(p, box_x, box_y, row_height, font_h, font_offset);
     feature_render_draw_text_outline_only(ctx, text, font, box, GTextOverflowModeTrailingEllipsis,
@@ -65,8 +68,10 @@ void primitive_renderer_draw_feature(GContext *ctx, int16_t box_x, int16_t box_y
     const char *text = (p->kind == PRIMITIVE_KIND_TEXT || p->kind == PRIMITIVE_KIND_PUNCT) ? p->text : spacer_glyph(p->kind);
     char flip[24];
     if (p->kind == PRIMITIVE_KIND_TEXT || p->kind == PRIMITIVE_KIND_PUNCT) {
-      text = startup_flip_text(text, flip, sizeof(flip), (uint8_t)(box_y + i));
-      if (!text) continue;
+      if (!p->aux_flag) {   // aux_flag of a text = scrolling ticker text: never flipped
+        text = startup_flip_text(text, flip, sizeof(flip), (uint8_t)(box_y + i));
+        if (!text) continue;
+      }
     }
     GRect box = text_box_for(p, box_x, box_y, row_height, font_h, font_offset);
     feature_render_draw_text_content_only(ctx, text, font, box, GTextOverflowModeTrailingEllipsis,

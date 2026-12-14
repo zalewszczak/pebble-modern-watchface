@@ -510,9 +510,32 @@ function shakeOnlyMaskCode() {
   return mask;
 }
 
+var BIG_ICON_SETTINGS = [
+  'CONFIG_UPPER_MIDDLE_LINE1_BIG_ICON',
+  'CONFIG_UPPER_MIDDLE_LINE2_BIG_ICON',
+  'CONFIG_BOTTOM_MIDDLE_LINE1_BIG_ICON',
+  'CONFIG_BOTTOM_MIDDLE_LINE2_BIG_ICON',
+  'CONFIG_MIDDLE_LEFT_LINE1_BIG_ICON',
+  'CONFIG_MIDDLE_LEFT_LINE2_BIG_ICON',
+  'CONFIG_MIDDLE_RIGHT_LINE1_BIG_ICON',
+  'CONFIG_MIDDLE_RIGHT_LINE2_BIG_ICON',
+  'CONFIG_CORNER_TL_BIG_ICON',
+  'CONFIG_CORNER_TR_BIG_ICON',
+  'CONFIG_CORNER_BL_BIG_ICON',
+  'CONFIG_CORNER_BR_BIG_ICON',
+];
+function bigIconMaskCode() {
+  var mask = 0;
+  for (var i = 0; i < BIG_ICON_SETTINGS.length; i++) {
+    if (getSetting(BIG_ICON_SETTINGS[i], '0') === '1') mask |= (1 << i);
+  }
+  return mask;
+}
+
 module.exports = {
   indexMarginsBytes: indexMarginsBytes,
   shakeOnlyMaskCode: shakeOnlyMaskCode,
+  bigIconMaskCode: bigIconMaskCode,
   edgeCustomPrimsStrings: edgeCustomPrimsStrings,
   EDGE_CUSTOM_PRIMS_SLOTS: EDGE_CUSTOM_PRIMS_SLOTS,
   clampFontId: clampFontId,

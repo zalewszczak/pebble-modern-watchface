@@ -32,6 +32,11 @@ void primitive_layout_compute(PrimitiveFeature *feature, const FeatureSlot *slot
         // reserved no room at all, which left it 4 px right of centre; now it owns its whole width.
         p->width = advance[i] = PL_LOGO_W;
       }
+      if (slot->big_icons && advance[i] > 5 && p->icon_kind != ICON_KIND_PEBBLE_LOGO) {
+        // Icons drawn 2x: the art is twice as wide, the 5 px gap after it stays.
+        advance[i] = (int16_t)(2 * advance[i] - 5);
+        p->width = (int16_t)(2 * p->width);
+      }
     } else if ((p->kind == PRIMITIVE_KIND_TEXT || p->kind == PRIMITIVE_KIND_PUNCT) && p->text[0] == '\0') {
       // Empty text (e.g. the AM/PM part of a world clock in 24 h style) takes no room at all.
       p->width = 0;

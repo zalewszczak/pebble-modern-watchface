@@ -151,17 +151,29 @@ function buildCurrent() {
     shadowAngle: getSetting('CONFIG_SHADOW_ANGLE', '120'),
     bigAnalogMarkerStyle: getSetting('CONFIG_BIG_ANALOG_MARKER_STYLE', '3'),
     upperMiddleLine1Shake: getSetting('CONFIG_UPPER_MIDDLE_LINE1_SHAKE', '0'),
+    upperMiddleLine1BigIcon: getSetting('CONFIG_UPPER_MIDDLE_LINE1_BIG_ICON', '0'),
     upperMiddleLine2Shake: getSetting('CONFIG_UPPER_MIDDLE_LINE2_SHAKE', '0'),
+    upperMiddleLine2BigIcon: getSetting('CONFIG_UPPER_MIDDLE_LINE2_BIG_ICON', '0'),
     bottomMiddleLine1Shake: getSetting('CONFIG_BOTTOM_MIDDLE_LINE1_SHAKE', '0'),
+    bottomMiddleLine1BigIcon: getSetting('CONFIG_BOTTOM_MIDDLE_LINE1_BIG_ICON', '0'),
     bottomMiddleLine2Shake: getSetting('CONFIG_BOTTOM_MIDDLE_LINE2_SHAKE', '0'),
+    bottomMiddleLine2BigIcon: getSetting('CONFIG_BOTTOM_MIDDLE_LINE2_BIG_ICON', '0'),
     middleLeftLine1Shake: getSetting('CONFIG_MIDDLE_LEFT_LINE1_SHAKE', '0'),
+    middleLeftLine1BigIcon: getSetting('CONFIG_MIDDLE_LEFT_LINE1_BIG_ICON', '0'),
     middleLeftLine2Shake: getSetting('CONFIG_MIDDLE_LEFT_LINE2_SHAKE', '0'),
+    middleLeftLine2BigIcon: getSetting('CONFIG_MIDDLE_LEFT_LINE2_BIG_ICON', '0'),
     middleRightLine1Shake: getSetting('CONFIG_MIDDLE_RIGHT_LINE1_SHAKE', '0'),
+    middleRightLine1BigIcon: getSetting('CONFIG_MIDDLE_RIGHT_LINE1_BIG_ICON', '0'),
     middleRightLine2Shake: getSetting('CONFIG_MIDDLE_RIGHT_LINE2_SHAKE', '0'),
+    middleRightLine2BigIcon: getSetting('CONFIG_MIDDLE_RIGHT_LINE2_BIG_ICON', '0'),
     cornerTLShake: getSetting('CONFIG_CORNER_TL_SHAKE', '0'),
+    cornerTLBigIcon: getSetting('CONFIG_CORNER_TL_BIG_ICON', '0'),
     cornerTRShake: getSetting('CONFIG_CORNER_TR_SHAKE', '0'),
+    cornerTRBigIcon: getSetting('CONFIG_CORNER_TR_BIG_ICON', '0'),
     cornerBLShake: getSetting('CONFIG_CORNER_BL_SHAKE', '0'),
+    cornerBLBigIcon: getSetting('CONFIG_CORNER_BL_BIG_ICON', '0'),
     cornerBRShake: getSetting('CONFIG_CORNER_BR_SHAKE', '0'),
+    cornerBRBigIcon: getSetting('CONFIG_CORNER_BR_BIG_ICON', '0'),
     useCustomBg: !platform.bw && getSetting('CONFIG_USE_CUSTOM_BG', 'false') === 'true', // no picture backgrounds on B&W
     bgSource: getSetting('CONFIG_BG_SOURCE', 'p:1'),
     useWeatherBg: !platform.bw && getSetting('CONFIG_USE_WEATHER_BG', 'false') === 'true',
@@ -460,17 +472,29 @@ function applySettingsObject(settings) {
   setSetting('CONFIG_SHADOW_ANGLE', settings.CONFIG_SHADOW_ANGLE || '120');
   setSetting('CONFIG_BIG_ANALOG_MARKER_STYLE', settings.CONFIG_BIG_ANALOG_MARKER_STYLE || '3');
   setSetting('CONFIG_UPPER_MIDDLE_LINE1_SHAKE', settings.CONFIG_UPPER_MIDDLE_LINE1_SHAKE === '1' ? '1' : '0');
+  setSetting('CONFIG_UPPER_MIDDLE_LINE1_BIG_ICON', settings.CONFIG_UPPER_MIDDLE_LINE1_BIG_ICON === '1' ? '1' : '0');
   setSetting('CONFIG_UPPER_MIDDLE_LINE2_SHAKE', settings.CONFIG_UPPER_MIDDLE_LINE2_SHAKE === '1' ? '1' : '0');
+  setSetting('CONFIG_UPPER_MIDDLE_LINE2_BIG_ICON', settings.CONFIG_UPPER_MIDDLE_LINE2_BIG_ICON === '1' ? '1' : '0');
   setSetting('CONFIG_BOTTOM_MIDDLE_LINE1_SHAKE', settings.CONFIG_BOTTOM_MIDDLE_LINE1_SHAKE === '1' ? '1' : '0');
+  setSetting('CONFIG_BOTTOM_MIDDLE_LINE1_BIG_ICON', settings.CONFIG_BOTTOM_MIDDLE_LINE1_BIG_ICON === '1' ? '1' : '0');
   setSetting('CONFIG_BOTTOM_MIDDLE_LINE2_SHAKE', settings.CONFIG_BOTTOM_MIDDLE_LINE2_SHAKE === '1' ? '1' : '0');
+  setSetting('CONFIG_BOTTOM_MIDDLE_LINE2_BIG_ICON', settings.CONFIG_BOTTOM_MIDDLE_LINE2_BIG_ICON === '1' ? '1' : '0');
   setSetting('CONFIG_MIDDLE_LEFT_LINE1_SHAKE', settings.CONFIG_MIDDLE_LEFT_LINE1_SHAKE === '1' ? '1' : '0');
+  setSetting('CONFIG_MIDDLE_LEFT_LINE1_BIG_ICON', settings.CONFIG_MIDDLE_LEFT_LINE1_BIG_ICON === '1' ? '1' : '0');
   setSetting('CONFIG_MIDDLE_LEFT_LINE2_SHAKE', settings.CONFIG_MIDDLE_LEFT_LINE2_SHAKE === '1' ? '1' : '0');
+  setSetting('CONFIG_MIDDLE_LEFT_LINE2_BIG_ICON', settings.CONFIG_MIDDLE_LEFT_LINE2_BIG_ICON === '1' ? '1' : '0');
   setSetting('CONFIG_MIDDLE_RIGHT_LINE1_SHAKE', settings.CONFIG_MIDDLE_RIGHT_LINE1_SHAKE === '1' ? '1' : '0');
+  setSetting('CONFIG_MIDDLE_RIGHT_LINE1_BIG_ICON', settings.CONFIG_MIDDLE_RIGHT_LINE1_BIG_ICON === '1' ? '1' : '0');
   setSetting('CONFIG_MIDDLE_RIGHT_LINE2_SHAKE', settings.CONFIG_MIDDLE_RIGHT_LINE2_SHAKE === '1' ? '1' : '0');
+  setSetting('CONFIG_MIDDLE_RIGHT_LINE2_BIG_ICON', settings.CONFIG_MIDDLE_RIGHT_LINE2_BIG_ICON === '1' ? '1' : '0');
   setSetting('CONFIG_CORNER_TL_SHAKE', settings.CONFIG_CORNER_TL_SHAKE === '1' ? '1' : '0');
+  setSetting('CONFIG_CORNER_TL_BIG_ICON', settings.CONFIG_CORNER_TL_BIG_ICON === '1' ? '1' : '0');
   setSetting('CONFIG_CORNER_TR_SHAKE', settings.CONFIG_CORNER_TR_SHAKE === '1' ? '1' : '0');
+  setSetting('CONFIG_CORNER_TR_BIG_ICON', settings.CONFIG_CORNER_TR_BIG_ICON === '1' ? '1' : '0');
   setSetting('CONFIG_CORNER_BL_SHAKE', settings.CONFIG_CORNER_BL_SHAKE === '1' ? '1' : '0');
+  setSetting('CONFIG_CORNER_BL_BIG_ICON', settings.CONFIG_CORNER_BL_BIG_ICON === '1' ? '1' : '0');
   setSetting('CONFIG_CORNER_BR_SHAKE', settings.CONFIG_CORNER_BR_SHAKE === '1' ? '1' : '0');
+  setSetting('CONFIG_CORNER_BR_BIG_ICON', settings.CONFIG_CORNER_BR_BIG_ICON === '1' ? '1' : '0');
   setSetting('CONFIG_USE_CUSTOM_BG', (settings.CONFIG_USE_CUSTOM_BG && !platform.bw) ? 'true' : 'false');
   setSetting('CONFIG_BG_SOURCE', settings.CONFIG_BG_SOURCE || 'p:1');
   setSetting('CONFIG_USE_WEATHER_BG', (settings.CONFIG_USE_WEATHER_BG && !platform.bw) ? 'true' : 'false'); // no weather backgrounds on B&W

@@ -121,6 +121,20 @@ void feature_vector_icons_flame(GContext *ctx, GPoint top_left, GColor color) {
   gpath_destroy(path);
 }
 
+void feature_vector_icons_temp_arrow(GContext *ctx, GPoint top_left, GColor color, bool high) {
+  graphics_context_set_fill_color(ctx, color);
+  int x = top_left.x, y = top_left.y;
+  graphics_fill_rect(ctx, GRect(x, y + (high ? 1 : 13), 12, 2), 0, GCornerNone);   // the right-angle line
+  static const int8_t up[7][2] = { {5, 4}, {11, 9}, {7, 9}, {7, 14}, {5, 14}, {5, 9}, {0, 9} };
+  GPoint pts[7];
+  for (int i = 0; i < 7; i++) pts[i] = GPoint(x + up[i][0], y + (high ? up[i][1] : 15 - up[i][1]));
+  GPathInfo info = { .num_points = 7, .points = pts };
+  GPath *path = gpath_create(&info);
+  if (!path) return;
+  gpath_draw_filled(ctx, path);
+  gpath_destroy(path);
+}
+
 void feature_vector_icons_calendar(GContext *ctx, GPoint top_left, GColor color) {
   graphics_context_set_fill_color(ctx, color);
   graphics_context_set_stroke_color(ctx, color);

@@ -84,6 +84,8 @@ static void resolve_phone_slot(PrimitiveResolved *out, const WatchData *data, ui
       len = TEXT_TICKER_WINDOW;
     }
 #endif
+    // Scrolling text is never scrambled by the flip animations (startup / shake): it is already moving.
+    out->aux_flag = (s[0] & PHONE_SLOT_TICKER) != 0;
     if (len > sizeof(out->text) - 1) len = sizeof(out->text) - 1;
     out->kind = (s[0] & PHONE_SLOT_PUNCT) ? PRIMITIVE_KIND_PUNCT : PRIMITIVE_KIND_TEXT;
     memcpy(out->text, txt, len);

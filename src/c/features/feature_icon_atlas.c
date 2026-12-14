@@ -197,6 +197,41 @@ void icon_slide_apply(GContext *ctx, GRect r, uint8_t *bg, int16_t left) {
   }
   free(bg);
 }
+
+void icon_zoom_apply(GContext *ctx, GRect r, uint8_t *bg, int16_t anchor_x) {
+  size_t n = (size_t)r.size.w * r.size.h;
+  uint8_t *pix = malloc(n * 2);   // the icon's pixels, then a 0/1 flag for "the icon drew this pixel"
+  GBitmap *fb = pix ? graphics_capture_frame_buffer(ctx) : NULL;
+  if (fb) {
+    uint8_t *has = pix + n;
+    int16_t ox = s_origin.x + r.origin.x, oy = s_origin.y + r.origin.y;
+    for (int16_t y = 0; y < r.size.h; y++) {
+      for (int16_t x = 0; x < r.size.w; x++) {
+        uint8_t *p = fb_px(fb, ox + x, oy + y);
+        size_t k = (size_t)y * r.size.w + x;
+        has[k] = (p && *p != bg[k]) ? 1 : 0;
+        pix[k] = p ? *p : 0;
+        if (p) *p = bg[k];   // back to the background, the large copy is drawn over it
+      }
+    }
+    int16_t ax = s_origin.x + anchor_x, cy = oy + r.size.h / 2;
+    for (int16_t y = 0; y < r.size.h; y++) {
+      for (int16_t x = 0; x < r.size.w; x++) {
+        size_t k = (size_t)y * r.size.w + x;
+        if (!has[k]) continue;
+        for (int16_t dy = 0; dy < 2; dy++) {
+          for (int16_t dx = 0; dx < 2; dx++) {
+            uint8_t *d = fb_px(fb, ax + 2 * (ox + x - ax) + dx, cy + 2 * (y - r.size.h / 2) + dy);
+            if (d) *d = pix[k];
+          }
+        }
+      }
+    }
+    graphics_release_frame_buffer(ctx, fb);
+  }
+  free(pix);
+  free(bg);
+}
 #endif
 
 static void slide_frame(void *context) {

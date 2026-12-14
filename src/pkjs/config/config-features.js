@@ -4,8 +4,11 @@ var CORNER_CATEGORIES = presetsLookups.CORNER_CATEGORIES;
 var esc = require('./config-template').esc;
 
 var CORNER_CONTENT_OPTIONS = [];
+var SEEN_CONTENT = {};
 CORNER_CATEGORIES.forEach(function (cat) {
   cat.items.forEach(function (item) {
+    if (SEEN_CONTENT[item.id]) return;   // the Long category repeats items of other categories
+    SEEN_CONTENT[item.id] = true;
     CORNER_CONTENT_OPTIONS.push({ id: item.id, label: item.label });
   });
 });

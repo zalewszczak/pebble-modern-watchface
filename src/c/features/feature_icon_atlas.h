@@ -37,6 +37,9 @@ void icon_atlas_deinit(void);
 //   if (bg) icon_slide_apply(ctx, r, bg, left);        // move what the icon drew up from below; frees bg
 int16_t icon_atlas_blank_left(IconAnim *anim);
 uint8_t *icon_slide_capture(GContext *ctx, GRect r);
+// Large icons: restores the background captured in `bg` and redraws the icon's pixels (those that differ from it) twice as large,
+// growing from `anchor_x` to the right and from the middle of the rows of `r` up and down. Frees `bg`.
+void icon_zoom_apply(GContext *ctx, GRect r, uint8_t *bg, int16_t anchor_x);
 void icon_slide_apply(GContext *ctx, GRect r, uint8_t *bg, int16_t left);
 #endif
 

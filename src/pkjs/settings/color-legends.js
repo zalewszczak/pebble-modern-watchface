@@ -69,7 +69,7 @@ var DEFS = [
   { ids: BELL_IDS, title: 'Hourly chimes', segs: [['#ffffff', 'On'], ['#ff0000', 'Muted']] },
   { ids: [38], title: 'Altitude', grad: grad(whiteTurq, 8), labels: [[0, '0 m'], [1, '4000 m+']] },
   // ---- weather ----
-  { ids: [73, 77, 74, 75, 4, 32, 76].concat(FORECAST_IDS), title: 'Temperature', grad: grad(seven, 12), labels: [[0, '-10 °C'], [0.5, '15 °C'], [1, '40 °C+']] },
+  { ids: [73, 77, 74, 75, 4, 32, 76, 115, 116].concat(FORECAST_IDS), title: 'Temperature', grad: grad(seven, 12), labels: [[0, '-10 °C'], [0.5, '15 °C'], [1, '40 °C+']] },
   { ids: [5, 31, 32, 76].concat(FORECAST_IDS), title: 'Weather type', segs: [['#ffffaa', 'Sunny'], ['#aaaaaa', 'Cloud, fog'], ['#55ffff', 'Rain'], ['#aaaaff', 'Snow'], ['#ff0000', 'Storm']] },
   { ids: [7, 8, 242, 243, 248, 249], title: 'Chance / humidity', grad: grad(whiteTurq, 8), labels: [[0, '0%'], [1, '100%']] },
   { ids: [6, 107], title: 'UV index', grad: grad(seven, 12), labels: [[0, '1'], [0.5, '7'], [1, '13+']] },

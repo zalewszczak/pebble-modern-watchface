@@ -17,6 +17,8 @@ void feature_icons_set_bt_flash_hidden(bool hidden);
 void feature_icons_set_media_art(const uint8_t *pixels);
 
 int16_t feature_icons_plus_gap_width(int icon_kind);
+// Draw the icons that follow twice as large (a per-slot option); the renderer sets it before each slot and clears it after.
+void feature_icons_set_zoom(bool on);
 
 void feature_icons_draw_render_icon(GContext *ctx,
                                     uint8_t icon_kind,

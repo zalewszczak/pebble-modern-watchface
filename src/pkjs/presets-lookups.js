@@ -893,6 +893,48 @@ CORNER_CATEGORIES.filter(function (c) { return c.id === 'wide'; })[0].items.push
   { id: 254, label: 'Battery + phone battery + Bluetooth + Quiet Time', preview: '(batt) 68% (phone) 74% (bt) (quiet)' }
 );
 
+// New in round 5: long date, daily high / low with arrow icons, icon-only long status rows.
+CORNER_CATEGORIES.filter(function (c) { return c.id === 'date'; })[0].items.push(
+  { id: 114, label: 'Long date (Mon 23 Sep)', preview: 'Mon 23 Sep' }
+);
+CORNER_CATEGORIES.filter(function (c) { return c.id === 'weather'; })[0].items.push(
+  { id: 115, label: 'Daily high (arrow icon + temp)', preview: '(hi) 24' },
+  { id: 116, label: 'Daily low (arrow icon + temp)', preview: '(lo) 12' }
+);
+CORNER_CATEGORIES.filter(function (c) { return c.id === 'wide'; })[0].items.push(
+  { id: 117, label: 'Battery + phone battery + Bluetooth + Quiet Time + Hourly chimes (icons only)', preview: '(batt) (phone) (bt) (quiet) (bell)' },
+  { id: 119, label: 'Battery + phone battery + Bluetooth + Quiet Time (icons only)', preview: '(batt) (phone) (bt) (quiet)' }
+);
+
+// The Long ("wide") category lists every long complication again; each of them also sits in its own category
+// (Utilities, Health, Date, Weather), so it can be found either way. The items are copies, so a category can group
+// and filter them on its own.
+(function () {
+  function cat(id) { return CORNER_CATEGORIES.filter(function (c) { return c.id === id; })[0]; }
+  function find(id) {
+    for (var i = 0; i < CORNER_CATEGORIES.length; i++) {
+      for (var j = 0; j < CORNER_CATEGORIES[i].items.length; j++) if (CORNER_CATEGORIES[i].items[j].id === id) return CORNER_CATEGORIES[i].items[j];
+    }
+    return null;
+  }
+  function copy(item) { var o = {}; Object.keys(item).forEach(function (k) { o[k] = item[k]; }); return o; }
+  var wide = cat('wide'), own = { health: [100, 250, 251, 101, 104], date: [105, 106], weather: [252, 96, 97], utilities: [118, 253, 254, 117, 119] };
+  // 1. the long items that only lived in "wide" are also offered in their own category
+  Object.keys(own).forEach(function (k) {
+    own[k].forEach(function (id) {
+      var it = null;
+      wide.items.forEach(function (w) { if (w.id === id) it = w; });
+      if (it && !cat(k).items.some(function (x) { return x.id === id; })) cat(k).items.push(copy(it));
+    });
+  });
+  // 2. long items that already live elsewhere are listed in "wide" too: Battery % + Quiet Time + Bluetooth, Bluetooth
+  //    connection, the rain and precipitation outlooks
+  [113, 20, 242, 243, 248, 249].forEach(function (id) {
+    var it = find(id);
+    if (it && !wide.items.some(function (x) { return x.id === id; })) wide.items.push(copy(it));
+  });
+})();
+
 // Order of the "Content" dropdown: groups, each with its small heading, in the order shown. Items missing from a
 // list keep their relative order after the listed ones (under the last group), so a new item can never vanish.
 var CONTENT_GROUPS = {
@@ -901,6 +943,7 @@ var CONTENT_GROUPS = {
     ['Bluetooth', [20, 78]],
     ['Quiet Time', [108, 109]],
     ['Combined status', [102, 103, 112, 244, 245, 113]],
+    ['Long status', [118, 253, 117, 254, 119]],
     ['Location & sensors', [13, 38, 85]]
   ],
   health: [
@@ -909,6 +952,7 @@ var CONTENT_GROUPS = {
   ],
   date: [
     ['Day & weekday', [12, 22, 23, 24]],
+    ['Long dates', [114, 105, 106]],
     ['Month', [21, 25, 26]],
     ['Numeric dates', [27, 28, 29, 30, 98, 99]],
     ['Week', [19]]
@@ -927,7 +971,7 @@ var CONTENT_GROUPS = {
   ],
   weather: [
     ['Now', [5, 73, 77, 31, 32, 76]],
-    ['Today', [4, 74, 75, 7, 6, 107]],
+    ['Today', [4, 74, 75, 115, 116, 7, 6, 107]],
     ['Atmosphere', [8, 37, 34, 9, 35, 14, 15, 36]],
     ['Forecast: next hours', [87, 88, 89, 90, 91, 92]],
     ['Forecast: next days', [93, 94, 95]],
@@ -943,7 +987,8 @@ var CONTENT_GROUPS = {
     ['Health', [100, 250, 251, 101, 104]],
     ['Date & sun', [105, 106]],
     ['Weather', [252, 96, 97]],
-    ['Status', [118, 253, 254]]
+    ['Status', [118, 253, 117, 254, 119, 113, 20]],
+    ['Outlooks', [242, 243, 248, 249]]
   ],
   phone: [
     ['Phone', [226, 227]],
@@ -1604,7 +1649,7 @@ var HAND_PRESETS_LEGACY = {
 // options that are only the bell are dropped; the combined status icons lose the bell (the ones that would then
 // duplicate an existing Battery + Bluetooth + Quiet Time option are dropped, the others are renamed).
 if (!platform.speaker) {
-  var DROP_NO_SPEAKER = [240, 241, 244, 246, 253];
+  var DROP_NO_SPEAKER = [240, 241, 244, 246, 253, 117];
   CORNER_CATEGORIES.forEach(function (cat) {
     cat.items = cat.items.filter(function (it) { return DROP_NO_SPEAKER.indexOf(it.id) < 0; });
     cat.items.forEach(function (it) {

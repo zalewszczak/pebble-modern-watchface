@@ -632,6 +632,8 @@ configChangelog.css() +
 '  .section-legend-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; }' +
 '  .section-legend-title { font-size: 15px; font-weight: 700; line-height: 1.15; }' +
 '  .section-legend-sub { font-size: 11.2px; line-height: 1.25; color: var(--text-faint); margin-top: 1px; min-width: 0; white-space: nowrap; overflow: hidden; position: relative; }' +
+'  .anim-group { border: 1px solid var(--border); border-radius: 8px; padding: 2px 10px 8px; margin: 12px 0 0; background: var(--card-bg); }' +
+'  .anim-group-title { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin: 8px 0 2px; color: var(--text-strong); }' +
 '  .subsection-legend { cursor: pointer; display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; margin: 12px 0 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--btn-bg); user-select: none; color: var(--text-strong); }' +
 '  .subsection-legend-preview { width: 34px; height: 34px; border-radius: 6px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--card-bg); border: 1px solid var(--border-light); }' +
 '  .subsection-legend-preview img { max-width: 100%; max-height: 100%; display: block; }' +
@@ -807,6 +809,12 @@ configChangelog.modalHtml() +
 '      <input type="checkbox" id="slotEditShake">' +
 '      <label for="slotEditShake" style="margin:0;">Show only when the watch is shaken</label>' +
 '    </div>' +
+'    <div class="checkbox-row" style="margin-top:8px;">' +
+'      <input type="checkbox" id="slotEditBigIcon" onchange="renderSlotEditPreview()">' +
+'      <label for="slotEditBigIcon" style="margin:0;">Large icons (2&times;)</label>' +
+'      <button type="button" class="help-btn" onclick="toggleHelp(\'help-slotEditBigIcon\')">?</button>' +
+'    </div>' +
+'    <div class="help" id="help-slotEditBigIcon" style="display:none;">Draws every icon of this complication twice as large, the bitmap icons and the drawn ones alike. The text moves aside to make room, but a large icon is taller than a row, so it can overlap complications next to or above and below it.</div>' +
 '    <div class="checkbox-row" id="slotEditOddRow" style="margin-top:8px; display:none;">' +
 '      <input type="checkbox" id="slotEditOdd" onchange="renderSlotEditPreview()">' +
 '      <label for="slotEditOdd" style="margin:0;">Show only in odd state</label>' +
@@ -1164,50 +1172,62 @@ configPluginStyles.warningBoxHtml() +
 '      <input type="hidden" id="cornerTLColor" value="' + esc(current.cornerTLColor || '0') + '">' +
 '      <input type="hidden" id="cornerTLCustomPrims" value="' + esc(current.cornerTLCustomPrims || '') + '">' +
 '      <input type="hidden" id="cornerTLShake" value="' + (current.cornerTLShake === '1' ? '1' : '0') + '">' +
+'      <input type="hidden" id="cornerTLBigIcon" value="' + (current.cornerTLBigIcon === '1' ? '1' : '0') + '">' +
 '      <select id="cornerTR">' + cornerContentOptionsHtml(current.cornerTR) + '</select>' +
 '      <input type="hidden" id="cornerTRColor" value="' + esc(current.cornerTRColor || '0') + '">' +
 '      <input type="hidden" id="cornerTRCustomPrims" value="' + esc(current.cornerTRCustomPrims || '') + '">' +
 '      <input type="hidden" id="cornerTRShake" value="' + (current.cornerTRShake === '1' ? '1' : '0') + '">' +
+'      <input type="hidden" id="cornerTRBigIcon" value="' + (current.cornerTRBigIcon === '1' ? '1' : '0') + '">' +
 '      <select id="cornerBL">' + cornerContentOptionsHtml(current.cornerBL) + '</select>' +
 '      <input type="hidden" id="cornerBLColor" value="' + esc(current.cornerBLColor || '0') + '">' +
 '      <input type="hidden" id="cornerBLCustomPrims" value="' + esc(current.cornerBLCustomPrims || '') + '">' +
 '      <input type="hidden" id="cornerBLShake" value="' + (current.cornerBLShake === '1' ? '1' : '0') + '">' +
+'      <input type="hidden" id="cornerBLBigIcon" value="' + (current.cornerBLBigIcon === '1' ? '1' : '0') + '">' +
 '      <select id="cornerBR">' + cornerContentOptionsHtml(current.cornerBR) + '</select>' +
 '      <input type="hidden" id="cornerBRColor" value="' + esc(current.cornerBRColor || '0') + '">' +
 '      <input type="hidden" id="cornerBRCustomPrims" value="' + esc(current.cornerBRCustomPrims || '') + '">' +
 '      <input type="hidden" id="cornerBRShake" value="' + (current.cornerBRShake === '1' ? '1' : '0') + '">' +
+'      <input type="hidden" id="cornerBRBigIcon" value="' + (current.cornerBRBigIcon === '1' ? '1' : '0') + '">' +
 '      <select id="upperMiddleLine1Content">' + cornerContentOptionsHtml(current.upperMiddleLine1ContentAnalog) + '</select>' +
 '      <input type="hidden" id="upperMiddleLine1Color" value="' + esc(current.upperMiddleLine1ColorAnalog || '0') + '">' +
 '      <input type="hidden" id="upperMiddleLine1CustomPrims" value="' + esc(current.upperMiddleLine1CustomPrimsAnalog || '') + '">' +
 '      <input type="hidden" id="upperMiddleLine1Shake" value="' + (current.upperMiddleLine1Shake === '1' ? '1' : '0') + '">' +
+'      <input type="hidden" id="upperMiddleLine1BigIcon" value="' + (current.upperMiddleLine1BigIcon === '1' ? '1' : '0') + '">' +
 '      <select id="upperMiddleLine2Content">' + cornerContentOptionsHtml(current.upperMiddleLine2ContentAnalog) + '</select>' +
 '      <input type="hidden" id="upperMiddleLine2Color" value="' + esc(current.upperMiddleLine2ColorAnalog || '0') + '">' +
 '      <input type="hidden" id="upperMiddleLine2CustomPrims" value="' + esc(current.upperMiddleLine2CustomPrimsAnalog || '') + '">' +
 '      <input type="hidden" id="upperMiddleLine2Shake" value="' + (current.upperMiddleLine2Shake === '1' ? '1' : '0') + '">' +
+'      <input type="hidden" id="upperMiddleLine2BigIcon" value="' + (current.upperMiddleLine2BigIcon === '1' ? '1' : '0') + '">' +
 '      <select id="bottomMiddleLine1Content">' + cornerContentOptionsHtml(current.bottomMiddleLine1ContentAnalog) + '</select>' +
 '      <input type="hidden" id="bottomMiddleLine1Color" value="' + esc(current.bottomMiddleLine1ColorAnalog || '0') + '">' +
 '      <input type="hidden" id="bottomMiddleLine1CustomPrims" value="' + esc(current.bottomMiddleLine1CustomPrimsAnalog || '') + '">' +
 '      <input type="hidden" id="bottomMiddleLine1Shake" value="' + (current.bottomMiddleLine1Shake === '1' ? '1' : '0') + '">' +
+'      <input type="hidden" id="bottomMiddleLine1BigIcon" value="' + (current.bottomMiddleLine1BigIcon === '1' ? '1' : '0') + '">' +
 '      <select id="bottomMiddleLine2Content">' + cornerContentOptionsHtml(current.bottomMiddleLine2Content) + '</select>' +
 '      <input type="hidden" id="bottomMiddleLine2Color" value="' + esc(current.bottomMiddleLine2Color || '0') + '">' +
 '      <input type="hidden" id="bottomMiddleLine2CustomPrims" value="' + esc(current.bottomMiddleLine2CustomPrims || '') + '">' +
 '      <input type="hidden" id="bottomMiddleLine2Shake" value="' + (current.bottomMiddleLine2Shake === '1' ? '1' : '0') + '">' +
+'      <input type="hidden" id="bottomMiddleLine2BigIcon" value="' + (current.bottomMiddleLine2BigIcon === '1' ? '1' : '0') + '">' +
 '      <select id="middleLeftLine1Content">' + cornerContentOptionsHtml(current.middleLeftLine1ContentAnalog) + '</select>' +
 '      <input type="hidden" id="middleLeftLine1Color" value="' + esc(current.middleLeftLine1ColorAnalog || '0') + '">' +
 '      <input type="hidden" id="middleLeftLine1CustomPrims" value="' + esc(current.middleLeftLine1CustomPrimsAnalog || '') + '">' +
 '      <input type="hidden" id="middleLeftLine1Shake" value="' + (current.middleLeftLine1Shake === '1' ? '1' : '0') + '">' +
+'      <input type="hidden" id="middleLeftLine1BigIcon" value="' + (current.middleLeftLine1BigIcon === '1' ? '1' : '0') + '">' +
 '      <select id="middleLeftLine2Content">' + cornerContentOptionsHtml(current.middleLeftLine2ContentAnalog) + '</select>' +
 '      <input type="hidden" id="middleLeftLine2Color" value="' + esc(current.middleLeftLine2ColorAnalog || '0') + '">' +
 '      <input type="hidden" id="middleLeftLine2CustomPrims" value="' + esc(current.middleLeftLine2CustomPrimsAnalog || '') + '">' +
 '      <input type="hidden" id="middleLeftLine2Shake" value="' + (current.middleLeftLine2Shake === '1' ? '1' : '0') + '">' +
+'      <input type="hidden" id="middleLeftLine2BigIcon" value="' + (current.middleLeftLine2BigIcon === '1' ? '1' : '0') + '">' +
 '      <select id="middleRightLine1Content">' + cornerContentOptionsHtml(current.middleRightLine1ContentAnalog) + '</select>' +
 '      <input type="hidden" id="middleRightLine1Color" value="' + esc(current.middleRightLine1ColorAnalog || '0') + '">' +
 '      <input type="hidden" id="middleRightLine1CustomPrims" value="' + esc(current.middleRightLine1CustomPrimsAnalog || '') + '">' +
 '      <input type="hidden" id="middleRightLine1Shake" value="' + (current.middleRightLine1Shake === '1' ? '1' : '0') + '">' +
+'      <input type="hidden" id="middleRightLine1BigIcon" value="' + (current.middleRightLine1BigIcon === '1' ? '1' : '0') + '">' +
 '      <select id="middleRightLine2Content">' + cornerContentOptionsHtml(current.middleRightLine2ContentAnalog) + '</select>' +
 '      <input type="hidden" id="middleRightLine2Color" value="' + esc(current.middleRightLine2ColorAnalog || '0') + '">' +
 '      <input type="hidden" id="middleRightLine2CustomPrims" value="' + esc(current.middleRightLine2CustomPrimsAnalog || '') + '">' +
 '      <input type="hidden" id="middleRightLine2Shake" value="' + (current.middleRightLine2Shake === '1' ? '1' : '0') + '">' +
+'      <input type="hidden" id="middleRightLine2BigIcon" value="' + (current.middleRightLine2BigIcon === '1' ? '1' : '0') + '">' +
 '    </div>' +
 
 '    <div class="subsection">' +
@@ -1353,6 +1373,7 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '  <fieldset>' +
     sectionLegendHtml('animation', 'Animation') +
 '    <div class="section-body" id="section-animation" style="display:none;">' +
+'    <div class="anim-group"><div class="anim-group-title">Startup animation</div>' +
 '    <div class="subsection">' +
 '      <div class="field-label-row"><label>Startup clock animation</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-startupClockAnim\')">?</button></div>' +
       (function () {
@@ -1378,6 +1399,8 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '    </div>' +
 '    <div class="help" id="help-bgAnimMode" style="display:none;">Choose whether the indices animate in when the watchface appears. Only the drawn (procedural) indices can animate; bitmap indices, downloaded indices and "None" cannot.</div>' +
 
+'    </div>' +
+'    <div class="anim-group"><div class="anim-group-title">On shake</div>' +
 '    <div class="subsection">' +
 '      <div class="field-label-row"><label>On shake animation</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-shakeAnim\')">?</button></div>' +
       (function () {
@@ -1411,6 +1434,7 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '      </div>' +
 '    </div>' +
 '    <div class="help" id="help-shakeLabelSeconds" style="display:none;">Sets how long the shake animations (smooth second hand, semi-transparent hands) last after a shake.</div>' +
+'    </div>' +
 '    </div>' +
 
 '    </div>' +
@@ -2515,6 +2539,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  setSlotEditorColorButtons(colorVal);' +
 '  composerOpen(def);' +
 '  document.getElementById("slotEditShake").checked = document.getElementById(slotKey + "Shake").value === "1";' +
+'  document.getElementById("slotEditBigIcon").checked = document.getElementById(slotKey + "BigIcon").value === "1";' +
 '  slotEditOddUpdate();' +
 '  permissionWarningUpdate();' +
 '  document.getElementById("slotEditOdd").checked = oddOn && !!BASE_TO_ODD[contentVal];' +
@@ -2533,6 +2558,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  document.getElementById(def.contentId).value = saveContent;' +
 '  document.getElementById(def.colorId).value = String(SLOT_EDITOR_DRAFT_COLOR);' +
 '  document.getElementById(CURRENT_SLOT_KEY + "Shake").value = document.getElementById("slotEditShake").checked ? "1" : "0";' +
+'  document.getElementById(CURRENT_SLOT_KEY + "BigIcon").value = document.getElementById("slotEditBigIcon").checked ? "1" : "0";' +
 '  if (def.customPrimsId) {' +
 '    var committed = composerCommitValue();' +
 '    if (committed === null) return;' +
@@ -2686,7 +2712,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  var avail = computeSlotAvailability();' +
 '  if (avail.cornersGrayed) {' +
 '    var cornerIds = ["cornerTL", "cornerTR", "cornerBL", "cornerBR"];' +
-'    for (var i = 0; i < cornerIds.length; i++) { document.getElementById(cornerIds[i]).value = "0"; document.getElementById(cornerIds[i] + "CustomPrims").value = ""; document.getElementById(cornerIds[i] + "Shake").value = "0"; }' +
+'    for (var i = 0; i < cornerIds.length; i++) { document.getElementById(cornerIds[i]).value = "0"; document.getElementById(cornerIds[i] + "CustomPrims").value = ""; document.getElementById(cornerIds[i] + "Shake").value = "0"; document.getElementById(cornerIds[i] + "BigIcon").value = "0"; }' +
 '  }' +
 '  if (!avail.left) {' +
 '    document.getElementById("middleLeftLine1Content").value = "0";' +
@@ -2694,7 +2720,9 @@ configPlugins.pluginScript(current, platform.suffix) +
 '    document.getElementById("middleLeftLine1CustomPrims").value = "";' +
 '    document.getElementById("middleLeftLine2CustomPrims").value = "";' +
 '    document.getElementById("middleLeftLine1Shake").value = "0";' +
+'    document.getElementById("middleLeftLine1BigIcon").value = "0";' +
 '    document.getElementById("middleLeftLine2Shake").value = "0";' +
+'    document.getElementById("middleLeftLine2BigIcon").value = "0";' +
 '  }' +
 '  if (!avail.right) {' +
 '    document.getElementById("middleRightLine1Content").value = "0";' +
@@ -2702,7 +2730,9 @@ configPlugins.pluginScript(current, platform.suffix) +
 '    document.getElementById("middleRightLine1CustomPrims").value = "";' +
 '    document.getElementById("middleRightLine2CustomPrims").value = "";' +
 '    document.getElementById("middleRightLine1Shake").value = "0";' +
+'    document.getElementById("middleRightLine1BigIcon").value = "0";' +
 '    document.getElementById("middleRightLine2Shake").value = "0";' +
+'    document.getElementById("middleRightLine2BigIcon").value = "0";' +
 '  }' +
 '}' +
 'var INDEX_MARGIN_TABLE = ' + JSON.stringify(indexMarginTables.current) + ';' +

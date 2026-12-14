@@ -214,5 +214,9 @@ typedef enum {
   PRIM_BELL_ICON,
   PRIM_BELL_ODD_ICON,
 
+  // Daily high / low temperature arrows (phone slots: PKJS sends the icon kind 42 / 43 with the temperature colour).
+  PRIM_TEMP_HIGH_ICON,
+  PRIM_TEMP_LOW_ICON,
+
   PRIM_ID_COUNT,
 } PrimitiveId;

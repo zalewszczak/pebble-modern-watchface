@@ -168,6 +168,9 @@ function tempLabel(letter, raw) { return T(letter, isNum(raw) ? wn.tempGradientC
 
 rule(PRIM.PRIM_TEMP_HIGH_TEXT, function (c) { return tempRec(c.s.w.tempHighC, c.u); });
 rule(PRIM.PRIM_TEMP_LOW_TEXT, function (c) { return tempRec(c.s.w.tempLowC, c.u); });
+// Arrow icons (extra atlas, kinds 42 / 43) in the colour of the temperature they belong to.
+rule(PRIM.PRIM_TEMP_HIGH_ICON, function (c) { return isNum(c.s.w.tempHighC) ? I(42, 0, wn.tempGradientColorByte(c.s.w.tempHighC)) : na(true, 42); });
+rule(PRIM.PRIM_TEMP_LOW_ICON, function (c) { return isNum(c.s.w.tempLowC) ? I(43, 0, wn.tempGradientColorByte(c.s.w.tempLowC)) : na(true, 43); });
 rule(PRIM.PRIM_CURRENT_TEMP_TEXT, function (c) { return tempRec(c.s.w.tempC, c.u); });
 rule(PRIM.PRIM_LABEL_HIGH_PREFIX, function (c) { return tempLabel('H', c.s.w.tempHighC); });
 rule(PRIM.PRIM_LABEL_LOW_PREFIX, function (c) { return tempLabel('L', c.s.w.tempLowC); });

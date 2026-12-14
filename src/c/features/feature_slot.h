@@ -27,6 +27,7 @@
 typedef struct FeatureSlot {
   bool active;
   bool shake_only;
+  bool big_icons;      // icons drawn 2x (feature_icons_set_zoom)
   uint8_t color_mode;
 
   bool is_top;

@@ -428,7 +428,7 @@ function composerClientBody() {
       ctx.fillText("Nothing to show", 12, cy);
       ctx.globalAlpha = 1;
     } else {
-      var segs = previewLabelSegments(label, px);
+      var segs = previewLabelSegments(label, px, (document.getElementById('slotEditBigIcon') || {}).checked ? 2 : 1);
       var total = 0, i;
       for (i = 0; i < segs.length; i++) {
         segs[i].width = segs[i].icon ? segs[i].icon.width : (segs[i].gap || ctx.measureText(segs[i].text).width);

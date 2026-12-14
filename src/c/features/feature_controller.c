@@ -101,6 +101,7 @@ void feature_controller_set_data(FeaturesState *state, WatchData *data) {
   feature_layout_recompute(state);
   for (int i = 0; i < FEATURES_MAX_SLOTS; i++) {
     state->slots[i].shake_only = data && ((data->shake_only_mask >> i) & 1u);
+    state->slots[i].big_icons = data && ((data->big_icon_mask >> i) & 1u);
   }
   feature_controller_recompute_all_values(state);
 }

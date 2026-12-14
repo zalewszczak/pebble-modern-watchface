@@ -22,6 +22,10 @@ module.exports =
 '  }' +
 '}' +
 
+'function previewSlotIconScale(contentId) {' +
+'  var el = document.getElementById(contentId.replace(/Content$/, "") + "BigIcon");' +
+'  return (el && el.value === "1") ? 2 : 1;' +
+'}' +
 'function drawCornerSlot(ctx, contentId, colorId, x, y, textAlign, colors, fontCss) {' +
 '  var contentEl = document.getElementById(contentId);' +
 '  var colorEl = document.getElementById(colorId);' +
@@ -42,7 +46,7 @@ module.exports =
 '  ctx.textBaseline = "top";' +
 '  ctx.globalAlpha = alpha;' +
 '  ctx.fillStyle = color;' +
-'  var segs = previewLabelSegments(label, fontPx);' +
+'  var segs = previewLabelSegments(label, fontPx, previewSlotIconScale(contentId));' +
 '  var total = 0, i;' +
 '  for (i = 0; i < segs.length; i++) {' +
 '    if (segs[i].icon) { segs[i].width = segs[i].icon.width; }' +
@@ -71,8 +75,12 @@ module.exports =
 'var PREVIEW_TINT_CACHE = {};' +
 
 'var PREVIEW_FLAME_URI = "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'14\' viewBox=\'0 0 12 14\'><polygon fill=\'#000\' points=\'6,0 8,3 11,7 11,10 9,13 6,14 3,13 1,10 1,7 3,5 4,8 5,4\'/></svg>");' +
+'var PREVIEW_HI_URI = "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'14\' viewBox=\'0 0 12 14\'><path fill=\'#000\' d=\'M0 0h12v2H0zM5 3h2l5 5H8v6H4V8H0z\'/></svg>");' +
+'var PREVIEW_LO_URI = "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'14\' viewBox=\'0 0 12 14\'><path fill=\'#000\' d=\'M0 12h12v2H0zM4 0h4v6h4l-5 5H5L0 6h4z\'/></svg>");' +
 'function previewIconSource(style, name) {' +
 '  if (name === "__flame") return PREVIEW_FLAME_URI;' +
+'  if (name === "__hi") return PREVIEW_HI_URI;' +
+'  if (name === "__lo") return PREVIEW_LO_URI;' +
 '  var set = (typeof PREVIEW_ICON_IMAGES !== "undefined") ? PREVIEW_ICON_IMAGES[style] : null;' +
 '  return set ? set[name] : null;' +
 '}' +
@@ -91,9 +99,9 @@ module.exports =
 '  return { name: name, style: style, factor: f, width: img.naturalWidth * f, height: img.naturalHeight * f };' +
 '}' +
 
-'function previewLabelSegments(label, fontPx) {' +
+'function previewLabelSegments(label, fontPx, iconScale) {' +
 '  var parts = label.split(/(\\([A-Za-z]+\\)|\\uE000)/);' +
-'  var iconPx = Math.max(8, Math.round(fontPx * 1.15));' +
+'  var iconPx = Math.max(8, Math.round(fontPx * 1.15)) * (iconScale || 1);' +
 '  var out = [];' +
 '  for (var i = 0; i < parts.length; i++) {' +
 '    var p = parts[i];' +

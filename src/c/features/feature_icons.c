@@ -228,6 +228,19 @@ static void draw_icon(GContext *ctx, uint8_t icon_kind, int16_t icon_extra,
       feature_vector_icons_calendar(ctx, pos, color);
       return;
     }
+    case 42:
+    case 43: { // daily high / low arrow with its line
+      GPoint pos = GPoint(icon_x, box_y + (row_height - 15) / 2);
+      if (do_outline) {
+        for (int i = 0; i < offs_n; i++) {
+          feature_vector_icons_temp_arrow(ctx, GPoint(pos.x + offs[i].x, pos.y + offs[i].y), outline_color, icon_kind == 42);
+        }
+      }
+      if (!fill) return;
+      draw_debug_marker_point(ctx, draw_debug, pos, GColorMagenta);
+      feature_vector_icons_temp_arrow(ctx, pos, color, icon_kind == 42);
+      return;
+    }
     case 38: { // calories flame glyph
       GPoint pos = GPoint(icon_x, box_y + (row_height - 14) / 2);
       if (do_outline) {
@@ -347,6 +360,9 @@ static void draw_icon(GContext *ctx, uint8_t icon_kind, int16_t icon_extra,
   }
 }
 
+static bool s_zoom;
+void feature_icons_set_zoom(bool on) { s_zoom = on; }
+
 void feature_icons_draw_render_icon(GContext *ctx, uint8_t icon_kind, int16_t icon_extra,
                                     bool icon_flag, GColor color, GColor color2,
                                     int16_t icon_x, int16_t box_y, int16_t row_height,
@@ -355,6 +371,18 @@ void feature_icons_draw_render_icon(GContext *ctx, uint8_t icon_kind, int16_t ic
   uint8_t *bg = NULL;
   int16_t left = 0;
   GRect r = GRectZero;
+  if (s_zoom) {   // (the slide-in animation is not used for large icons)
+    // Large icons: draw the icon as usual, then magnify the pixels it drew 2x around the middle of its row.
+    int16_t w = feature_icons_plus_gap_width(icon_kind);
+    if (w > 5) {
+      GRect zr = GRect(icon_x - 2, box_y, w + 2, row_height);
+      uint8_t *zbg = icon_slide_capture(ctx, zr);
+      draw_icon(ctx, icon_kind, icon_extra, icon_flag, color, color2, icon_x, box_y, row_height,
+                outline_style, icon_style, NULL, draw_debug);
+      if (zbg) icon_zoom_apply(ctx, zr, zbg, icon_x);
+      return;
+    }
+  }
   if (anim && !is_atlas_kind(icon_kind) && feature_draw_phase() != FEATURE_PHASE_OUTLINE) {
     // A code-drawn icon (or nothing) is "nothing" to the slide animation; at start-up it slides in itself, by
     // moving the pixels it drew (see icon_slide_capture) -- which needs no per-icon code.
@@ -381,7 +409,7 @@ void feature_icons_draw_render_icon(GContext *ctx, uint8_t icon_kind, int16_t ic
 // On B&W watches the bitmap icons are 3/4 the size, so their widths scale (PL_ICON_PX); the
 // vector-drawn ones (battery 3, moon 4, pressure 15, wind 16, altitude 17, compass 27) keep their
 // pixel size and so keep their width.
-static const uint8_t s_icon_plus_gap_width[42] = {
+static const uint8_t s_icon_plus_gap_width[44] = {
   [1] = PL_ICON_PX(20), [2] = PL_ICON_PX(20), [3] = 13, [4] = 21,
   [5] = PL_ICON_PX(20), [6] = PL_ICON_PX(20), [7] = PL_ICON_PX(20), [8] = PL_ICON_PX(20),
   [9] = PL_ICON_PX(20), [10] = PL_ICON_PX(20),
@@ -404,6 +432,8 @@ static const uint8_t s_icon_plus_gap_width[42] = {
   [35] = 13, [36] = PL_ICON_PX(20), [37] = PL_ICON_PX(20),
   // Calories flame (vector, 12 px wide + 5 px gap).
   [38] = 17,
+  // High / low temperature arrows (vector, 12 px wide + 5 px gap).
+  [42] = 17, [43] = 17,
   // Calendar page (vector, 12 px wide + 5 px gap).
   [39] = 17,
   // Bell (40) and its blank odd-state stand-in (41).
@@ -411,6 +441,6 @@ static const uint8_t s_icon_plus_gap_width[42] = {
 };
 
 int16_t feature_icons_plus_gap_width(int icon_kind) {
-  if ((unsigned)icon_kind >= 42u) return 0;
+  if ((unsigned)icon_kind >= 44u) return 0;
   return s_icon_plus_gap_width[icon_kind];
 }
