@@ -822,10 +822,6 @@ configChangelog.modalHtml() +
 '    </div>' +
 '    <div class="help" id="help-slotEditOdd" style="display:none;">The icon appears only when something needs your attention, and leaves empty space otherwise: <b>Battery</b> when the charge drops below 20%, <b>Bluetooth</b> when the connection to your phone is lost, <b>Quiet Time</b> while it is switched on. In combinations, every icon that has no % or ON/OFF text beside it behaves this way.</div>' +
 '    </div>' +
-'    <div id="slotEditStepGoalRow" style="margin-top:12px;">' +
-'      <label for="dupSlotStepGoal">Daily step goal (for "Step goal %")</label>' +
-'      <input type="number" id="dupSlotStepGoal" min="1000" max="60000" step="500" oninput="dupStepGoalInput(this)">' +
-'    </div>' +
 '    <div class="slot-edit-footer">' +
 '      <button type="button" onclick="saveSlotEditor()" style="width:100%; box-sizing:border-box; padding:14px; font-size:16px; font-weight:600; color:#fff; background:#ff9200; border:none; border-radius:8px;">OK</button>' +
 '      <button type="button" class="modal-cancel-btn" onclick="closeSlotEditor()" style="margin-top:8px;">Cancel</button>' +
@@ -1095,11 +1091,22 @@ configPluginStyles.warningBoxHtml() +
         configBackground.backgroundSectionHtml(current) +
 '      </div>' +
 '    </div>' +
+'    <div class="subsection">' +
+'      <div class="field-label-row"><label>Text outline (legibility)</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-outlineStyle2\')">?</button></div>' +
+      modeButtonGroupHtml('outlineStyleGroup2', 'outlineStyleDup', [
+        { value: '0', label: 'None' },
+        { value: '1', label: 'Thin' },
+        { value: '2', label: 'Thick' }
+      ], current.outlineStyle || '1', 'onOutlineStyleChange') +
+'    </div>' +
+'    <div class="help" id="help-outlineStyle2" style="display:none;">Draws an outline around text, icons and digits on the watch face so they stay readable over the background. Thin is 1 px, Thick is 2 px. The outline takes extra drawing time, so it uses a little more battery when enabled. This is the same setting in the Style and Complications sections.</div>' +
+
 '    <div>' +
       subsectionLegendHtml('border', 'Border style', '', 'openRelocPopup(\'border\')') +
 '      <div class="subsection-body" id="subsec-border" style="display:none;">' +
         configBorder.borderSectionHtml(current) +
 '      </div>' +
+'    </div>' +
 '    </div>' +
 
 '  </fieldset>' +
@@ -1144,14 +1151,14 @@ configPluginStyles.warningBoxHtml() +
 '    <div class="help" id="help-cornerFont" style="display:none;">Sets the font used for complication text and the analog date.</div>' +
 
 '    <div class="subsection">' +
-'      <div class="field-label-row"><label>Outline text and icons for contrast</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-outlineStyle\')">?</button></div>' +
+'      <div class="field-label-row"><label>Text outline (legibility)</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-outlineStyle\')">?</button></div>' +
       modeButtonGroupHtml('outlineStyleGroup', 'outlineStyle', [
         { value: '0', label: 'None' },
         { value: '1', label: 'Thin' },
         { value: '2', label: 'Thick' }
       ], current.outlineStyle || '1', 'onOutlineStyleChange') +
 '    </div>' +
-'    <div class="help" id="help-outlineStyle" style="display:none;">Adds an outline to text and icons to keep them readable over the background.</div>' +
+'    <div class="help" id="help-outlineStyle" style="display:none;">Draws an outline around text, icons and digits on the watch face so they stay readable over the background. Thin is 1 px, Thick is 2 px. The outline takes extra drawing time, so it uses a little more battery when enabled. This is the same setting in the Style and Complications sections.</div>' +
 
 '    <div id="weatherIconStyleRow">' +
 '      <div class="field-label-row"><label>Icons style</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-weatherIconStyle\')">?</button></div>' +
@@ -1263,6 +1270,7 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '  <fieldset>' +
     sectionLegendHtml('colors', 'Colors') +
 '    <div class="section-body" id="section-colors" style="display:none;">' +
+'    <div class="anim-group"><div class="anim-group-title">Day colors</div>' +
 '    <div class="checkbox-row" id="colorsAutoSchemeHint" style="margin-top:6px;">' +
 '      <input type="checkbox" id="dupBgAutoScheme" onchange="dupBgAutoSchemeChange(this.checked)">' +
 '      <label for="dupBgAutoScheme" style="margin:0;">Day/night colors from picture brightness</label>' +
@@ -1331,6 +1339,8 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '        </div>' +
 '      </div>' +
 '    </div>' +
+'    </div>' +
+'    <div class="anim-group"><div class="anim-group-title">Night colors</div>' +
 '    <div class="checkbox-row subsection">' +
 '      <input type="checkbox" id="nightEnabled" ' + (current.nightEnabled ? 'checked' : '') + ' onchange="onNightToggle()">' +
 '      <label for="nightEnabled" style="margin:0;">Use different colors at night</label>' +
@@ -1367,6 +1377,7 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '      <input type="hidden" id="nightCustomAccentValue" value="' + esc(current.nightCustomAccent || '255') + '">' +
 '    </div>' +
 '    <div class="help section-intro" onclick="toggleSectionIntro(this)">Battery and Moon phase are now pickable as Complications content below, with their own color style.</div>' +
+'    </div>' +
 '    </div>' +
 '  </fieldset>' +
 
@@ -1436,8 +1447,6 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '    <div class="help" id="help-shakeLabelSeconds" style="display:none;">Sets how long the shake animations (smooth second hand, semi-transparent hands) last after a shake.</div>' +
 '    </div>' +
 '    </div>' +
-
-'    </div>' +
 '  </fieldset>' +
 
 '  <fieldset>' +
@@ -1466,12 +1475,17 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
     sectionLegendHtml('weather', 'Weather') +
 '    <div class="section-body" id="section-weather" style="display:none;">' +
 '    <div class="subsection"></div>' +
+'    <div class="anim-group"><div class="anim-group-title">Icons</div>' +
 '    <label>Icons style</label>' +
 '    <button type="button" class="font-picker-btn font-picker-trigger" id="weatherIconStyleTrigger2" onclick="openWeatherIconStylePicker()"></button>' +
 '    <div class="help">Same choice as in Complications.</div>' +
+'    </div>' +
+'    <div class="anim-group"><div class="anim-group-title">Weather data</div>' +
 '    <div class="help section-intro" onclick="toggleSectionIntro(this)">Weather is read from Pebble plugins; this watchface has no weather service or account of its own.</div>' +
     configPlugins.weatherSourceHtml(current) +
 
+'    </div>' +
+'    <div class="anim-group"><div class="anim-group-title">Units</div>' +
 '    <div class="field-label-row"><label style="margin-top:10px;">Temperature unit</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-tempUnit\')">?</button></div>' +
       modeButtonGroupHtml('tempUnitGroup', 'tempUnit', [
         { value: 'C', label: '\u00b0C' },
@@ -1508,6 +1522,7 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '    <div class="help" id="prefUnitsStatus" style="display:none;"></div>' +
 
 '    </div>' +
+'    </div>' +
 '  </fieldset>' +
 
 '  <fieldset>' +
@@ -1537,12 +1552,15 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
     sectionLegendHtml('updates', 'Updates') +
 '    <div class="section-body" id="section-updates" style="display:none;">' +
 '    <div class="subsection"></div>' +
+'    <div class="anim-group"><div class="anim-group-title">Battery saver</div>' +
 '    <div class="checkbox-row">' +
 '      <input type="checkbox" id="batterySaverEnabled" ' + (current.batterySaverEnabled ? 'checked' : '') + '>' +
 '      <label for="batterySaverEnabled" style="margin:0;">Preserve battery when watch is not in use</label>' +
 '      <button type="button" class="help-btn" onclick="toggleHelp(\'help-batterySaverEnabled\')">?</button>' +
 '    </div>' +
 '    <div class="help" id="help-batterySaverEnabled" style="display:none;">After 2 hours without interaction the watch shows "Zzz" and cuts down its updates (the second hand is not drawn); after 4 hours it shows "Zzzzzzz" and updates even less. Shake the watch to leave battery saver, it wakes up immediately.</div>' +
+'    </div>' +
+'    <div class="anim-group"><div class="anim-group-title">Refresh</div>' +
 '    <div class="slider-row">' +
 '      <div class="field-label-row"><label for="updateMins">Refresh interval <span class="val" id="updateMinsVal">' + esc(current.updateMins) + ' min</span></label><button type="button" class="help-btn" onclick="toggleHelp(\'help-updateMins\')">?</button></div>' +
 '      <div class="slider-with-buttons">' +
@@ -1584,10 +1602,13 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '    </div>' +
 '    <div class="help" id="help-forceRefresh" style="display:none;">Fetches fresh data now instead of waiting for the normal refresh interval.</div>' +
 
+'    </div>' +
+'    <div class="anim-group"><div class="anim-group-title">Service status</div>' +
 '    <div class="field-label-row" style="margin-top:14px;"><label style="margin:0;">Service status</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-serviceStatus\')">?</button></div>' +
 '    <div class="help" id="help-serviceStatus" style="display:none;">Shows the recent result of each data service. Tap a warning or error for details.</div>' +
       serviceStatusRowsHtml(current) +
 '    <input type="hidden" id="serviceLogsJson" value="' + esc(JSON.stringify(current.serviceLogs || {})) + '">' +
+'    </div>' +
 '    </div>' +
 '  </fieldset>' +
 
@@ -1596,6 +1617,7 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '    <div class="section-body" id="section-other" style="display:none;">' +
 '    <div class="subsection"></div>' +
 
+'    <div class="anim-group"><div class="anim-group-title">Hourly indications</div>' +
 '    <label>Hourly indications</label>' +
       verticalButtonGroupHtml('hourlyVibeModeGroup', 'hourlyVibeMode', [
         { value: '0', label: 'Off' },
@@ -1659,6 +1681,8 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '    <div class="help" id="help-hourlyVibeOverrideQuiet" style="display:none;">When enabled, hourly vibrations continue during Quiet Time.</div>'
     ) : '') +
 
+'    </div>' +
+'    <div class="anim-group"><div class="anim-group-title">Bluetooth connection</div>' +
 '    <div class="field-label-row"><label style="margin-top:16px;">Vibrate when Bluetooth connection is lost</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-btLostVibe\')">?</button></div>' +
       verticalButtonGroupHtml('btLostVibeGroup', 'btLostVibe', [
         { value: '0', label: 'Off' },
@@ -1674,6 +1698,7 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '    <div class="help" id="help-btLostBeep" style="display:none;">Beeps once when the watch loses its connection to the phone. Needs a watch with a speaker; silent during Quiet Time.</div>'
 ) : '    <input type="hidden" id="btLostBeep" value="' + esc(current.btLostBeep || '0') + '">') +
 
+'    </div>' +
 '    </div>' +
 '  </fieldset>' +
 
@@ -3922,6 +3947,7 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '}' +
 'function onOutlineStyleChange(val) {' +
 '  selectModeButton("outlineStyleGroup", "outlineStyle", val);' +
+'  var g2 = document.getElementById("outlineStyleGroup2"); if (g2) { var b2 = g2.getElementsByClassName("mode-btn"); for (var k = 0; k < b2.length; k++) b2[k].className = "mode-btn" + (b2[k].getAttribute("data-value") === val ? " active" : ""); }' +
 '  updatePreview();' +
 '}' +
 'function roundTimeInputToHour(el) {' +

@@ -171,6 +171,18 @@ function script(platform, primitiveSequences) {
 '  box.classList.remove("batt-flash"); void box.offsetWidth; box.classList.add("batt-flash");\n' +
 '  window.setTimeout(function () { box.classList.remove("batt-flash"); }, 2000);\n' +
 '}\n' +
+'// Opens every collapsed section / subsection that contains el, whatever the page layout is, so a jump target keeps working when settings are moved around.\n' +
+'function battReveal(el) {\n' +
+'  var node = el, top = null;\n' +
+'  while (node && node !== document.body) {\n' +
+'    var nid = node.id || "";\n' +
+'    if (nid.indexOf("section-") === 0 && node.style.display === "none") toggleSection(nid.slice(8));\n' +
+'    else if (nid.indexOf("subsec-") === 0 && node.style.display === "none") toggleSubsection(nid.slice(7));\n' +
+'    if (nid.indexOf("section-") === 0) top = node;\n' +
+'    node = node.parentNode;\n' +
+'  }\n' +
+'  return top || el;\n' +
+'}\n' +
 'function battJump(id) {\n' +
 '  var t = BATT_JUMP[id]; closeBatteryModal(); if (!t) return;\n' +
 '  window.setTimeout(function () {\n' +
@@ -189,9 +201,9 @@ function script(platform, primitiveSequences) {
 '      window.setTimeout(function () { var e = document.getElementById(t[1]); if (e && e.offsetParent === null) e = document.getElementById("rpBody"); battFlash(e); }, 160);\n' +
 '      return;\n' +
 '    }\n' +
-'    var body = document.getElementById("section-" + t[1]);\n' +
-'    if (body && body.style.display === "none") toggleSection(t[1]);\n' +
-'    window.setTimeout(function () { battFlash(document.getElementById(t[2]) || body); }, 80);\n' +
+'    var target = document.getElementById(t[2]);\n' +
+'    var body = target ? battReveal(target) : battReveal(document.getElementById("section-" + t[1]));\n' +
+'    window.setTimeout(function () { battFlash(target || body); }, 80);\n' +
 '  }, 60);\n' +
 '}\n' +
 'function closeBatteryModal() { document.getElementById("batteryModal").className = "modal-overlay"; }\n' +

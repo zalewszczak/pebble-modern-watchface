@@ -906,6 +906,21 @@ CORNER_CATEGORIES.filter(function (c) { return c.id === 'wide'; })[0].items.push
   { id: 119, label: 'Battery + phone battery + Bluetooth + Quiet Time (icons only)', preview: '(batt) (phone) (bt) (quiet)' }
 );
 
+// Round 6: calendar start - end: description, weather with arrow-icon high / low sets, long weather with update time.
+(function () {
+  function cat(id) { return CORNER_CATEGORIES.filter(function (c) { return c.id === id; })[0]; }
+  var cal = cat('phone') && cat('phone').items;
+  if (cal) cal.push({ id: 120, label: 'Calendar: Event start - end: name', preview: '13:30 - 14:45: Meeting' });
+  var w = cat('weather').items;
+  w.push(
+    { id: 121, label: 'Weather icon + now + high and low (arrow icons)', preview: '(sun) 21 (hi) 24 (lo) 12' },
+    { id: 122, label: 'High and low (arrow icons)', preview: '(hi) 24 (lo) 12' },
+    { id: 123, label: 'Temperature now + high and low (arrow icons)', preview: '21 (hi) 24 (lo) 12' }
+  );
+  cat('wide').items.push({ id: 124, label: 'Weather now + high and low (arrow icons) + last update', preview: '(sun) 21(hi) 24 (lo) 12 (refresh) 09:30' });
+  cat('weather').items.push({ id: 124, label: 'Weather now + high and low (arrow icons) + last update', preview: '(sun) 21(hi) 24 (lo) 12 (refresh) 09:30' });
+})();
+
 // The Long ("wide") category lists every long complication again; each of them also sits in its own category
 // (Utilities, Health, Date, Weather), so it can be found either way. The items are copies, so a category can group
 // and filter them on its own.
@@ -972,6 +987,7 @@ var CONTENT_GROUPS = {
   weather: [
     ['Now', [5, 73, 77, 31, 32, 76]],
     ['Today', [4, 74, 75, 115, 116, 7, 6, 107]],
+    ['High / low with arrows', [122, 123, 121]],
     ['Atmosphere', [8, 37, 34, 9, 35, 14, 15, 36]],
     ['Forecast: next hours', [87, 88, 89, 90, 91, 92]],
     ['Forecast: next days', [93, 94, 95]],
@@ -986,13 +1002,13 @@ var CONTENT_GROUPS = {
   wide: [
     ['Health', [100, 250, 251, 101, 104]],
     ['Date & sun', [105, 106]],
-    ['Weather', [252, 96, 97]],
+    ['Weather', [252, 121, 124, 96, 97]],
     ['Status', [118, 253, 117, 254, 119, 113, 20]],
     ['Outlooks', [242, 243, 248, 249]]
   ],
   phone: [
     ['Phone', [226, 227]],
-    ['Calendar', [237, 238, 239]],
+    ['Calendar', [237, 238, 120, 239]],
     ['Music (Android only)', [212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225]]
   ]
 };

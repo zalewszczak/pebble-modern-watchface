@@ -58,6 +58,13 @@
       "--no-open",
       "--emulator",
       "{platform}"
+    ],
+    "tap": [
+      "emu-tap",
+      "--direction",
+      "x+",
+      "--emulator",
+      "{platform}"
     ]
   },
   "sendAppMessage": {
@@ -100,6 +107,10 @@
     ],
     [
       "emu-battery",
+      "--help"
+    ],
+    [
+      "emu-tap",
       "--help"
     ]
   ],

@@ -415,7 +415,7 @@ rule(PRIM.PRIM_AURORA_KP_VALUE, auroraRule(false, true));
 // Plugin text, phone battery, music title -----------------------------------------------------------------------
 rule(PRIM.PRIM_PLUGIN_TEXT, function (c, aux) {
   if (aux === CAL_ICON) return I(39, 0, WHITE, MAIN);
-  if (aux >= CAL_START && aux <= CAL_END) return calendarText(c, aux);
+  if ((aux >= CAL_START && aux <= CAL_END) || aux === CAL_END_COLON) return calendarText(c, aux);
   if (aux === RAIN_OUTLOOK_TEXT) { var ro = rainOutlook(c.s); return ro ? scrollT(ro.text, ro.color) : na(false); }
   if (aux === PRECIP_OUTLOOK_TEXT) { var po = precipOutlook(c.s); return po ? scrollT(po.text, po.color) : na(false); }
   if (aux >= 12) return null;
@@ -467,14 +467,15 @@ function hhmm(ms) {
 }
 // Virtual plugin-text slots above the 12 real ones carry the calendar event, so no extra primitive is needed:
 // aux 12 = start time, 13 = event name, 14 = end time, 15 = calendar icon (content 237-239 combine them, see primitive-decompose.js).
-var CAL_START = 12, CAL_NAME = 13, CAL_END = 14, CAL_ICON = 15; // 15 = the calendar page icon
+var CAL_START = 12, CAL_NAME = 13, CAL_END = 14, CAL_ICON = 15, CAL_END_COLON = 20; // 20 = end time followed by a colon // 15 = the calendar page icon
 function calendarText(c, aux) {
   var cal = c.calendar || { state: 'off', event: null };
   if (cal.state !== 'ok') return na(false);
   var e = cal.event;
-  if (!e) return T(aux === CAL_NAME ? 'No events' : '--', WHITE, MAIN);
+  if (!e) return T(aux === CAL_NAME ? 'No events' : (aux === CAL_END_COLON ? '--:' : '--'), WHITE, MAIN);
   if (aux === CAL_START) return T(hhmm(e.start), WHITE, MAIN);
   if (aux === CAL_END) return T(hhmm(e.end), WHITE, MAIN);
+  if (aux === CAL_END_COLON) return T(hhmm(e.end) + ':', WHITE, MAIN);
   return scrollT(e.title || 'Event', WHITE);
 }
 
