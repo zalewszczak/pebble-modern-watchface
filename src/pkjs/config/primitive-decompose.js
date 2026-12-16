@@ -672,6 +672,16 @@ function primitiveChipsForContent(contentId) {
   return [value(item.preview || item.label)];
 }
 
+// TEMP_UNIT_APPEND: the temperature complications show their unit (C / F / K) after the last temperature, as their
+// preview in the complication list does. Sequences that are already at the 10 primitive limit stay without it.
+[4, 32, 37, 73, 74, 75, 76, 77, 87, 88, 89, 90, 91, 92, 93, 94, 95, 115, 116, 121, 122, 123, 252].forEach(function (id) {
+  var seq = PRIMITIVE_TRANSPORT_SEQUENCES[id];
+  if (!seq || seq.length >= 10 || seq.indexOf(PRIM.PRIM_TEMP_UNIT_TEXT) !== -1) return;
+  seq.push(PRIM.PRIM_TEMP_UNIT_TEXT);
+  var aux = PRIMITIVE_TRANSPORT_AUX[id];
+  while (aux && aux.length < seq.length) aux.push(0);
+});
+
 module.exports = {
   PRIMITIVE_PREVIEW_TEXT: PRIMITIVE_PREVIEW_TEXT,
   FORECAST_SLOTS: FORECAST_SLOTS,

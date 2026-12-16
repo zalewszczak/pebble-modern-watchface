@@ -500,7 +500,7 @@ var CORNER_CATEGORIES = [
       {
         "id": 4,
         "label": "High / low temperature",
-        "preview": "H72 L58"
+        "preview": "H72 L58C"
       },
       {
         "id": 5,
@@ -865,9 +865,9 @@ var CORNER_CATEGORIES = [
 
 // Calendar events (Pebble calendar plugin), appended to the phone category.
 CORNER_CATEGORIES.filter(function (c) { return c.id === 'phone'; })[0].items.push(
-  { id: 237, label: 'Calendar: Event time: name', preview: '13:30 Meeting' },
+  { id: 237, label: 'Calendar: Event time: name (long names scroll on shake)', preview: '13:30 Meeting' },
   { id: 238, label: 'Calendar: Event start - end times', preview: '13:30-14:45' },
-  { id: 239, label: 'Calendar: Event name', preview: 'Meeting' }
+  { id: 239, label: 'Calendar: Event name (long names scroll on shake)', preview: 'Meeting' }
 );
 
 // Rain outlook (weather) and combined status icons with the hourly beep bell (utilities).
@@ -910,7 +910,7 @@ CORNER_CATEGORIES.filter(function (c) { return c.id === 'wide'; })[0].items.push
 (function () {
   function cat(id) { return CORNER_CATEGORIES.filter(function (c) { return c.id === id; })[0]; }
   var cal = cat('phone') && cat('phone').items;
-  if (cal) cal.push({ id: 120, label: 'Calendar: Event start - end: name', preview: '13:30 - 14:45: Meeting' });
+  if (cal) cal.push({ id: 120, label: 'Calendar: Event start - end: name (long names scroll on shake)', preview: '13:30 - 14:45: Meeting' });
   var w = cat('weather').items;
   w.push(
     { id: 121, label: 'Weather icon + now + high and low (arrow icons)', preview: '(sun) 21 (hi) 24 (lo) 12' },

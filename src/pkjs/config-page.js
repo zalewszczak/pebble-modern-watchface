@@ -547,6 +547,8 @@ configChangelog.css() +
 '  .donate-footnote { text-align: center; color: var(--text-faint); font-size: 11px; line-height: 1.4; margin: 12px 6px 2px; }' +
 '  .modal-confirm-btn { width: 100%; padding: 12px; font-size: 14px; font-weight: 600; color: #fff; background: #ff9200; border: none; border-radius: 8px; margin-top: 8px; }' +
 '  .modal-confirm-btn:active { background: #e08300; }' +
+'  .modal-confirm-btn.is-clean, .slot-save-btn.is-clean { background: var(--border-light); color: var(--text-strong); }' +
+'  .modal-confirm-btn.is-clean:active { background: var(--border-light); }' +
 '  .modal-confirm-btn.danger { background: #e03131; }' +
 '  .modal-confirm-btn.danger:active { background: #c92a2a; }' +
 '  .confirm-image-compare { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 12px; }' +
@@ -808,7 +810,9 @@ configChangelog.modalHtml() +
 '    <div class="checkbox-row" style="margin-top:12px;">' +
 '      <input type="checkbox" id="slotEditShake">' +
 '      <label for="slotEditShake" style="margin:0;">Show only when the watch is shaken</label>' +
+'      <button type="button" class="help-btn" onclick="toggleHelp(\'help-slotEditShake\')">?</button>' +
 '    </div>' +
+'    <div class="help" id="help-slotEditShake" style="display:none;">The complication appears when you shake the watch and disappears again after a while. Set how long it stays visible with the "Shake animations duration" slider in the Animation section.</div>' +
 '    <div class="checkbox-row" style="margin-top:8px;">' +
 '      <input type="checkbox" id="slotEditBigIcon" onchange="renderSlotEditPreview()">' +
 '      <label for="slotEditBigIcon" style="margin:0;">Large icons (2&times;)</label>' +
@@ -823,7 +827,7 @@ configChangelog.modalHtml() +
 '    <div class="help" id="help-slotEditOdd" style="display:none;">The icon appears only when something needs your attention, and leaves empty space otherwise: <b>Battery</b> when the charge drops below 20%, <b>Bluetooth</b> when the connection to your phone is lost, <b>Quiet Time</b> while it is switched on. In combinations, every icon that has no % or ON/OFF text beside it behaves this way.</div>' +
 '    </div>' +
 '    <div class="slot-edit-footer">' +
-'      <button type="button" onclick="saveSlotEditor()" style="width:100%; box-sizing:border-box; padding:14px; font-size:16px; font-weight:600; color:#fff; background:#ff9200; border:none; border-radius:8px;">OK</button>' +
+'      <button type="button" id="slotSaveBtn" class="slot-save-btn modal-confirm-btn is-clean" onclick="saveSlotEditor()" style="padding:14px; font-size:16px; margin-top:0;">Save</button>' +
 '      <button type="button" class="modal-cancel-btn" onclick="closeSlotEditor()" style="margin-top:8px;">Cancel</button>' +
 '    </div>' +
 '  </div>' +
@@ -836,7 +840,7 @@ configMarkerPopup.popupHtml(current) +
 '    <div class="hp-preview"><canvas id="rpPreviewCanvas" width="176" height="' + Math.round(176 * platform.h / platform.w) + '"></canvas>' + '<label class="wc-switch pv-switch" title="Simple preview / realistic preview: the realistic one also shows the background picture, border and automatic day/night colors"><input type="checkbox" class="pv-mode-input" checked onchange="onPreviewModeToggle(this.checked)"><span class="wc-track"><span class="wc-ico wc-ico-phone" aria-label="Simple preview">&#9711;</span><span class="wc-ico wc-ico-watch" aria-label="Realistic preview">&#127748;</span><span class="wc-knob"></span></span></label>' + '</div>' +
 '    <div class="modal-scroll-body" id="rpBody"></div>' +
 '    <div class="modal-footer">' +
-'      <button type="button" class="modal-confirm-btn" onclick="saveRelocPopup()">Save</button>' +
+'      <button type="button" class="modal-confirm-btn is-clean" id="rpSaveBtn" onclick="saveRelocPopup()">Save</button>' +
 '      <button type="button" class="modal-cancel-btn" onclick="cancelRelocPopup()">Cancel</button>' +
 '    </div>' +
 '  </div>' +
@@ -1475,16 +1479,6 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
     sectionLegendHtml('weather', 'Weather') +
 '    <div class="section-body" id="section-weather" style="display:none;">' +
 '    <div class="subsection"></div>' +
-'    <div class="anim-group"><div class="anim-group-title">Icons</div>' +
-'    <label>Icons style</label>' +
-'    <button type="button" class="font-picker-btn font-picker-trigger" id="weatherIconStyleTrigger2" onclick="openWeatherIconStylePicker()"></button>' +
-'    <div class="help">Same choice as in Complications.</div>' +
-'    </div>' +
-'    <div class="anim-group"><div class="anim-group-title">Weather data</div>' +
-'    <div class="help section-intro" onclick="toggleSectionIntro(this)">Weather is read from Pebble plugins; this watchface has no weather service or account of its own.</div>' +
-    configPlugins.weatherSourceHtml(current) +
-
-'    </div>' +
 '    <div class="anim-group"><div class="anim-group-title">Units</div>' +
 '    <div class="field-label-row"><label style="margin-top:10px;">Temperature unit</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-tempUnit\')">?</button></div>' +
       modeButtonGroupHtml('tempUnitGroup', 'tempUnit', [
@@ -1520,6 +1514,16 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '    <div class="field-label-row" style="margin-top:12px;"><button type="button" class="secondary-btn" id="loadPrefUnitsBtn" onclick="loadPreferredUnits()">Load units from Pebble app</button><button type="button" class="help-btn" onclick="toggleHelp(\'help-loadPrefUnits\')">?</button></div>' +
 '    <div class="help" id="help-loadPrefUnits" style="display:none;">Sets the temperature, wind speed and altitude units to the ones chosen in the Pebble app (altitude follows its distance unit: km = meters, mi = feet). The air quality scale has no Pebble app equivalent and is left alone. The change is only kept when you save.</div>' +
 '    <div class="help" id="prefUnitsStatus" style="display:none;"></div>' +
+
+'    </div>' +
+'    <div class="anim-group"><div class="anim-group-title">Icons</div>' +
+'    <label>Icons style</label>' +
+'    <button type="button" class="font-picker-btn font-picker-trigger" id="weatherIconStyleTrigger2" onclick="openWeatherIconStylePicker()"></button>' +
+'    <div class="help">Same choice as in Complications.</div>' +
+'    </div>' +
+'    <div class="anim-group"><div class="anim-group-title">Weather data</div>' +
+'    <div class="help section-intro" onclick="toggleSectionIntro(this)">Weather is read from Pebble plugins; this watchface has no weather service or account of its own.</div>' +
+    configPlugins.weatherSourceHtml(current) +
 
 '    </div>' +
 '    </div>' +
@@ -2569,12 +2573,73 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  permissionWarningUpdate();' +
 '  document.getElementById("slotEditOdd").checked = oddOn && !!BASE_TO_ODD[contentVal];' +
 '  document.getElementById("slotEditModal").className = "modal-overlay open";' +
+'  SLOT_SNAP = slotSnapTake(slotKey); SLOT_DRAFT_SENT = false;' +
+'  var sb = document.getElementById("slotSaveBtn"); if (sb) sb.className = "slot-save-btn modal-confirm-btn is-clean";' +
 '  renderSlotEditPreview();' +
 '}' +
-'function closeSlotEditor() {' +
-'  document.getElementById("slotEditModal").className = "modal-overlay";' +
-'  CURRENT_SLOT_KEY = null;' +
+'var SLOT_SNAP = null, SLOT_LIVE_TIMER = null, SLOT_DRAFT_SENT = false;' +
+'function slotHiddenIds(key) {' +
+'  var def = SLOT_DEFS[key], ids = [def.contentId, def.colorId, key + "Shake", key + "BigIcon", key + "IconRow"];' +
+'  if (def.customPrimsId) ids.push(def.customPrimsId);' +
+'  return ids.filter(function (id) { return !!document.getElementById(id); });' +
 '}' +
+'function slotSnapTake(key) { var o = {}; slotHiddenIds(key).forEach(function (id) { o[id] = document.getElementById(id).value; }); return o; }' +
+// The values the editor would save right now (custom primitives are only committed on Save).
+'function slotDraftValues(key) {' +
+'  var def = SLOT_DEFS[key], o = {};' +
+'  var c = document.getElementById("slotEditContent").value;' +
+'  if (BASE_TO_ODD[c] && document.getElementById("slotEditOdd").checked) c = BASE_TO_ODD[c];' +
+'  o[def.contentId] = c;' +
+'  o[def.colorId] = String(SLOT_EDITOR_DRAFT_COLOR);' +
+'  o[key + "Shake"] = document.getElementById("slotEditShake").checked ? "1" : "0";' +
+'  o[key + "BigIcon"] = document.getElementById("slotEditBigIcon").checked ? "1" : "0";' +
+'  if (document.getElementById(key + "IconRow") && typeof iconRowEditorSave === "function") { var ir = document.getElementById("slotEditIconRow"); o[key + "IconRow"] = ir.disabled ? "0" : (ir.checked ? "1" : "0"); }' +
+'  return o;' +
+'}' +
+'function slotEditDirty() {' +
+'  if (!CURRENT_SLOT_KEY || !SLOT_SNAP) return false;' +
+'  var d = slotDraftValues(CURRENT_SLOT_KEY);' +
+'  for (var id in d) { if (SLOT_SNAP[id] !== undefined && String(SLOT_SNAP[id]) !== String(d[id]) && !(id.slice(-7) === "IconRow" && SLOT_SNAP[id] === "" && d[id] === "0")) return true; }' +
+'  return false;' +
+'}' +
+'function slotEditDraftChanged() {' +
+'  if (!CURRENT_SLOT_KEY || !SLOT_SNAP) return;' +
+'  var dirty = slotEditDirty();' +
+'  var b = document.getElementById("slotSaveBtn"); if (b) b.className = "slot-save-btn modal-confirm-btn" + (dirty ? "" : " is-clean");' +
+'  if (typeof LIVE === "undefined" || !LIVE.active) return;' +
+'  if (!dirty && !SLOT_DRAFT_SENT) return;' +
+'  clearTimeout(SLOT_LIVE_TIMER);' +
+'  SLOT_LIVE_TIMER = setTimeout(function () { slotLiveApply(dirty); }, 450);' +
+'}' +
+// Live editing: the draft goes into the hidden fields (what collectSettings reads) and to the watch; Cancel puts the old values back and sends them again.
+'function slotLiveApply(dirty) {' +
+'  if (!CURRENT_SLOT_KEY || !SLOT_SNAP) return;' +
+'  if (LIVE.busy) { SLOT_LIVE_TIMER = setTimeout(function () { slotLiveApply(dirty); }, 300); return; }' +
+'  var vals = dirty ? slotDraftValues(CURRENT_SLOT_KEY) : SLOT_SNAP;' +
+'  for (var id in vals) { var el = document.getElementById(id); if (el) el.value = vals[id]; }' +
+'  SLOT_DRAFT_SENT = dirty;' +
+'  try { liveSend(collectSettings(false), false); } catch (e) { }' +
+'}' +
+'function slotEditorHide() {' +
+'  document.getElementById("slotEditModal").className = "modal-overlay";' +
+'  CURRENT_SLOT_KEY = null; SLOT_SNAP = null; SLOT_DRAFT_SENT = false;' +
+'  clearTimeout(SLOT_LIVE_TIMER);' +
+'}' +
+'function closeSlotEditor() {' +
+'  if (CURRENT_SLOT_KEY && SLOT_SNAP) {' +
+'    var snap = SLOT_SNAP, wasSent = SLOT_DRAFT_SENT;' +
+'    for (var id in snap) { var el = document.getElementById(id); if (el) el.value = snap[id]; }' +
+'    slotEditorHide();' +
+'    if (wasSent) { try { liveSend(collectSettings(false), false); } catch (e) { } }' +
+'    try { renderSlotPicker(); updatePreview(); } catch (e) { }' +
+'    return;' +
+'  }' +
+'  slotEditorHide();' +
+'}' +
+'(function () {' +
+'  var m = document.getElementById("slotEditModal"); if (!m) return;' +
+'  ["input", "change", "click"].forEach(function (ev) { m.addEventListener(ev, function () { setTimeout(slotEditDraftChanged, 30); }, true); });' +
+'})();' +
 'function saveSlotEditor() {' +
 '  if (!CURRENT_SLOT_KEY) return;' +
 '  var def = SLOT_DEFS[CURRENT_SLOT_KEY];' +
@@ -2589,7 +2654,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '    if (committed === null) return;' +
 '    document.getElementById(def.customPrimsId).value = committed;' +
 '  }' +
-'  closeSlotEditor();' +
+'  slotEditorHide();' +
 '  renderSlotPicker();' +
 '  updateWeatherIconStyleVisibility();' +
 '  updatePreview();' +
@@ -3765,6 +3830,8 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '  if (!root || RP.kind) return;' +
 '  RP.kind = kind; RP.home = root.parentNode; RP.next = root.nextSibling;' +
 '  RP.snap = rpTake(kind);' +
+'  try { RP.snapJson = JSON.stringify(RP.snap); } catch (e) { RP.snapJson = ""; }' +
+'  rpMarkDirty(false);' +
 '  document.getElementById("rpTitle").textContent = RP_TITLES[kind];' +
 '  var body = document.getElementById("rpBody");' +
 '  body.appendChild(root);' +
@@ -3782,6 +3849,16 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '  try { refreshAllSectionSubheaders(); } catch (e) { }' +
 '  updatePreview();' +
 '}' +
+'function rpMarkDirty(d) { var b = document.getElementById("rpSaveBtn"); if (b) b.className = "modal-confirm-btn" + (d ? "" : " is-clean"); }' +
+'function rpCheckDirty() {' +
+'  if (!RP.kind || !RP.snap) return;' +
+'  var now = ""; try { now = JSON.stringify(rpTake(RP.kind)); } catch (e) { return; }' +
+'  rpMarkDirty(now !== RP.snapJson);' +
+'}' +
+'(function () {' +
+'  var body = document.getElementById("rpBody"); if (!body) return;' +
+'  ["input", "change", "click", "touchend", "pointerup", "scroll"].forEach(function (ev) { body.addEventListener(ev, function () { setTimeout(rpCheckDirty, 80); }, true); });' +
+'})();' +
 'function saveRelocPopup() { rpClose(); }' +
 'function cancelRelocPopup() {' +
 '  if (!RP.kind) return;' +
