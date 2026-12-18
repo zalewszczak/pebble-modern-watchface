@@ -6,4 +6,16 @@
 // loaded (the other two would only take phone memory).
 var platform = require('./platform');
 
-module.exports = platform.round ? require('./example-styles/round') : (platform.bw ? require('./example-styles/legacy') : require('./example-styles/square'));
+// A style should describe the whole look: settings an example does not mention take the page's default instead of
+// keeping whatever the previous style left behind (background source, icon rows, animation, grid colours...).
+var DEFAULTS = require('./example-style-defaults.json');
+function withDefaults(presets) {
+  Object.keys(presets).forEach(function (n) {
+    var p = presets[n].preset;
+    if (!p) return;
+    Object.keys(DEFAULTS).forEach(function (k) { if (!(k in p)) p[k] = DEFAULTS[k]; });
+  });
+  return presets;
+}
+
+module.exports = platform.round ? withDefaults(require('./example-styles/round')) : (platform.bw ? require('./example-styles/legacy') : withDefaults(require('./example-styles/square')));

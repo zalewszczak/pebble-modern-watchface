@@ -156,9 +156,9 @@ function script(platform, primitiveSequences) {
 '  hand_translucent: ["hands", "Translucent"], hand_outline: ["hands", "OutlineColor"], hand_hollow: ["hands", "Hollow"], hand_shadow: ["hands", "ShadowEnabled", "shadow"],\n' +
 '  bg_image: ["background", "bgKindGroup"], bg_translucent: ["background", "bgTranslucentRow"], bg_nocache: ["background", "pluginBgCache"],\n' +
 '  border: ["border", "borderSourceGroup"],\n' +
-'  complications: ["section", "corners", "slotPickerDiagram"], health: ["section", "corners", "slotPickerDiagram"], compass: ["section", "corners", "slotPickerDiagram"],\n' +
-'  plugin_text: ["section", "corners", "slotPickerDiagram"], phone_battery: ["section", "corners", "slotPickerDiagram"], music: ["section", "corners", "slotPickerDiagram"],\n' +
-'  comp_outline: ["section", "corners", "outlineStyleGroup"],\n' +
+'  complications: ["section", "style", "slotPickerDiagram"], health: ["section", "style", "slotPickerDiagram"], compass: ["section", "style", "slotPickerDiagram"],\n' +
+'  plugin_text: ["section", "style", "slotPickerDiagram"], phone_battery: ["section", "style", "slotPickerDiagram"], music: ["section", "style", "slotPickerDiagram"],\n' +
+'  comp_outline: ["section", "style", "outlineStyleGroup"],\n' +
 '  shake_smooth: ["section", "animation", "shakeAnimModeGroup"], shake_translucent: ["section", "animation", "shakeAnimModeGroup"], shake_only: ["section", "animation", "shakeAnimModeGroup"],\n' +
 '  startup_flip: ["section", "animation", "startupClockAnimModeGroup"], startup_hands: ["section", "animation", "startupClockAnimModeGroup"], startup_index: ["section", "animation", "startupClockAnimModeGroup"],\n' +
 '  refresh: ["section", "updates", "updateMins"], refresh_extra: ["section", "updates", "updateMins"], loc_check: ["section", "updates", "locCheckMins"], loc_trigger: ["section", "updates", "locTriggerEnabled"],\n' +
