@@ -26,7 +26,9 @@ function windSpeedUnitCode() {
 }
 
 function showSecondsCode() {
-  return (getSetting('CONFIG_SHOW_SECONDS', 'false') === 'true') ? 1 : 0;
+  // 0 = off, 1 = only while the shake animation runs, 2 = always.
+  if (getSetting('CONFIG_SHOW_SECONDS', 'false') === 'true') return 2;
+  return getSetting('CONFIG_SHOW_SECONDS_SHAKE', 'false') === 'true' ? 1 : 0;
 }
 
 function customColorByte(key, fallbackByte) {

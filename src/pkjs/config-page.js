@@ -181,6 +181,7 @@ function buildConfigHtml(current) {
   var mostRecentRawChunk = configState.mostRecentRawChunk;
   var debugTextareaInitial = configState.debugTextareaInitial;
   var secondsChecked = configState.secondsChecked;
+  var secondsShakeChecked = configState.secondsShakeChecked;
   var cornerFontId = configState.cornerFontId;
   var cornerCategoriesForClient = configState.cornerCategoriesForClient;
   var exampleStylesButtonsHtml = configState.exampleStylesButtonsHtml;
@@ -1049,12 +1050,17 @@ configPluginStyles.warningBoxHtml() +
 '    <div class="section-body" id="section-style" style="display:none;">' +
 '    <div class="subsection"></div>' +
 '    <div id="showSecondsRow">' +
-'    <div class="checkbox-row subsection">' +
-'      <input type="checkbox" id="showSeconds" ' + secondsChecked + ' onchange="onShowSecondsChange()">' +
-'      <label for="showSeconds" style="margin:0;">Show second hand</label>' +
-'      <button type="button" class="help-btn" onclick="toggleHelp(\'help-showSeconds\')">?</button>' +
+'    <div class="subsection">' +
+'      <div class="field-label-row"><label>Second hand</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-showSeconds\')">?</button></div>' +
+'      <div class="mode-btn-group" id="secondsModeGroup">' +
+'        <button type="button" class="mode-btn" data-value="0" onclick="setSecondsMode(0)">OFF</button>' +
+'        <button type="button" class="mode-btn" data-value="1" onclick="setSecondsMode(1)">ON SHAKE</button>' +
+'        <button type="button" class="mode-btn" data-value="2" onclick="setSecondsMode(2)">ON</button>' +
+'      </div>' +
+'      <input type="checkbox" id="showSeconds" style="display:none;" ' + secondsChecked + '>' +
+'      <input type="checkbox" id="showSecondsShake" style="display:none;" ' + secondsShakeChecked + '>' +
 '    </div>' +
-'    <div class="help" id="help-showSeconds" style="display:none;">Adds a second hand to the analog face.</div>' +
+'    <div class="help" id="help-showSeconds" style="display:none;">OFF: no second hand. ON: the second hand is always shown. ON SHAKE: the second hand appears when you shake the watch and ticks once a second for the length of the shake animation (set under Shake; the smooth-seconds shake effect can be added on top to make it move smoothly).</div>' +
 '    </div>' +
 
 '    <div id="bigAnalogSettings" class="subsection">' +
@@ -3500,8 +3506,22 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  btn.style.display = "";' +
 '}' +
 configPresetSchedule.clientJs(current.scheduleKnownIds) +
+'function refreshSecondsModeButtons() {' +
+'  var on = document.getElementById("showSeconds").checked, sh = document.getElementById("showSecondsShake").checked;' +
+'  var m = on ? 2 : (sh ? 1 : 0);' +
+'  var g = document.getElementById("secondsModeGroup");' +
+'  if (!g) return;' +
+'  var b = g.getElementsByClassName("mode-btn");' +
+'  for (var i = 0; i < b.length; i++) b[i].className = "mode-btn" + (parseInt(b[i].getAttribute("data-value"), 10) === m ? " active" : "");' +
+'}' +
+'function setSecondsMode(m) {' +
+'  document.getElementById("showSeconds").checked = (m === 2);' +
+'  document.getElementById("showSecondsShake").checked = (m === 1);' +
+'  onShowSecondsChange();' +
+'}' +
 'function onShowSecondsChange() {' +
 '  var box = document.getElementById("showSeconds");' +
+'  refreshSecondsModeButtons();' +
 '  hpUpdateTabs();' +
 '  updatePreview();' +
 '}' +
@@ -3750,10 +3770,11 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '}' +
 'function hpUpdateTabs() {' +
 '  var box = document.getElementById("showSeconds");' +
+'  var shk = document.getElementById("showSecondsShake");' +
 '  var secTab = document.getElementById("hpTab-sec");' +
 '  if (secTab) secTab.disabled = false;' +
 '  var warn = document.getElementById("hpSecWarn");' +
-'  if (warn) warn.style.display = (!!box && !(box.checked && !box.disabled)) ? "block" : "none";' +
+'  if (warn) warn.style.display = (!!box && !(box.checked && !box.disabled) && !(shk && shk.checked)) ? "block" : "none";' +
 '}' +
 'function openHandsPopup() {' +
 '  hpSnap = hpTakeSnapshot();' +
@@ -4711,6 +4732,7 @@ require('./config/config-runtime') +
 'renderMarkerStyleGrid();' +
 'if (window.__modernStartupProgress) window.__modernStartupProgress(62, "Preparing previews…");' +
 'renderCategoryButtons();' +
+'refreshSecondsModeButtons();' +
 'liveInit();' +
 'updateWeatherIconStyleVisibility();' +
 'adjustTopBarSpacing();' +

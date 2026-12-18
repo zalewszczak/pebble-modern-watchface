@@ -8,6 +8,9 @@
 #include "./primitives/primitive_layout.h"
 #include "./primitives/primitive_transport.h"
 
+// The slot cache whose seconds needs the time service asks about (set in set_data, cleared when its layer is destroyed).
+static FeaturesState *s_seconds_state;
+
 // The controller owns feature-state refresh orchestration and the shared
 
 static FontSlot s_corner_font_slot = FONT_SLOT_EMPTY;
@@ -97,6 +100,7 @@ static void feature_controller_recompute_second_slots(FeaturesState *state) {
 
 void feature_controller_set_data(FeaturesState *state, WatchData *data) {
   state->data = data;
+  s_seconds_state = data ? state : NULL;
   feature_icons_set_media_art(data ? data->media_art : NULL);
   feature_layout_recompute(state);
   for (int i = 0; i < FEATURES_MAX_SLOTS; i++) {
@@ -108,6 +112,27 @@ void feature_controller_set_data(FeaturesState *state, WatchData *data) {
 
 void feature_controller_refresh_values(FeaturesState *state) {
   feature_controller_recompute_all_values(state);
+}
+
+void feature_controller_forget_state(FeaturesState *state) {
+  if (s_seconds_state == state) s_seconds_state = NULL;
+}
+
+bool feature_controller_seconds_needed(const WatchData *data) {
+  if (s_seconds_state && s_seconds_state->data == data) {
+    for (int i = 0; i < FEATURES_MAX_SLOTS; i++) {
+      const FeatureSlot *slot = &s_seconds_state->slots[i];
+      if (!slot->active || !slot->needs_second_refresh) continue;
+      if (slot->shake_only && !input_shake_features_active()) continue;
+      return true;
+    }
+    return false;
+  }
+  // No slot cache yet: fall back to "any seconds primitive configured".
+  static const PrimitiveId ids[] = { PRIM_TIME_HMS, PRIM_SECOND, PRIM_SECOND_PAD, PRIM_SECOND_TENS, PRIM_SECOND_ONES };
+  for (size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); i++)
+    if (feature_controller_primitive_in_use(data, ids[i])) return true;
+  return false;
 }
 
 bool feature_controller_primitive_in_use(const WatchData *data, PrimitiveId primitive) {

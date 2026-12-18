@@ -102,8 +102,10 @@ static void hands_controller_update_proc(Layer *layer, GContext *ctx) {
   const bool awake = battery_saver_phase() == BATTERY_SAVER_AWAKE;
   const bool smooth_shake = awake && input_shake_animation_active() && (s_data->shake_anim_mode & 1);
   // With the second hand switched off, the smooth-seconds shake effect shows it for the length of the animation only.
-  const bool show_second_hand = (s_data->show_seconds && awake) || smooth_shake;
-  const int hands_sec = (s_data->show_seconds && awake) ? t->tm_sec : 0;
+  // show_seconds: 0 off, 1 only while the shake window is open (one tick a second), 2 always.
+  const bool second_on = awake && (s_data->show_seconds == 2 || (s_data->show_seconds == 1 && input_shake_features_active()));
+  const bool show_second_hand = second_on || smooth_shake;
+  const int hands_sec = (awake && s_data->show_seconds == 2) ? t->tm_sec : 0;
 
   int32_t hour_angle = (int32_t)(((uint32_t)((t->tm_hour % 12) * 3600 + t->tm_min * 60 + hands_sec) * TRIG_MAX_ANGLE) / (12 * 3600));
 

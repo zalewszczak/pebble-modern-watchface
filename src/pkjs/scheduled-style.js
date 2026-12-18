@@ -12,6 +12,7 @@ var DUE_TOLERANCE_MS = 90 * 1000;
 
 var FIELD_MAP = {
   showSeconds: ['CONFIG_SHOW_SECONDS', 'b'],
+  showSecondsShake: ['CONFIG_SHOW_SECONDS_SHAKE', 'b'],
   handHourStyle: ['CONFIG_HAND_HOUR_STYLE', 's'],
   handHourWidth: ['CONFIG_HAND_HOUR_WIDTH', 's'],
   handHourLength: ['CONFIG_HAND_HOUR_LENGTH', 's'],

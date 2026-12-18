@@ -18,6 +18,7 @@ function deriveConfigState(current) {
     ? current.debugOverrideData
     : (mostRecentRawChunk ? JSON.stringify(mostRecentRawChunk, null, 2) : '');
   var secondsChecked = current.showSeconds ? 'checked' : '';
+  var secondsShakeChecked = current.showSecondsShake ? 'checked' : '';
   var cornerFontId = parseInt(current.cornerFont || '27', 10);
 
   var cornerCategoriesForClient = CORNER_CATEGORIES;
@@ -67,6 +68,7 @@ function deriveConfigState(current) {
     mostRecentRawChunk: mostRecentRawChunk,
     debugTextareaInitial: debugTextareaInitial,
     secondsChecked: secondsChecked,
+    secondsShakeChecked: secondsShakeChecked,
     cornerFontId: cornerFontId,
     cornerCategoriesForClient: cornerCategoriesForClient,
     exampleStylesButtonsHtml: exampleStylesButtonsHtml,

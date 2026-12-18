@@ -61,7 +61,7 @@ typedef struct {
   bool valid;              // true after a valid payload has been received.
   uint8_t error_code;      // 0=none, 1=no location, 2=calculation, 3=send failure.
 
-  bool show_seconds;       // show seconds in the main clock.
+  uint8_t show_seconds;    // second hand: 0 off, 1 only during the shake window, 2 always.
 
   // Primitive-only feature configuration. Content/feature IDs are resolved
   // on the phone and never stored or interpreted by the watch.

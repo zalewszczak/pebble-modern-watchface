@@ -45,7 +45,7 @@ Layer *features_layer_create(GRect frame) {
 
 void features_layer_destroy(Layer *layer) {
   icon_atlas_deinit();
-  if (layer) layer_destroy(layer);
+  if (layer) { feature_controller_forget_state((FeaturesState *)layer_get_data(layer)); layer_destroy(layer); }
 }
 
 void features_layer_set_data(Layer *layer, WatchData *data) {

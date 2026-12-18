@@ -2,9 +2,7 @@
 
 #include "../power/battery_saver.h"
 #include "../features/feature_controller.h"
-
-// Primitive IDs that require per-second updates.
-static const PrimitiveId SECOND_PRECISION_PRIMITIVES[] = { PRIM_TIME_HMS, PRIM_SECOND, PRIM_SECOND_PAD, PRIM_SECOND_TENS, PRIM_SECOND_ONES };
+#include "../input/input.h"
 
 static const WatchData *s_data;
 static TimeServiceTickHandler s_tick_handler;
@@ -13,13 +11,9 @@ static bool s_subscribed;
 static bool s_unit_is_seconds;
 
 static bool needs_second_precision(void) {
-  if (s_data->show_seconds) return true;
-
-  for (size_t i = 0; i < sizeof(SECOND_PRECISION_PRIMITIVES) / sizeof(SECOND_PRECISION_PRIMITIVES[0]); i++) {
-    if (feature_controller_primitive_in_use(s_data, SECOND_PRECISION_PRIMITIVES[i])) return true;
-  }
-
-  return false;
+  if (s_data->show_seconds == 2) return true;                                   // second hand always on
+  if (s_data->show_seconds == 1 && input_shake_features_active()) return true;  // second hand on shake: only during the shake window
+  return feature_controller_seconds_needed(s_data);                             // seconds complications, shake-only ones only while shown
 }
 
 bool time_service_live_seconds_now(time_t now) {

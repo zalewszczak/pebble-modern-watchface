@@ -58,7 +58,7 @@ static const SimpleFieldMapping SIMPLE_FIELD_MAP[] = {
   { MK_HOURLY_VIBE_START_MIN, F_U16, offsetof(WatchData, hourly_vibe_start_min) },
   { MK_HOURLY_VIBE_END_MIN, F_U16, offsetof(WatchData, hourly_vibe_end_min) },
   { MK_NEXT_STYLE_CHECK, F_TIME, offsetof(WatchData, next_style_check) },
-  { MK_SHOW_SECONDS, F_BOOL, offsetof(WatchData, show_seconds) },
+  { MK_SHOW_SECONDS, F_U8_MAX2, offsetof(WatchData, show_seconds) },
   { MK_SHAKE_ONLY_MASK, F_U16, offsetof(WatchData, shake_only_mask) },
   { MK_BIG_ICON_MASK, F_U16, offsetof(WatchData, big_icon_mask) },
   { MK_BG_ANIM_MODE, F_U8_MAX2, offsetof(WatchData, bg_anim_mode) },

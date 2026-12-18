@@ -136,6 +136,7 @@ function buildCurrent() {
     tempUnit: getSetting('CONFIG_TEMP_UNIT', 'C'),
     windSpeedUnit: getSetting('CONFIG_WIND_SPEED_UNIT', 'kmh'),
     showSeconds: getSetting('CONFIG_SHOW_SECONDS', 'false') === 'true',
+    showSecondsShake: getSetting('CONFIG_SHOW_SECONDS_SHAKE', 'false') === 'true',
     customBg: getSetting('CONFIG_CUSTOM_BG', '255'),
     customText: getSetting('CONFIG_CUSTOM_TEXT', '192'),
     customAccent: getSetting('CONFIG_CUSTOM_ACCENT', '192'),
@@ -457,6 +458,7 @@ function applySettingsObject(settings) {
   setSetting('CONFIG_TEMP_UNIT', (settings.CONFIG_TEMP_UNIT === 'F' || settings.CONFIG_TEMP_UNIT === 'K') ? settings.CONFIG_TEMP_UNIT : 'C');
   setSetting('CONFIG_WIND_SPEED_UNIT', settings.CONFIG_WIND_SPEED_UNIT || 'kmh');
   setSetting('CONFIG_SHOW_SECONDS', settings.CONFIG_SHOW_SECONDS ? 'true' : 'false');
+  setSetting('CONFIG_SHOW_SECONDS_SHAKE', settings.CONFIG_SHOW_SECONDS_SHAKE ? 'true' : 'false');
   setSetting('CONFIG_CUSTOM_BG', settings.CONFIG_CUSTOM_BG || '255');
   setSetting('CONFIG_CUSTOM_TEXT', settings.CONFIG_CUSTOM_TEXT || '192');
   setSetting('CONFIG_CUSTOM_ACCENT', settings.CONFIG_CUSTOM_ACCENT || '192');

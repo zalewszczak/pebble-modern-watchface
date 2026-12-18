@@ -6,6 +6,7 @@
 #include "./layout_controller.h"
 #include "../features/features_layer.h"
 #include "../input/input.h"
+#include "../timing/time_service.h"
 #include "../power/battery_saver.h"
 #include "../features/primitives/startup_flip.h"
 
@@ -53,6 +54,9 @@ static void input_animation_frame_handler(void *context) {
 
 static void input_shake_features_changed_handler(void *context) {
   (void)context;
+  // The second hand (ON SHAKE) and shake-only seconds complications need second ticks only while the window is open.
+  time_service_update();
+  if (layout_controller_hands_layer()) layer_mark_dirty(layout_controller_hands_layer());
   // The weather border (in the dial's cached background) may be shake-only.
   if (layout_controller_dial_layer()) layer_mark_dirty(layout_controller_dial_layer());
   Layer *features = layout_controller_features_layer();

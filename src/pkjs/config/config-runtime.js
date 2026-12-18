@@ -25,6 +25,7 @@ module.exports =
 '    CONFIG_ALTITUDE_UNIT: document.getElementById("altitudeUnit").value,' +
 '    CONFIG_WEATHER_ICON_STYLE: document.getElementById("weatherIconStyle").value,' +
 '    CONFIG_SHOW_SECONDS: showSecondsVal,' +
+'    CONFIG_SHOW_SECONDS_SHAKE: document.getElementById("showSecondsShake").checked,' +
 '    CONFIG_CUSTOM_BG: document.getElementById("customBgValue").value,' +
 '    CONFIG_CUSTOM_TEXT: document.getElementById("customTextValue").value,' +
 '    CONFIG_CUSTOM_ACCENT: document.getElementById("customAccentValue").value,' +

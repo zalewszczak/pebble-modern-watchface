@@ -164,14 +164,14 @@ function estimateBatteryUsage(s, env) {
 
   // ---- seconds ------------------------------------------------------------------------------------------
   var secondHand = on(s.CONFIG_SHOW_SECONDS);
-  var secondsLive = secondHand || secondsComp;
+  // A seconds complication shown only on shake, or the ON SHAKE second hand, ticks every second only while the shake window is open.
+  var secondsLive = secondHand || secondsCompVisible;
   var dm = 1;                      // multiplier for everything that is redrawn on every frame
   if (secondsLive) {
     dm = 1 + (K.SECONDS_DRAW_FACTOR - 1) * awake;
     var base = secondHand ? K.SECONDS_BASE : K.SECONDS_COMPLICATION;
     var why = secondHand ? 'The second hand makes the watch redraw every second.' :
-      (secondsCompVisible ? 'A seconds complication makes the watch redraw every second.' :
-        'A seconds complication, even one shown only on shake, keeps the second-by-second redraw running all day.');
+      'A seconds complication makes the watch redraw every second.';
     if (saver) why += ' Battery saver stops it after 2 h without a shake.';
     add('seconds', secondHand ? 'Second hand' : 'Seconds complication', base * awake, why, STAR_SECONDS);
   }
