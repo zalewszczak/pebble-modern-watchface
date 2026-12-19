@@ -71,9 +71,7 @@ function snapshotAll() {
 }
 
 module.exports = {
-  classifyError: classifyError,
   recordAttempt: recordAttempt,
-  loadLog: loadLog,
   serviceStatus: serviceStatus,
   snapshotAll: snapshotAll,
   SERVICES: SERVICES,

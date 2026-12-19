@@ -127,12 +127,10 @@ function syncIfNeeded() {
 }
 
 module.exports = {
-  WATCH_SLOT: WATCH_SLOT,
   current: current,
   applyUpdate: applyUpdate,
   library: library,
   applyLibraryOps: applyLibraryOps,
   syncIfNeeded: syncIfNeeded,
-  stampOf: stampOf,
   cleanMeta: cleanMeta
 };

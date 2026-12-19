@@ -41,6 +41,5 @@ module.exports = {
   setSetting: setSetting,
   getRaw: getRaw,
   removeSetting: removeSetting,
-  scopedKey: scopedKey,
-  isScoped: isScoped
+  scopedKey: scopedKey
 };

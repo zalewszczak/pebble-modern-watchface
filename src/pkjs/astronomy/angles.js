@@ -46,7 +46,6 @@ module.exports = {
   tand: tand,
   atan2d: atan2d,
   asind: asind,
-  acosd: acosd,
   norm360: norm360,
   julianDay: julianDay,
   julianCenturies: julianCenturies,

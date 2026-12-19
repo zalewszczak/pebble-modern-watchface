@@ -182,8 +182,6 @@ void weather_border_draw(GContext *ctx, const WeatherBorderLook *look, GRect bou
   if (fb) {
     const GBitmapFormat f = gbitmap_get_format(fb);
     if (f != GBitmapFormat8Bit && f != GBitmapFormat8BitCircular) {
-      static bool logged;
-      if (!logged) { logged = true; APP_LOG(APP_LOG_LEVEL_WARNING, "border: fb format %d unsupported", (int)f); }
       graphics_release_frame_buffer(ctx, fb);
       fb = NULL;
     }

@@ -48,10 +48,6 @@ var MOON_DIST_TERMS = [
   [0, 0, 0, 2, -3149]
 ];
 
-function eFactorForM(Mcoef) {
-  return Mcoef === 0 ? 1 : null;
-}
-
 function moonPosition(T) {
   var Lp = norm360(218.3164477 + 481267.88123421 * T - 0.0015786 * T * T + T * T * T / 538841);
   var D = norm360(297.8501921 + 445267.1114034 * T - 0.0018819 * T * T + T * T * T / 545868);

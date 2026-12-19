@@ -315,7 +315,6 @@ function calendarInfo() {
 function musicText() { return { state: needs.music ? music.state : 0, title: needs.music ? music.title : '', artist: needs.music ? music.artist : '' }; }
 
 module.exports = {
-  ART: ART,
   init: init, setNeeds: setNeeds, needsFromPrimitiveIds: needsFromPrimitiveIds, fill: fill,
   phoneState: phoneState, musicText: musicText, calendarInfo: calendarInfo,
   status: function () { return { phone: phoneStatus, music: musicStatus }; },

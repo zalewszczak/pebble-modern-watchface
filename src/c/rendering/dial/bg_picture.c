@@ -9,8 +9,6 @@ bool bg_picture_draw(GContext *ctx, GRect bounds, BgPicture pic) {
   for (int i = 0; i < BG_PICTURE_MAX_PARTS && pic.id[i]; i++) {
     GBitmap *bm = gbitmap_create_with_resource(pic.id[i]);
     if (!bm) {
-      APP_LOG(APP_LOG_LEVEL_WARNING, "bg picture part %d: no memory (heap free %u, used %u)", i,
-              (unsigned)heap_bytes_free(), (unsigned)heap_bytes_used());
       return false;
     }
     const GRect b = gbitmap_get_bounds(bm);

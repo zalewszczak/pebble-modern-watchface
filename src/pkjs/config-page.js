@@ -1,6 +1,6 @@
 // config-page.js -- builds the settings webview HTML for the classic
 var WATCHFACE_NAME = "modern";
-var APP_VERSION = "4.0.11";
+var APP_VERSION = "4.0.12";
 
 var PRESETS_LOOKUPS = require('./presets-lookups');
 var FONT_LOOKUP = PRESETS_LOOKUPS.FONT_LOOKUP;

@@ -1141,7 +1141,6 @@ function backgroundScript(current) {
 module.exports = {
   BG_W: BG_W,
   BG_H: BG_H,
-  BG_SLOT_COUNT: BG_SLOT_COUNT,
   backgroundSectionHtml: backgroundSectionHtml,
   backgroundModalHtml: backgroundModalHtml,
   backgroundCss: backgroundCss,

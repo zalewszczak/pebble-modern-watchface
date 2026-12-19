@@ -6,7 +6,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '../../src/pkjs');
-const INBOX = 1200; // APPMSG_INBOX_SIZE in src/c/data/watch_data.h
+const INBOX = parseInt(require('fs').readFileSync(path.join(__dirname, '../../src/c/data/watch_data.h'), 'utf8').match(/#define APPMSG_INBOX_SIZE (\d+)/)[1], 10); // APPMSG_INBOX_SIZE in src/c/data/watch_data.h
 
 function run(platformName, script) {
   const code = `

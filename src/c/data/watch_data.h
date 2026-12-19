@@ -4,16 +4,6 @@
 #include "./hand_types.h"
 #include "./marker_types.h"
 
-// AppMessage chunk types. Values must match PKJS MSG_TYPE.
-typedef enum {
-  MSG_TYPE_STATUS = 0,      // status/error/location
-  MSG_TYPE_WEATHER = 1,     // current weather
-  MSG_TYPE_ASTRONOMY = 2,   // Sun/Moon/planet data
-  MSG_TYPE_SKY_EFFECTS = 3, // aurora/meteors/ISS
-  MSG_TYPE_FEATURES = 4,    // feature layout/content
-  MSG_TYPE_SETTINGS = 5,    // display settings
-} MsgType;
-
 // Planet array order; must match PKJS.
 typedef enum {
   PLANET_MERCURY = 0,
@@ -27,8 +17,10 @@ typedef enum {
 // Largest BORDER_DATA block: 1 + 3 layers * (12 colours + 2 mask bytes + 12 second colours).
 #define BORDER_DATA_MAX 80
 
-// Sized for the largest inbound AppMessage chunk.
-#define APPMSG_INBOX_SIZE 1200
+// Sized for the largest inbound AppMessage: the feature chunk with the full phone slot table (about 700 bytes), see
+// tests/pkjs/message-inbox.test.js. The chunk types are decided on the phone (src/pkjs/comms/message-schema.js); the watch
+// does not look at them.
+#define APPMSG_INBOX_SIZE 768
 #define APPMSG_OUTBOX_SIZE 64
 
 // Forecast slots: 0-5 = 1-6 hours ahead, 6-8 = 1-3 days ahead (the original

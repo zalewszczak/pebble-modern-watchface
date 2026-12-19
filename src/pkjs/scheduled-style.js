@@ -370,11 +370,8 @@ module.exports = {
   SLOT_COUNT: SLOT_COUNT,
   FIELD_MAP: FIELD_MAP,
   DUAL_MAP: DUAL_MAP,
-  UI_ONLY_IDS: UI_ONLY_IDS,
   knownIds: knownIds,
   applyPreset: applyPreset,
-  parseSchedule: parseSchedule,
-  occurrenceAfter: occurrenceAfter,
   nextCheckSeconds: nextCheckSeconds,
   applyDue: applyDue,
   persistSlotSchedule: persistSlotSchedule

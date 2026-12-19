@@ -151,12 +151,6 @@ function redGreen(pct) {
 var RULES = {};
 function rule(id, fn) { RULES[id] = fn; }
 
-function stripPrefix(rec, p) { if (!rec.icon && rec.text.indexOf(p) === 0) rec.text = rec.text.slice(p.length); return rec; }
-function stripSuffix(rec, sfx) {
-  if (!rec.icon && rec.text.length >= sfx.length && rec.text.slice(-sfx.length) === sfx) rec.text = rec.text.slice(0, -sfx.length);
-  return rec;
-}
-
 // Temperatures ----------------------------------------------------------------------------------------------
 function tempRec(raw, u, prefix) {
   var t = wn.formatTempDisplay(raw, u.temp);

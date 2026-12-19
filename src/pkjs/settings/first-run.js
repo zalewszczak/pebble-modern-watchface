@@ -94,8 +94,6 @@ function applyPreferences(prefs, pluginManager, styleStart) {
 }
 
 module.exports = {
-  WATCH_DEFAULTS: WATCH_DEFAULTS,
-  COMPLICATION_SLOTS: COMPLICATION_SLOTS,
   seedIfFresh: seedIfFresh,
   markDone: markDone,
   pending: pending,

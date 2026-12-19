@@ -271,12 +271,10 @@ function init(pushFnArg) {
 
 module.exports = {
   SLOT_COUNT: SLOT_COUNT,
-  TEXT_LEN: TEXT_LEN,
   wrapLines: wrapLines,
   partOfKey: partOfKey,
   tickerText: tickerText,
   scrollSlots: scrollSlots,
-  SCROLL_PART: SCROLL_PART,
   TICKER_MAX: TICKER_MAX,
   hasApi: hasApi,
   status: status,
@@ -284,6 +282,5 @@ module.exports = {
   getSlots: getSlots,
   setSlots: setSlots,
   texts: texts,
-  init: init,
-  textFromPayloads: textFromPayloads
+  init: init
 };

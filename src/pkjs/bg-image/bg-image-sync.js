@@ -9,7 +9,8 @@ var SLOT_COUNT = 9;
 var PLUGIN_SLOT = SLOT_COUNT + 1;
 var WATCH_SLOTS = PLUGIN_SLOT;
 var PERSIST_CHUNK_BYTES = 255;
-var MESSAGE_PAYLOAD_BYTES = PERSIST_CHUNK_BYTES * 4;
+// Two persist chunks per message keeps the watch inbox small (APPMSG_INBOX_SIZE).
+var MESSAGE_PAYLOAD_BYTES = PERSIST_CHUNK_BYTES * 2;
 var platform = require('../platform');
 var WATCH_STAMPS_KEY = 'BG_WATCH_STAMPS' + platform.suffix;
 
@@ -309,7 +310,6 @@ pluginBg.setOnChange(function () { syncIfNeeded(); });
 
 module.exports = {
   SLOT_COUNT: SLOT_COUNT,
-  PLUGIN_SLOT: PLUGIN_SLOT,
   getSlots: getSlots,
   applySlotUpdates: applySlotUpdates,
   selection: selection,

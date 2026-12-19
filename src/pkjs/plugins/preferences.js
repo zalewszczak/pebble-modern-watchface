@@ -116,12 +116,9 @@ function complicationKey(c) {
 }
 
 module.exports = {
-  MAX_COMPLICATIONS: MAX_COMPLICATIONS,
   hasApi: hasApi,
   capture: capture,
   snapshot: snapshot,
   unitSettings: unitSettings,
-  complicationKey: complicationKey,
-  parseUnits: parseUnits,
-  parseComplications: parseComplications
+  complicationKey: complicationKey
 };

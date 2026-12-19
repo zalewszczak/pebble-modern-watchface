@@ -56,16 +56,13 @@ void marker_download_begin(uint32_t stamp, uint16_t chunks, uint16_t w, uint16_t
 
 void marker_download_write(uint16_t index, const uint8_t *data, uint16_t len) {
   if (!s_pending || index >= s_pend.chunks || len > CHUNK_BYTES) { s_pending = false; return; }
-  if (persist_write_data(KEY_CHUNK_BASE + index, data, len) != (int)len) {
-    APP_LOG(APP_LOG_LEVEL_ERROR, "downloaded index: storage write failed at chunk %d", (int)index);
-    s_pending = false;
-  }
+  if (persist_write_data(KEY_CHUNK_BASE + index, data, len) != (int)len) s_pending = false;
 }
 
 bool marker_download_commit(uint32_t stamp) {
   bool ok = s_pending && stamp == s_pend.stamp;
   s_pending = false;
-  if (!ok) { APP_LOG(APP_LOG_LEVEL_ERROR, "downloaded index: transfer incomplete"); return false; }
+  if (!ok) return false;
   if (persist_write_data(KEY_HEADER, &s_pend, sizeof(s_pend)) != (int)sizeof(s_pend)) return false;
   s_hdr = s_pend;
   s_loaded = true;
@@ -112,7 +109,6 @@ void marker_download_draw(GContext *ctx, GRect bounds, GColor color, bool transl
     const uint32_t off = (uint32_t)i * CHUNK_BYTES;
     const uint32_t n = total - off < CHUNK_BYTES ? total - off : CHUNK_BYTES;
     if (persist_read_data(KEY_CHUNK_BASE + i, buf, n) != (int)n) {
-      APP_LOG(APP_LOG_LEVEL_ERROR, "downloaded index: chunk %d missing in storage", (int)i);
       return;
     }
     for (uint32_t k = 0; k < n; k++) {

@@ -26,10 +26,6 @@ function meteorIntensityGradientRGB(pct) {
   var v = 90 + Math.trunc((165 * frac1000) / 1000);
   return [v, v, v];
 }
-function formatMeteorDisplay(intensity, name) {
-  if (typeof intensity === 'number' && intensity > 0 && name) return name;
-  return 'N/A';
-}
 function meteorGradientColorByte(intensity) {
   var pct = (typeof intensity === 'number' && !isNaN(intensity)) ? intensity : 0;
   var rgb = meteorIntensityGradientRGB(pct);
@@ -56,7 +52,6 @@ function auroraGradientColorByte(kpX10) {
 module.exports = {
   formatMoonPhaseDisplay: formatMoonPhaseDisplay,
   formatSaturnRingsDisplay: formatSaturnRingsDisplay,
-  formatMeteorDisplay: formatMeteorDisplay,
   meteorGradientColorByte: meteorGradientColorByte,
   formatAuroraKpDisplay: formatAuroraKpDisplay,
   auroraGradientColorByte: auroraGradientColorByte
