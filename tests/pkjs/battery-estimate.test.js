@@ -109,7 +109,7 @@ test('battery life reduction: seconds 50-65%, never reaches 100%, row cuts add u
 });
 
 test('emery, flint and diorite show about 50% where gabbro shows about 70% for the same load', () => {
-  const heavy = { CONFIG_SHOW_SECONDS: 'true', CONFIG_BATTERY_SAVER_ENABLED: 'false', CONFIG_SHAKE_ANIM_MODE: '1' };
+  const heavy = { CONFIG_SHOW_SECONDS: 'true', CONFIG_BATTERY_SAVER_ENABLED: 'false' };
   const round = est(heavy, ENV);
   const square = est(heavy, Object.assign({}, ENV, { round: false }));
   assert.ok(Math.abs(square.reduction / round.reduction - 5 / 7) < 1e-9);

@@ -54,6 +54,7 @@ function estimateBatteryUsage(s, env) {
     PHONE_BATTERY: 3,           // phone battery follows the phone's charge level
     MUSIC: 4,                   // track/playback changes re-send layout + slot table
     SHAKE_SMOOTH_PER_S: 1,      // 30 fps full redraw
+    SHAKE_ROUND_MUL: 2.5,       // gabbro redraws far more pixels per frame, so every shake effect costs clearly more there
     SHAKE_SECOND_PER_S: 0.05,   // second hand on shake: one redraw a second (1/30 of the smooth effect) plus the tick subscription
     SHAKE_TRANSLUCENT_PER_S: 0.15, // hands translucent alone: one redraw every 0.5 s
     SHAKE_ONLY_COMPLICATIONS: 0.3,
@@ -236,16 +237,17 @@ function estimateBatteryUsage(s, env) {
   shakeSecs = Math.min(shakeSecs, 30);
   var animMode = parseInt(s.CONFIG_SHAKE_ANIM_MODE, 10);
   var smooth = !isNaN(animMode) && (animMode & 1) === 1;   // with the second hand off it is shown only while the effect lasts
+  var sm = env.round ? K.SHAKE_ROUND_MUL : 1;   // shake effect cost on the round screen
   var shakeTrans = on(s.CONFIG_SHAKE_HANDS_TRANSLUCENT);
-  if (!secondHand && !smooth && on(s.CONFIG_SHOW_SECONDS_SHAKE)) add('shake_seconds', 'Second hand on shake', shakeSecs * K.SHAKE_SECOND_PER_S,
+  if (!secondHand && !smooth && on(s.CONFIG_SHOW_SECONDS_SHAKE)) add('shake_seconds', 'Second hand on shake', shakeSecs * K.SHAKE_SECOND_PER_S * sm,
       'After each shake the second hand ticks once a second for ' + shakeSecs + ' s.', STAR_SHAKE);
-  if (smooth) add('shake_smooth', 'Smooth second hand on shake', shakeSecs * K.SHAKE_SMOOTH_PER_S,
+  if (smooth) add('shake_smooth', 'Smooth second hand on shake', shakeSecs * K.SHAKE_SMOOTH_PER_S * sm,
       shakeSecs + ' s of 30 frames per second after each shake.', STAR_SHAKE);
   if (shakeTrans) add('shake_translucent', 'Semi-transparent hands on shake',
-      shakeSecs * (smooth ? K.SHAKE_SMOOTH_PER_S : K.SHAKE_TRANSLUCENT_PER_S),
+      shakeSecs * (smooth ? K.SHAKE_SMOOTH_PER_S : K.SHAKE_TRANSLUCENT_PER_S) * sm,
       smooth ? 'Hands are drawn pixel by pixel at 30 frames per second.' : 'Hands are redrawn twice a second while the effect lasts.', STAR_SHAKE);
   var borderShake = borderSrc > 0 && on(s.CONFIG_BORDER_WEATHER_SHAKE);
-  if (shakeOnlySlots > 0 || borderShake) add('shake_only', 'Shown only on shake', K.SHAKE_ONLY_COMPLICATIONS,
+  if (shakeOnlySlots > 0 || borderShake) add('shake_only', 'Shown only on shake', K.SHAKE_ONLY_COMPLICATIONS * sm,
       'Each shake opens a ' + shakeSecs + ' s window with extra redraws.', STAR_SHAKE);
 
   // ---- launch animations --------------------------------------------------------------------------------

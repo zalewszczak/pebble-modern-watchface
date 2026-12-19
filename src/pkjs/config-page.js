@@ -1053,6 +1053,65 @@ configPluginStyles.warningBoxHtml() +
     sectionLegendHtml('style', 'Style') +
 '    <div class="section-body" id="section-style" style="display:none;">' +
 '    <div class="help section-intro" onclick="toggleSectionIntro(this)">Complications are small info readouts (weather, health, date/time, and more) placed around your watch face. Tap a slot on the diagram below to pick what it shows and how it\'s colored -- grayed-out slots aren\'t available for your current style.</div>' +
+'    <div class="anim-group"><div class="anim-group-title">Face and hands</div>' +
+'    <div id="showSecondsRow">' +
+'    <div class="subsection">' +
+'      <div class="field-label-row"><label>Second hand</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-showSeconds\')">?</button></div>' +
+'      <div class="mode-btn-group" id="secondsModeGroup">' +
+'        <button type="button" class="mode-btn" data-value="0" onclick="setSecondsMode(0)">OFF</button>' +
+'        <button type="button" class="mode-btn" data-value="1" onclick="setSecondsMode(1)">ON SHAKE</button>' +
+'        <button type="button" class="mode-btn" data-value="2" onclick="setSecondsMode(2)">ON</button>' +
+'      </div>' +
+'      <input type="checkbox" id="showSeconds" style="display:none;" ' + secondsChecked + '>' +
+'      <input type="checkbox" id="showSecondsShake" style="display:none;" ' + secondsShakeChecked + '>' +
+'    </div>' +
+'    <div class="help" id="help-showSeconds" style="display:none;">OFF: no second hand. ON: the second hand is always shown. ON SHAKE: the second hand appears when you shake the watch and ticks once a second for the length of the shake animation (set under Shake; the smooth-seconds shake effect can be added on top to make it move smoothly).</div>' +
+'    </div>' +
+
+'    <div id="bigAnalogSettings" class="subsection">' +
+
+      subsectionLegendHtml('hands', 'Hands style', '', 'openHandsPopup()') +
+'      <div id="customHandSection" style="display:none;">' + handHiddenInputsHtml(current) + '</div>' +
+
+      subsectionLegendHtml('indices', 'Indices style', '', 'openMarkerStyleModal()') +
+'      <div class="subsection-body" id="subsec-indices" style="display:none;">' +
+'      <div class="field-label-row"><label>Hour/seconds indices style</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-indicesStyle\')">?</button></div>' +
+'      <button type="button" class="marker-edit-btn" id="markerStyleTriggerBtn" style="margin-top:8px;" onclick="openMarkerStyleModal()">Indices style: <span id="markerStyleTriggerLabel"></span> &rsaquo;</button>' +
+'      <select id="bigAnalogMarkerStyle" style="display:none;" onchange="onMarkerStyleChange()">' +
+'        <option value="10"' + (current.bigAnalogMarkerStyle === '10' ? ' selected' : '') + '>Minimal (thin hour indices only)</option>' +
+'        <option value="20"' + (current.bigAnalogMarkerStyle === '20' ? ' selected' : '') + '>Downloaded</option>' +
+'        <option value="9"' + (current.bigAnalogMarkerStyle === '9' ? ' selected' : '') + '>Classy</option>' +
+'        <option value="0"' + (current.bigAnalogMarkerStyle === '0' ? ' selected' : '') + '>None</option>' +
+'        <option value="1"' + (current.bigAnalogMarkerStyle === '1' ? ' selected' : '') + '>Braun</option>' +
+'        <option value="2"' + (current.bigAnalogMarkerStyle === '2' ? ' selected' : '') + '>Swiss</option>' +
+'        <option value="3"' + (current.bigAnalogMarkerStyle === '3' || !current.bigAnalogMarkerStyle ? ' selected' : '') + '>Modern</option>' +
+'        <option value="4"' + (current.bigAnalogMarkerStyle === '4' ? ' selected' : '') + '>' + markerTitle('4', 'Shadow') + '</option>' +
+'        <option value="5"' + (current.bigAnalogMarkerStyle === '5' ? ' selected' : '') + '>Tally</option>' +
+'        <option value="6"' + (current.bigAnalogMarkerStyle === '6' ? ' selected' : '') + '>Bell</option>' +
+'        <option value="7"' + (current.bigAnalogMarkerStyle === '7' ? ' selected' : '') + '>Fancy</option>' +
+'        <option value="8"' + (current.bigAnalogMarkerStyle === '8' ? ' selected' : '') + '>Custom</option>' +
+        MARKER_VARIANT_STYLES.map(function (s) { return '<option value="' + s.value + '"' + (current.bigAnalogMarkerStyle === s.value ? ' selected' : '') + '>' + s.title + '</option>'; }).join('') +
+'      </select>' +
+'      <div class="help" id="help-indicesStyle" style="display:none;">Choose the hour/second markers around the analog face, or design your own. Greyed-out options do not work with the selected indices: semi transparent needs indices (not none), and inverted blend only works with bitmap indices on colour watches.</div>' +
+
+'      <div id="customMarkerSection" style="display:none;">' +
+          customMarkerHiddenInputsHtml(current) +
+'      </div>' +
+'      </div>' +
+'    </div>' +
+
+'    <div' + (platform.bw ? ' style="display:none;"' : '') + '>' +  // no picture backgrounds on the B&W watches
+      subsectionLegendHtml('background', 'Background style', '', 'openRelocPopup(\'background\')') +
+'      <div class="subsection-body" id="subsec-background" style="display:none;">' +
+        configBackground.backgroundSectionHtml(current) +
+'      </div>' +
+'    </div>' +
+'    <div>' +
+      subsectionLegendHtml('border', 'Border style', '', 'openRelocPopup(\'border\')') +
+'      <div class="subsection-body" id="subsec-border" style="display:none;">' +
+        configBorder.borderSectionHtml(current) +
+'      </div>' +
+'    </div>' +
 
 '    <div id="slotPickerDiagram">' +
 '      <canvas id="slotPickerBg" width="400" height="' + Math.round(400 * platform.h / platform.w) + '"></canvas>' +
@@ -1082,7 +1141,7 @@ configPluginStyles.warningBoxHtml() +
 
 '    </div>' +
 '    <div class="anim-group"><div class="anim-group-title">Fonts</div>' +
-'    <div class="field-label-row"><label for="cornerFont">Font</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-cornerFont\')">?</button></div>' +
+'    <div class="field-label-row"><label for="cornerFont">Complications font</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-cornerFont\')">?</button></div>' +
 
 '    <select id="cornerFont" onchange="onCornerFontChange()" style="display:none;">' + fontOptionsHtml(cornerFontId, false) + '</select>' +
 '    <button type="button" class="font-picker-btn font-picker-trigger" id="cornerFontTrigger" onclick="openFontPicker(\'cornerFont\')">' +
@@ -1210,66 +1269,6 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '    <div class="field-label-row" style="margin-top:12px;"><button type="button" class="secondary-btn" id="loadPrefFeaturesBtn" onclick="loadPreferredFeatures()">Load user preferences</button><button type="button" class="help-btn" onclick="toggleHelp(\'help-loadPrefFeatures\')">?</button></div>' +
 '    <div class="help" id="help-loadPrefFeatures" style="display:none;">Fills Upper-middle line 2, Bottom-middle line 1 and the first line on the left and on the right with the readings you chose in the Pebble app (Settings &rarr; Plugins &rarr; Complications), in that order. They replace what those four slots show now; the change is only kept when you save.</div>' +
 '    <div class="help" id="prefFeaturesStatus" style="display:none;"></div>' +
-'    </div>' +
-'    <div class="anim-group"><div class="anim-group-title">Face and hands</div>' +
-'    <div class="subsection"></div>' +
-'    <div id="showSecondsRow">' +
-'    <div class="subsection">' +
-'      <div class="field-label-row"><label>Second hand</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-showSeconds\')">?</button></div>' +
-'      <div class="mode-btn-group" id="secondsModeGroup">' +
-'        <button type="button" class="mode-btn" data-value="0" onclick="setSecondsMode(0)">OFF</button>' +
-'        <button type="button" class="mode-btn" data-value="1" onclick="setSecondsMode(1)">ON SHAKE</button>' +
-'        <button type="button" class="mode-btn" data-value="2" onclick="setSecondsMode(2)">ON</button>' +
-'      </div>' +
-'      <input type="checkbox" id="showSeconds" style="display:none;" ' + secondsChecked + '>' +
-'      <input type="checkbox" id="showSecondsShake" style="display:none;" ' + secondsShakeChecked + '>' +
-'    </div>' +
-'    <div class="help" id="help-showSeconds" style="display:none;">OFF: no second hand. ON: the second hand is always shown. ON SHAKE: the second hand appears when you shake the watch and ticks once a second for the length of the shake animation (set under Shake; the smooth-seconds shake effect can be added on top to make it move smoothly).</div>' +
-'    </div>' +
-
-'    <div id="bigAnalogSettings" class="subsection">' +
-
-      subsectionLegendHtml('hands', 'Hands style', '', 'openHandsPopup()') +
-'      <div id="customHandSection" style="display:none;">' + handHiddenInputsHtml(current) + '</div>' +
-
-      subsectionLegendHtml('indices', 'Indices style', '', 'openMarkerStyleModal()') +
-'      <div class="subsection-body" id="subsec-indices" style="display:none;">' +
-'      <div class="field-label-row"><label>Hour/seconds indices style</label><button type="button" class="help-btn" onclick="toggleHelp(\'help-indicesStyle\')">?</button></div>' +
-'      <button type="button" class="marker-edit-btn" id="markerStyleTriggerBtn" style="margin-top:8px;" onclick="openMarkerStyleModal()">Indices style: <span id="markerStyleTriggerLabel"></span> &rsaquo;</button>' +
-'      <select id="bigAnalogMarkerStyle" style="display:none;" onchange="onMarkerStyleChange()">' +
-'        <option value="10"' + (current.bigAnalogMarkerStyle === '10' ? ' selected' : '') + '>Minimal (thin hour indices only)</option>' +
-'        <option value="20"' + (current.bigAnalogMarkerStyle === '20' ? ' selected' : '') + '>Downloaded</option>' +
-'        <option value="9"' + (current.bigAnalogMarkerStyle === '9' ? ' selected' : '') + '>Classy</option>' +
-'        <option value="0"' + (current.bigAnalogMarkerStyle === '0' ? ' selected' : '') + '>None</option>' +
-'        <option value="1"' + (current.bigAnalogMarkerStyle === '1' ? ' selected' : '') + '>Braun</option>' +
-'        <option value="2"' + (current.bigAnalogMarkerStyle === '2' ? ' selected' : '') + '>Swiss</option>' +
-'        <option value="3"' + (current.bigAnalogMarkerStyle === '3' || !current.bigAnalogMarkerStyle ? ' selected' : '') + '>Modern</option>' +
-'        <option value="4"' + (current.bigAnalogMarkerStyle === '4' ? ' selected' : '') + '>' + markerTitle('4', 'Shadow') + '</option>' +
-'        <option value="5"' + (current.bigAnalogMarkerStyle === '5' ? ' selected' : '') + '>Tally</option>' +
-'        <option value="6"' + (current.bigAnalogMarkerStyle === '6' ? ' selected' : '') + '>Bell</option>' +
-'        <option value="7"' + (current.bigAnalogMarkerStyle === '7' ? ' selected' : '') + '>Fancy</option>' +
-'        <option value="8"' + (current.bigAnalogMarkerStyle === '8' ? ' selected' : '') + '>Custom</option>' +
-        MARKER_VARIANT_STYLES.map(function (s) { return '<option value="' + s.value + '"' + (current.bigAnalogMarkerStyle === s.value ? ' selected' : '') + '>' + s.title + '</option>'; }).join('') +
-'      </select>' +
-'      <div class="help" id="help-indicesStyle" style="display:none;">Choose the hour/second markers around the analog face, or design your own. Greyed-out options do not work with the selected indices: semi transparent needs indices (not none), and inverted blend only works with bitmap indices on colour watches.</div>' +
-
-'      <div id="customMarkerSection" style="display:none;">' +
-          customMarkerHiddenInputsHtml(current) +
-'      </div>' +
-'      </div>' +
-'    </div>' +
-
-'    <div' + (platform.bw ? ' style="display:none;"' : '') + '>' +  // no picture backgrounds on the B&W watches
-      subsectionLegendHtml('background', 'Background style', '', 'openRelocPopup(\'background\')') +
-'      <div class="subsection-body" id="subsec-background" style="display:none;">' +
-        configBackground.backgroundSectionHtml(current) +
-'      </div>' +
-'    </div>' +
-'    <div>' +
-      subsectionLegendHtml('border', 'Border style', '', 'openRelocPopup(\'border\')') +
-'      <div class="subsection-body" id="subsec-border" style="display:none;">' +
-        configBorder.borderSectionHtml(current) +
-'      </div>' +
 '    </div>' +
 '    </div>' +
 '    </div>' +
