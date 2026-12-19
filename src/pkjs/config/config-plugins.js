@@ -225,6 +225,7 @@ function pluginScript(current, platformSuffix) {
 
 '}\n' +
 'var PLUGIN_LINE = {};\n' +
+'function pluginResetLines(dataSelId) { for (var k in PLUGIN_LINE) if (k.indexOf(dataSelId + "|") === 0) delete PLUGIN_LINE[k]; }\n' +
 'function pluginBaseKey(key) { return String(key || "").replace(/~[0-9]$/, ""); }\n' +
 'function pluginPartOfKey(key) { var m = /~([0-9])$/.exec(String(key || "")); return m ? parseInt(m[1], 10) : 1; }\n' +
 'function pluginLineOf(dataSelId, baseKey) { return PLUGIN_LINE[dataSelId + "|" + baseKey] || 1; }\n' +

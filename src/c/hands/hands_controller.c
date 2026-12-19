@@ -87,7 +87,10 @@ static void hands_controller_update_proc(Layer *layer, GContext *ctx) {
 #endif
 
   time_t now = time(NULL);
-  struct tm *t = localtime(&now);
+  // localtime() returns one shared buffer that later localtime() calls (weather update time, events, ISS...) overwrite,
+  // so take a copy: otherwise a later slot can read the seconds of some other time (often 0).
+  struct tm now_tm = *localtime(&now);
+  struct tm *t = &now_tm;
 
   GColor bg, main_color, accent_color;
   watch_ui_get_active_color_scheme(s_data, now, &bg, &main_color, &accent_color);

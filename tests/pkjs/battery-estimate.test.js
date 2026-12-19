@@ -118,3 +118,13 @@ test('emery, flint and diorite show about 50% where gabbro shows about 70% for t
   const sumCuts = square.rows.reduce((a, r) => a + r.cut, 0);
   assert.ok(Math.abs(sumCuts - square.reduction) < 1e-6);
 });
+
+test('second hand on shake: small row that grows with the shake length, no per-second tick all day', () => {
+  const a = run({ CONFIG_SHOW_SECONDS_SHAKE: 'true', CONFIG_SHAKE_LABEL_SECONDS: '3' });
+  const b = run({ CONFIG_SHOW_SECONDS_SHAKE: 'true', CONFIG_SHAKE_LABEL_SECONDS: '10' });
+  assert.ok(row(a, 'shake_seconds'));
+  assert.ok(row(b, 'shake_seconds').raw > row(a, 'shake_seconds').raw);
+  assert.ok(!row(a, 'seconds'));
+  assert.ok(a.segments >= 4);
+  assert.ok(!row(run({ CONFIG_SHOW_SECONDS: 'true', CONFIG_SHOW_SECONDS_SHAKE: 'true' }), 'shake_seconds'));
+});

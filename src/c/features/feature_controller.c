@@ -69,7 +69,10 @@ static void feature_controller_recompute_slot_value(FeatureSlot *slot, int slot_
 static void feature_controller_recompute_all_values(FeaturesState *state) {
   if (!state->data) return;
   time_t now = time(NULL);
-  struct tm *t = localtime(&now);
+  // localtime() returns one shared buffer that later localtime() calls (weather update time, events, ISS...) overwrite,
+  // so take a copy: otherwise a later slot can read the seconds of some other time (often 0).
+  struct tm now_tm = *localtime(&now);
+  struct tm *t = &now_tm;
   GColor bg, main_color, accent_color;
   watch_ui_get_active_color_scheme(state->data, now, &bg, &main_color, &accent_color);
   feature_controller_ensure_corner_custom_font(state->data->corner_font);
@@ -85,7 +88,10 @@ static void feature_controller_recompute_all_values(FeaturesState *state) {
 static void feature_controller_recompute_second_slots(FeaturesState *state) {
   if (!state->data) return;
   time_t now = time(NULL);
-  struct tm *t = localtime(&now);
+  // localtime() returns one shared buffer that later localtime() calls (weather update time, events, ISS...) overwrite,
+  // so take a copy: otherwise a later slot can read the seconds of some other time (often 0).
+  struct tm now_tm = *localtime(&now);
+  struct tm *t = &now_tm;
   GColor bg, main_color, accent_color;
   watch_ui_get_active_color_scheme(state->data, now, &bg, &main_color, &accent_color);
   GFont font = font_lookup_resolve(&s_corner_font_slot, state->data->corner_font);
@@ -151,7 +157,10 @@ bool feature_controller_primitive_in_use(const WatchData *data, PrimitiveId prim
 void feature_controller_refresh_primitive(FeaturesState *state, PrimitiveId primitive) {
   if (!state || !state->data || primitive == PRIM_ID_NONE) return;
   time_t now = time(NULL);
-  struct tm *t = localtime(&now);
+  // localtime() returns one shared buffer that later localtime() calls (weather update time, events, ISS...) overwrite,
+  // so take a copy: otherwise a later slot can read the seconds of some other time (often 0).
+  struct tm now_tm = *localtime(&now);
+  struct tm *t = &now_tm;
   GColor bg, main_color, accent_color;
   watch_ui_get_active_color_scheme(state->data, now, &bg, &main_color, &accent_color);
   GFont font = font_lookup_resolve(&s_corner_font_slot, state->data->corner_font);

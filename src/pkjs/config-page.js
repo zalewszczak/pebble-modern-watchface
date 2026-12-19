@@ -1,4 +1,5 @@
 // config-page.js -- builds the settings webview HTML for the classic
+var WATCHFACE_NAME = "modern";
 var APP_VERSION = "4.0.11";
 
 var PRESETS_LOOKUPS = require('./presets-lookups');
@@ -652,7 +653,10 @@ configChangelog.css() +
 '  .slider-with-buttons input[type=range] { flex: 1; }' +
 '  .slider-step-btn { width: 34px; height: 34px; flex-shrink: 0; border-radius: 8px; background: var(--btn-bg); border: 1px solid var(--border); font-size: 20px; font-weight: 700; color: var(--text-strong); line-height: 1; }' +
 '  .grayed-out { opacity: 0.4; pointer-events: none; }' +
-'  #slotPickerDiagram { position: relative; width: 240px; height: 274px; margin: 10px auto; background: linear-gradient(to bottom, #4a90d9, #bfe3f5); border-radius: 8px; overflow: hidden; }' +
+'  #slotPickerDiagram { position: relative; width: 240px; aspect-ratio: ' + platform.w + ' / ' + platform.h + '; margin: 10px auto; background: #555; border-radius: ' + (platform.round ? '50%' : '8px') + '; overflow: hidden; }' +
+'  #slotPickerBg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; border-radius: inherit; }' +
+'  #slotPickerDiagram .slot-btn { z-index: 1; }' +
+(platform.round ? '  #slotPickerDiagram { width: min(300px, 100%); } #slotPickerDiagram .slot-btn { box-sizing: border-box; height: 20px; min-width: 50px; max-width: 120px; padding: 0 6px; line-height: 18px; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }' : '') +
 '  .slot-btn { position: absolute; min-width: 54px; padding: 5px 8px; font-size: 11px; font-weight: 700; color: #222; background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,0,0.2); border-radius: 6px; text-align: center; }' +
 '  .slot-btn:active { background: #fff; }' +
 '  .slot-btn.slot-off { color: #777; font-weight: 400; }' +
@@ -1051,6 +1055,7 @@ configPluginStyles.warningBoxHtml() +
 '    <div class="help section-intro" onclick="toggleSectionIntro(this)">Complications are small info readouts (weather, health, date/time, and more) placed around your watch face. Tap a slot on the diagram below to pick what it shows and how it\'s colored -- grayed-out slots aren\'t available for your current style.</div>' +
 
 '    <div id="slotPickerDiagram">' +
+'      <canvas id="slotPickerBg" width="400" height="' + Math.round(400 * platform.h / platform.w) + '"></canvas>' +
 '      <button type="button" class="slot-btn slot-corner-tl" id="slotBtn-cornerTL" onclick="openSlotEditor(\'cornerTL\')"></button>' +
 '      <button type="button" class="slot-btn slot-corner-tr" id="slotBtn-cornerTR" onclick="openSlotEditor(\'cornerTR\')"></button>' +
 '      <button type="button" class="slot-btn slot-corner-bl" id="slotBtn-cornerBL" onclick="openSlotEditor(\'cornerBL\')"></button>' +
@@ -2454,6 +2459,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  var legendEl = document.getElementById("slotShakeLegend");' +
 '  if (legendEl) legendEl.style.display = anyShake ? "" : "none";' +
 '  refreshExtrasNotice();' +
+'  if (typeof positionSlotButtons === "function") positionSlotButtons();' +
 '}' +
 'function setSlotEditorColorGroupVisibility(contentVal) {' +
 '  var customOn = document.getElementById("slotEditCustomPrimsToggle").checked;' +
@@ -2527,6 +2533,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  onSlotEditCategoryChange();' +
 '}' +
 'function onSlotEditCategoryChange() {' +
+'  pluginResetLines("slotEditContent");' +
 '  var categoryId = document.getElementById("slotEditCategory").value;' +
 '  var firstItemId = findCategory(categoryId).items[0].id;' +
 '  var contentSelect = document.getElementById("slotEditContent");' +
@@ -2544,6 +2551,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  if (!has) document.getElementById("slotEditOdd").checked = false;' +
 '}' +
 'function openSlotEditor(slotKey) {' +
+'  pluginResetLines("slotEditContent");' +
 '  syncDupControls();' +
 '  window.setTimeout(refreshSlotExtrasWarn, 50);' +
 '  var def = SLOT_DEFS[slotKey];' +
@@ -3315,7 +3323,10 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  updatePreview();' +
 '}' +
 'function exportDesignJson() {' +
-'  document.getElementById("presetExportBox").value = JSON.stringify(collectStyleCornersJson(), null, 2);' +
+// Informational header (so a style can be traced to the watchface and build it came from); applying a style ignores it.
+'  var out = { __watchface: ' + JSON.stringify(WATCHFACE_NAME) + ', __version: ' + JSON.stringify(APP_VERSION) + ', __exported: new Date().toISOString() }, body = collectStyleCornersJson();' +
+'  for (var k in body) out[k] = body[k];' +
+'  document.getElementById("presetExportBox").value = JSON.stringify(out, null, 2);' +
 '}' +
 'function copyExportBoxToClipboard() {' +
 '  var box = document.getElementById("presetExportBox");' +
@@ -3354,8 +3365,17 @@ configPlugins.pluginScript(current, platform.suffix) +
 '    if (status) status.textContent = "Couldn\'t parse that as JSON.";' +
 '    return;' +
 '  }' +
+'  var note = "";' +
+'  if (obj && obj.__watchface && obj.__watchface !== ' + JSON.stringify(WATCHFACE_NAME) + ') {' +
+'    if (!window.confirm("This style was exported from " + obj.__watchface + ", not from this watchface (" + ' + JSON.stringify(WATCHFACE_NAME) + ' + "). Apply it anyway?")) { if (status) status.textContent = "Not applied."; return; }' +
+'    note = " (exported from " + obj.__watchface + ")";' +
+'  } else if (obj && obj.__version && obj.__version !== ' + JSON.stringify(APP_VERSION) + ') {' +
+'    note = " (exported from version " + obj.__version + "; settings added since then keep their current value)";' +
+'  } else if (obj && !obj.__watchface) {' +
+'    note = " (no watchface or version information in this export)";' +
+'  }' +
 '  applyStyleCornersJson(obj);' +
-'  if (status) status.textContent = "Applied.";' +
+'  if (status) status.textContent = "Applied." + note;' +
 '}' +
 'var s_pendingConfirmAction = null;' +
 'function showConfirm(title, message, onConfirm, opts) {' +

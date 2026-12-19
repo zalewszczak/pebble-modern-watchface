@@ -26,7 +26,9 @@ module.exports =
 '  var el = document.getElementById(contentId.replace(/Content$/, "") + "BigIcon");' +
 '  return (el && el.value === "1") ? 2 : 1;' +
 '}' +
+'var PV_HIDE_SLOTS = false;' +
 'function drawCornerSlot(ctx, contentId, colorId, x, y, textAlign, colors, fontCss) {' +
+'  if (PV_HIDE_SLOTS) return;' +
 '  var contentEl = document.getElementById(contentId);' +
 '  var colorEl = document.getElementById(colorId);' +
 '  if (!contentEl || !colorEl) return;' +
@@ -236,6 +238,27 @@ module.exports =
 '  return margins;' +
 '}' +
 
+// Puts the picker buttons where the preview draws the complications (same margins and line height, scaled to the diagram).
+'function positionSlotButtons() {' +
+'  var diag = document.getElementById("slotPickerDiagram");' +
+'  if (!diag || diag.offsetParent === null) return;' +
+'  var w = 400, h = Math.round(400 * BG_H / BG_W), sc = w / BG_W;' +
+'  var cf = document.getElementById("cornerFont"), ce = fontLookupEntry(cf.value);' +
+'  var lineH = Math.round(Math.max(7, Math.min(22, Math.round(ce.height * sc))) * 1.4);' +
+'  var mm = computeMiddleFeatureMargins(w, h), sp = Math.max(lineH, 30 * sc);' +
+'  function put(key, cls, xPx, yc, anchor) {' +
+'    var b = document.getElementById("slotBtn-" + key); if (!b) return;' +
+'    b.style.top = (yc / h * 100) + "%"; b.style.bottom = "auto";' +
+'    if (anchor === "c") { b.style.left = "50%"; b.style.right = "auto"; b.style.transform = "translate(-50%, -50%)"; }' +
+'    else if (anchor === "l") { b.style.left = (xPx / w * 100) + "%"; b.style.right = "auto"; b.style.transform = "translateY(-50%)"; }' +
+'    else { b.style.right = (xPx / w * 100) + "%"; b.style.left = "auto"; b.style.transform = "translateY(-50%)"; }' +
+'  }' +
+'  var uc = mm.top + lineH, bc = h - mm.bottom, mc = h / 2 - 4 + lineH / 2;' +
+'  put("upperMiddleLine1", "", 0, uc - sp / 2, "c"); put("upperMiddleLine2", "", 0, uc + sp / 2, "c");' +
+'  put("bottomMiddleLine1", "", 0, bc - sp / 2, "c"); put("bottomMiddleLine2", "", 0, bc + sp / 2, "c");' +
+'  put("middleLeftLine1", "", mm.left, mc - sp / 2, "l"); put("middleLeftLine2", "", mm.left, mc + sp / 2, "l");' +
+'  put("middleRightLine1", "", mm.right, mc - sp / 2, "r"); put("middleRightLine2", "", mm.right, mc + sp / 2, "r");' +
+'}' +
 'function drawCornersAndEdges(ctx, w, h, colors, skyBottom, skyTop) {' +
 '  var bottomY = (typeof skyBottom === "number") ? skyBottom : h;' +
 '  var topY = (typeof skyTop === "number") ? skyTop : 0;' +
@@ -776,6 +799,9 @@ module.exports =
 '  previewSimple = false;' +
 '  renderPreviewInto(canvas, activeColors);' +
 '  if (typeof hpDrawPreview === "function") hpDrawPreview(activeColors);' +
+'  var pbg = document.getElementById("slotPickerBg");' +
+'  if (pbg && pbg.offsetParent !== null) { PV_HIDE_SLOTS = true; var sv = previewSimple; try { previewSimple = false; renderPreviewInto(pbg, activeColors); } finally { PV_HIDE_SLOTS = false; previewSimple = sv; } }' +
+'  if (typeof positionSlotButtons === "function") positionSlotButtons();' +
 '  if (typeof rpDrawPreview === "function") rpDrawPreview(activeColors);' +
 '}' +
 // Draws the whole watch preview (current settings) onto any canvas with the given {bg,text,accent} colors. The main
