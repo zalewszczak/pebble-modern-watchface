@@ -15,6 +15,12 @@ var ICON_STYLES = ['1', '2', '0']; // Hollow, Full color, Simple
 var DARK = { customBgValue: '192', customTextValue: '255', customAccentValue: '255' };   // white on black
 var LIGHT = { customBgValue: '255', customTextValue: '192', customAccentValue: '192' };  // black on white
 
+// Complications whose text follows the emulator clock: seconds (63 H:M:S, 69-72) and the emulator's calories (110, 111, 250, 251).
+// A screenshot shows how many seconds have gone by since the clock was pinned, which differs from run to run. Tour scenarios stay
+// deterministic by leaving these slots empty (so nothing else moves); the same ids are shown together in the last scenarios, whose
+// golden images carry masks for what changes (see lib/volatile.js).
+var CLOCK_DEPENDENT = { '63': 1, '69': 1, '70': 1, '71': 1, '72': 1, '110': 1, '111': 1, '250': 1, '251': 1 };
+
 function chunks(list, n) { var out = []; for (var i = 0; i < list.length; i += n) out.push(list.slice(i, i + n)); return out; }
 function pick(list, i) { return list[i % list.length]; }
 
@@ -24,8 +30,10 @@ function catIds(info, pred) {
   return out;
 }
 
+function slots_(info) { return info.cornerSlots.concat(info.lineSlots); }
+
 function contentSets(info) {
-  var slots = info.cornerSlots.concat(info.lineSlots);
+  var slots = slots_(info);
   var sets = [], usedData = {};
   function add(ids, slotList, dataset, label) {
     sets.push({ slots: slotList, ids: ids, dataset: dataset, label: label });
@@ -62,11 +70,17 @@ module.exports = function (platform, info) {
     var ids = src.ids.slice(); ids.push(ids.shift());
     sets.push({ slots: src.slots, ids: ids, dataset: pick(DATASETS, k + 2), label: 'catalogue shifted ' + (k + 1) });
   }
+  // the clock-dependent complications get their own scenarios at the end (the wide ones only fit the line slots)
+  var liveIds = Object.keys(CLOCK_DEPENDENT);
+  var liveNarrow = liveIds.filter(function (id) { return id !== '250' && id !== '251'; }), liveWide = ['250', '251'];
+  chunks(liveNarrow, slots_(info).length).forEach(function (ids, i) { sets.push({ slots: slots_(info), ids: ids, dataset: 'mild', label: 'clock-dependent ' + (i + 1), live: true }); });
+  sets.push({ slots: info.lineSlots, ids: liveWide, dataset: 'mild', label: 'clock-dependent wide', live: true });
   var pad = String(sets.length).length;
   return sets.map(function (set, i) {
     var preset = { drawFeaturesBeneathHands: false };
     ['cornerTL', 'cornerTR', 'cornerBL', 'cornerBR'].concat(info.lineSlots).forEach(function (s) { preset[s] = '0'; });
-    set.ids.forEach(function (id, j) { preset[set.slots[j]] = id; });
+    var shown = set.ids.map(function (id) { return (!set.live && CLOCK_DEPENDENT[id]) ? '0' : id; });
+    shown.forEach(function (id, j) { preset[set.slots[j]] = id; });
     var ind = pick(indices, i), font = pick(FONTS, i), icon = pick(ICON_STYLES, i), bg = bgs.length ? pick(bgs, i) : null;
     Object.assign(preset, ind.preset, { cornerFont: font, weatherIconStyle: icon });
     var scheme = '';
@@ -75,7 +89,7 @@ module.exports = function (platform, info) {
     var n = ('000' + (i + 1)).slice(-pad);
     return {
       name: 'tour-' + n, group: 'tour', exampleStyle: 1, dataset: set.dataset, preset: preset,
-      description: 'Tour ' + n + ': ' + set.label + ' - complications ' + set.ids.join(',') + ' with data "' + set.dataset + '"; indices ' + ind.label +
+      description: 'Tour ' + n + ': ' + set.label + ' - complications ' + shown.join(',') + ' with data "' + set.dataset + '"; indices ' + ind.label +
         '; font ' + font + '; icon style ' + icon + (bg ? '; background ' + bg : '') + scheme
     };
   });

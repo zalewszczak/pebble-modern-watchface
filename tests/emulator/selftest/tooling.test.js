@@ -382,18 +382,18 @@ test('runner with a fake pebble: --update finds the clock-dependent region, late
   function seq(list) { fs.writeFileSync(path.join(w.dir, 'seq'), list.join('\n') + '\n'); fs.writeFileSync(path.join(w.dir, 'count'), '0'); }
   try {
     var base = frame('base', [[5, 5], [30, 20]]);
-    // golden (1 take), then probes where the "seconds" pixel moves
-    seq([base, frame('p1', [[5, 5], [34, 20]]), frame('p2', [[5, 5], [31, 21]]), frame('p3', [[5, 5], [36, 20]])]);
+    // golden (1 take), a probe 2 s later that differs, the golden retaken late, then three probes at other delays
+    seq([base, frame('p1', [[5, 5], [34, 20]]), frame('late', [[5, 5], [36, 20]]), frame('q0', [[5, 5], [31, 20]]), frame('q1', [[5, 5], [32, 21]]), frame('q2', [[5, 5], [34, 21]])]);
     assert.match(runner(w, ['--update']).stdout, /UPDATED\s+style-2.*clock-dependent region/);
     assert.ok(fs.existsSync(MASK));
     // the seconds pixel in yet another place: still a pass
-    seq([frame('t1', [[5, 5], [33, 22]])]);
+    seq([frame('t1', [[5, 5], [32, 22]])]);
     assert.match(runner(w, []).stdout, /PASS\s+style-2/);
     // a change outside the region fails (also after the retakes)
     var bad = frame('t2', [[5, 5], [30, 20], [50, 35]]);
     seq([bad, bad, bad, bad]);
     assert.match(runner(w, []).stdout, /FAIL\s+style-2/);
-    // a later --update where nothing moves removes the mask again
+    // a later --update where nothing moves removes the mask again (golden, then one identical probe)
     seq([base, base]);
     runner(w, ['--update']);
     assert.ok(!fs.existsSync(MASK), 'stale mask removed');

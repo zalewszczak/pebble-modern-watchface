@@ -119,22 +119,33 @@ function pinClockAndShoot(pb, rs, platform, shot, double, extraDelayMs) {
 }
 
 // After a golden is written: find what changes with the emulator clock. One more screenshot, taken ~2 s later; when it is
-// identical the scenario has nothing time-dependent. Otherwise two more are taken at other delays and every pixel that differs
-// becomes part of the scenario's mask (see lib/volatile.js). Returns a short text for the report.
-var PROBE_DELAYS_MS = [2200, 1100, 3300];
+// identical the scenario has nothing time-dependent. Otherwise the golden is retaken LATE (3 s extra) and screenshots at
+// the natural delay and 1.2 s / 2.4 s extra are taken as probes, so the golden sits at the late end of the range a later run can
+// land in (a test run is usually at or before it; a hand then only moves back into the masked region). Every pixel that
+// differs becomes part of the scenario's mask (see lib/volatile.js). Returns a short text for the report.
+var LATE_DELAY_MS = 3000;
 function probeVolatile(pb, rs, platform, golden, tmp) {
-  var goldenImg = png.decode(fs.readFileSync(golden)), probes = [];
-  for (var i = 0; i < PROBE_DELAYS_MS.length; i++) {
-    pinClockAndShoot(pb, rs, platform, tmp, true, PROBE_DELAYS_MS[i]);
-    var p = png.decode(fs.readFileSync(tmp));
-    probes.push(p);
-    if (i === 0 && compareLib.compare(goldenImg, p, { channelTolerance: 0, maxDiffPixels: 0 }).ok) break;
+  var firstImg = png.decode(fs.readFileSync(golden));
+  pinClockAndShoot(pb, rs, platform, tmp, true, 2200);
+  var p1 = png.decode(fs.readFileSync(tmp));
+  if (compareLib.compare(firstImg, p1, { channelTolerance: 0, maxDiffPixels: 0 }).ok) {
+    if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
+    volatileLib.writeMask(golden, []);
+    return '';
   }
+  var probes = [firstImg, p1];
+  pinClockAndShoot(pb, rs, platform, tmp, true, LATE_DELAY_MS);
+  fs.copyFileSync(tmp, golden);
+  var lateImg = png.decode(fs.readFileSync(golden));
+  [0, 1200, 2400].forEach(function (d) {
+    pinClockAndShoot(pb, rs, platform, tmp, true, d);
+    probes.push(png.decode(fs.readFileSync(tmp)));
+  });
   if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
-  var rects = probes.length > 1 ? volatileLib.buildMask(goldenImg, probes) : [];
+  var rects = volatileLib.buildMask(lateImg, probes);
   volatileLib.writeMask(golden, rects);
   if (!rects.length) return '';
-  var pct = Math.round(100 * volatileLib.area(rects) / (goldenImg.width * goldenImg.height));
+  var pct = Math.round(100 * volatileLib.area(rects) / (lateImg.width * lateImg.height));
   return '; ' + rects.length + ' clock-dependent region(s) ignored in comparisons (' + pct + '% of the screen)' + (pct > 30 ? ' - LARGE, check the screenshot' : '');
 }
 

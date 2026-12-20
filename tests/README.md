@@ -38,78 +38,11 @@ For every platform (flint = also covers diorite, emery, gabbro) and scenario:
 6. **Review and accept in the browser**: `node tests/emulator/run.js --serve` serves the report on http://127.0.0.1:8765/. Every failing row has an
    "Accept new screenshot as golden" button; it asks for confirmation (popup) and then copies the new screenshot over the golden image.
    (Opened directly as a file the buttons only explain how to start the server.)
-7. **Clock-dependent regions.** The emulator clock keeps running after `emu-set-time`, so a second hand, a seconds complication or the emulator's
-   calories show the time that had passed when the screenshot was taken, which differs by a second or so from run to run (it depends on how busy the
-   computer is). `--update` therefore takes up to three more screenshots a second or more apart after writing a golden. Pixels that differ in any of
-   them are written next to the golden as `<scenario>.mask.json` (boxes `[x0,y0,x1,y1]`); comparisons ignore those boxes (shown bluish in the diff
-   image) and everything else must still match exactly. A scenario with nothing clock-dependent costs one extra screenshot and gets no mask file.
-   Updating a golden again rewrites or removes its mask. Accepting a screenshot in the report keeps the existing mask.
-
-Timers: every scenario line shows its duration, every platform a subtotal, and the end a total plus the three slowest scenarios.
-
-## Commands (from the project root)
-
-```
-node tests/emulator/run.js --list                  # what would run, per platform and group
-node tests/emulator/run.js --probe                 # print the real `pebble ... --help` texts
-node tests/emulator/run.js --dry-run               # no emulator: checks all messages build, writes out/dry-run-commands.txt
-node tests/emulator/run.js --platform emery --group tour --update    # create/refresh goldens (LOOK at the screenshots first)
-node tests/emulator/run.js --update2     # golden only when 2 consecutive screenshots are identical (--update3: three)
-node tests/emulator/run.js --serve       # review the last report in the browser, accept changes as new goldens
-node tests/emulator/run.js                         # run everything, exit code 1 on any failure
-node tests/emulator/run.js --group tour --platform flint
-node tests/emulator/run.js --double-time --fresh -v
-cd tests && npm test                               # tooling self-tests (no emulator)
-```
-Groups: `styles` (the nine example styles), `env` (battery, Bluetooth, clock format, weather, border, night), `tour`.
-
-## What is covered (about 30 scenarios per platform)
-
-- **styles** (9): the example styles as shipped (indices styles that a platform lacks, and backgrounds it lacks, are swapped for available ones).
-- **env** (3): low battery + Bluetooth lost + 12h clock; charging + rain + hands stacked; night scheme + weather border ring.
-- **tour** (~20, generated, `scenarios/_families.js`): each scenario shows a batch of complications and, at the same time, one indices style, one
-  predefined background, one complication font, one icon style (Simple / Hollow / Full colour) and - on flint - alternately a dark or light scheme.
-  Across the tour:
-  - every complication of the catalogue appears (packed into all slots, 4 corners + 8 lines; round has no corners; wide ones in the lines),
-    except plugin slots; the weather ones appear twice with different data sets (mild, rain, snow, hot, storm in `lib/datasets.js`:
-    negative and extreme temperatures, UV, bad air quality, pressure trends, forecasts, wind);
-  - every bitmap indices style of the platform appears once (read from the tree's generated tables), plus the drawn styles none (0), 2 and 10,
-    the inverted blend and (colour) the semi-transparent blend; Braun (1) and Classy (9) come with example styles 2 and 3;
-  - every predefined background of the platform (round: only those with a round image; flint: none);
-  - 20 complication fonts and the 3 icon styles rotate.
-  The scenario descriptions (`--list`, report) name everything a tour screenshot contains.
-- Not covered: plugin data; phone/music complications get no data (they show their "no data" state); Quiet Time and calendar cannot be set from the CLI.
-- flint starts from a clean white-on-black scheme (`platformDefaults.flint` in `_defaults.json`).
-
-## Adding a scenario
-
-Create `scenarios/<name>.json` (the `name` must equal the file name). Everything is optional except `name` and something to show:
-
-```json
-{
-  "name": "my-case", "group": "env",
-  "exampleStyle": 3,
-  "preset": { "handHourColor": "2" },
-  "settings": { "CONFIG_BORDER_SOURCE": "1" },
-  "dataset": "storm", "data": { "weather": { "tempC": -3 } },
-  "clock": { "date": "2026-12-24", "time": "07:45:00", "format": "12h" },
-  "battery": { "percent": 15, "charging": false },
-  "bluetooth": false,
-  "platforms": ["emery", "gabbro"],
-  "platformOverrides": { "flint": { "preset": { "customBgValue": "255" } } },
-  "tolerance": { "maxDiffPixels": 0, "channelTolerance": 0 },
-  "doubleSetTime": false, "noData": false
-}
-```
-`preset` uses settings-page field names (as in `src/pkjs/example-style-presets.js`), `settings` raw `CONFIG_*` localStorage keys.
-Then `--update --scenario my-case`, inspect the golden, commit it.
-
-## Things to know
-
-- **Clock timezone**: `emu-set-time <unix>` is assumed to show the host computer's local time (`"clockTimezone": "host"` in `cli.json`). If the emulator
-  shows UTC instead, set it to `"utc"`. Phase 0 check: the first screenshot must read 10:08 and the date 24 (Sep 2026).
-- With the second hand hidden the watch draws hour and minute hands on whole minutes, so a late redraw looks the same. A scenario that shows the second hand is timing-sensitive.
-- The emulator also runs the app's own PKJS, which sends default settings ~5 s after start; the runner waits `afterInstallMs` (12 s) before sending.
-- To speed up a run: lower `betweenMessagesMs` / `settleMs` and the `timing` values in `cli.json`, run one `--group` or `--platform`, and keep `--fresh` off.
-- `--update2` / `--update3` take screenshots until 2 / 3 in a row are identical (at most 3x as many takes) and write nothing if they never agree.
-- Updating goldens blindly hides regressions: always look at the new screenshots first.
+7. **Clock-dependent complications.** The emulator clock keeps running after `emu-set-time`, so seconds (63, 69-72) and the emulator's calories
+   (110, 111, 250, 251) show the time that had passed when the screenshot was taken, and a second hand appears whenever a seconds complication is on.
+   That differs by seconds from run to run (it depends on how busy the computer is). So the tour scenarios leave those slots empty (nothing else moves)
+   and the last tour scenarios ("clock-dependent") show them together. For those, `--update` finds what moves: one extra screenshot ~2 s later; when it
+   is identical nothing is clock-dependent. Otherwise the golden is retaken late (3 s extra) and three probes at other delays are compared to it. Every
+   pixel that differs is written next to the golden as `<scenario>.mask.json` (boxes `[x0,y0,x1,y1]`); comparisons ignore those boxes (bluish in the
+   diff image) and everything else must still match exactly. Updating a golden again rewrites or removes its mask. Accepting a screenshot in the
+   report does NOT recreate the mask: use `--update` for clock-dependent scenarios.

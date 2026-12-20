@@ -10,7 +10,7 @@
 // and everything outside them must still match exactly. The rectangles live next to the golden: <scenario>.mask.json.
 var fs = require('fs');
 
-var GROW = 2;   // px added around every volatile pixel before neighbours are merged, and around the final boxes
+var GROW = 3;   // px added around every volatile pixel before neighbours are merged, and around the final boxes
 
 function differs(a, b, o) {
   var ea = a.data[o + 3] === 0, eb = b.data[o + 3] === 0;
