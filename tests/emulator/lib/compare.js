@@ -14,6 +14,12 @@ function compare(expected, actual, opts) {
       message: 'size differs: expected ' + expected.width + 'x' + expected.height + ', got ' + actual.width + 'x' + actual.height
     };
   }
+  // opts.ignore: rectangles [x0, y0, x1, y1] (inclusive) whose pixels are not compared (see volatile.js)
+  var ignored = new Uint8Array(expected.width * expected.height);
+  (opts.ignore || []).forEach(function (r) {
+    for (var yy = Math.max(0, r[1]); yy <= Math.min(expected.height - 1, r[3]); yy++)
+      for (var xx = Math.max(0, r[0]); xx <= Math.min(expected.width - 1, r[2]); xx++) ignored[yy * expected.width + xx] = 1;
+  });
   var n = expected.width * expected.height, diff = 0, counted = 0, maxDelta = 0;
   var diffImg = Buffer.alloc(n * 4);
   var minX = Infinity, minY = Infinity, maxX = -1, maxY = -1;
@@ -23,6 +29,8 @@ function compare(expected, actual, opts) {
     var isDiff = false;
     if (ea === 0 && aa === 0) {
       // outside the screen in both: ignore
+    } else if (ignored[i]) {
+      // a volatile region: not compared
     } else {
       counted++;
       if ((ea === 0) !== (aa === 0)) isDiff = true;
@@ -42,6 +50,8 @@ function compare(expected, actual, opts) {
       diffImg[o] = 255; diffImg[o + 1] = 0; diffImg[o + 2] = 255; diffImg[o + 3] = 255;
     } else if (ea === 0 && aa === 0) {
       diffImg[o + 3] = 0;
+    } else if (ignored[i]) {
+      diffImg[o] = actual.data[o] >> 1; diffImg[o + 1] = actual.data[o + 1] >> 1; diffImg[o + 2] = (actual.data[o + 2] >> 1) + 60; diffImg[o + 3] = 255; // bluish: not compared
     } else {
       // dimmed copy of the actual image, so the diff shows where the changes are in context
       diffImg[o] = actual.data[o] >> 2; diffImg[o + 1] = actual.data[o + 1] >> 2; diffImg[o + 2] = actual.data[o + 2] >> 2;

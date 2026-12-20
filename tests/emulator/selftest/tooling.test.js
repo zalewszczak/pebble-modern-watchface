@@ -322,9 +322,10 @@ test('runner with a fake pebble: --update3 needs three identical screenshots, th
     assert.ok(!fs.existsSync(GOLD), 'no golden from disagreeing frames');
     // a, b, b, b -> agree from take 2 on
     fs.writeFileSync(path.join(w.dir, 'count'), '0');
-    fs.writeFileSync(path.join(w.dir, 'seq'), ['a', 'b', 'b', 'b'].map(function (x) { return path.join(w.dir, x + '.png'); }).join('\n') + '\n');
+    fs.writeFileSync(path.join(w.dir, 'seq'), ['a', 'b', 'b', 'b', 'b'].map(function (x) { return path.join(w.dir, x + '.png'); }).join('\n') + '\n');
     var ok = runner(w, ['--update3']);
     assert.match(ok.stdout, /UPDATED\s+style-2.*3 identical screenshots in 4 takes/);
+    assert.ok(!fs.existsSync(GOLD.replace(/\.png$/, '.mask.json')), 'an identical probe screenshot means nothing is clock-dependent');
     assert.ok(fs.existsSync(GOLD));
     // compare: same frame passes
     fs.writeFileSync(path.join(w.dir, 'seq'), path.join(w.dir, 'b.png') + '\n'); fs.writeFileSync(path.join(w.dir, 'count'), '0');
@@ -343,5 +344,60 @@ test('runner with a fake pebble: --update3 needs three identical screenshots, th
     assert.ok(rep.timing.totalMs >= 0 && rep.results[0].ms >= 0);
   } finally {
     if (fs.existsSync(GOLD)) fs.unlinkSync(GOLD);
+    if (fs.existsSync(GOLD.replace(/\.png$/, '.mask.json'))) fs.unlinkSync(GOLD.replace(/\.png$/, '.mask.json'));
+  }
+});
+
+// ---- clock-dependent regions (second hand, seconds, calories) ----
+var volatileLib = require('../lib/volatile');
+
+function canvas(w, h, spots) {   // black image with white pixels at the given [x, y] points
+  var img = solid(w, h, [0, 0, 0, 255]);
+  (spots || []).forEach(function (p) { var o = (p[1] * w + p[0]) * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = 255; });
+  return img;
+}
+
+test('volatile: pixels that change between takes become boxes, far apart changes stay separate boxes', function () {
+  var g = canvas(60, 40, [[5, 5]]);
+  var rects = volatileLib.buildMask(g, [canvas(60, 40, [[5, 5], [10, 6]]), canvas(60, 40, [[5, 5], [12, 8], [50, 30]])]);
+  assert.strictEqual(rects.length, 2);
+  assert.ok(rects[0][0] <= 8 && rects[0][2] >= 14, 'the box covers both positions near the top');
+  assert.ok(rects[1][0] <= 50 && rects[1][2] >= 50 && rects[1][1] <= 30 && rects[1][3] >= 30);
+  assert.deepStrictEqual(volatileLib.buildMask(g, [canvas(60, 40, [[5, 5]])]), [], 'identical probes: no mask');
+});
+
+test('compare: ignored rectangles are not compared, everything else still is', function () {
+  var a = canvas(30, 30, [[3, 3]]), b = canvas(30, 30, [[3, 3], [20, 20]]);
+  assert.strictEqual(compare(a, b, { ignore: [[18, 18, 22, 22]] }).ok, true);
+  var c = canvas(30, 30, [[3, 3], [20, 20], [5, 25]]);
+  var r = compare(a, c, { ignore: [[18, 18, 22, 22]] });
+  assert.strictEqual(r.ok, false);
+  assert.strictEqual(r.diffPixels, 1);
+});
+
+test('runner with a fake pebble: --update finds the clock-dependent region, later runs ignore it and still catch changes elsewhere', function () {
+  var w = fakeWorld();
+  var MASK = GOLD.replace(/\.png$/, '.mask.json');
+  function frame(name, spots) { var p = path.join(w.dir, name + '.png'); fs.writeFileSync(p, png.encode(canvas(60, 40, spots))); return p; }
+  function seq(list) { fs.writeFileSync(path.join(w.dir, 'seq'), list.join('\n') + '\n'); fs.writeFileSync(path.join(w.dir, 'count'), '0'); }
+  try {
+    var base = frame('base', [[5, 5], [30, 20]]);
+    // golden (1 take), then probes where the "seconds" pixel moves
+    seq([base, frame('p1', [[5, 5], [34, 20]]), frame('p2', [[5, 5], [31, 21]]), frame('p3', [[5, 5], [36, 20]])]);
+    assert.match(runner(w, ['--update']).stdout, /UPDATED\s+style-2.*clock-dependent region/);
+    assert.ok(fs.existsSync(MASK));
+    // the seconds pixel in yet another place: still a pass
+    seq([frame('t1', [[5, 5], [33, 22]])]);
+    assert.match(runner(w, []).stdout, /PASS\s+style-2/);
+    // a change outside the region fails (also after the retakes)
+    var bad = frame('t2', [[5, 5], [30, 20], [50, 35]]);
+    seq([bad, bad, bad, bad]);
+    assert.match(runner(w, []).stdout, /FAIL\s+style-2/);
+    // a later --update where nothing moves removes the mask again
+    seq([base, base]);
+    runner(w, ['--update']);
+    assert.ok(!fs.existsSync(MASK), 'stale mask removed');
+  } finally {
+    [GOLD, MASK].forEach(function (f) { if (fs.existsSync(f)) fs.unlinkSync(f); });
   }
 });

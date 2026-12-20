@@ -24,6 +24,7 @@ var messages = require('./lib/messages');
 var png = require('./lib/png');
 var compareLib = require('./lib/compare');
 var agree = require('./lib/agree');
+var volatileLib = require('./lib/volatile');
 var serverLib = require('./lib/server');
 var scenarioLib = require('./lib/scenario');
 var projectInfo = require('./lib/projectinfo');
@@ -106,15 +107,35 @@ function applyEnvironment(pb, state, rs, platform) {
 // The clock is pinned LAST, right before the screenshot, because the emulator clock keeps running and a hand is
 // drawn at the time of the last redraw. With `double` it is first set one minute earlier, so that setting the target
 // time is a minute change (which makes the watch redraw).
-function pinClockAndShoot(pb, rs, platform, shot, double) {
+function pinClockAndShoot(pb, rs, platform, shot, double, extraDelayMs) {
   var v = { platform: platform };
   if (double) {
     pb.run(messages.expandAll(cli.commands.setTime, Object.assign({ unix: rs.clock.unix - 60, time: rs.clock.time }, v)));
     pb.sleep(cli.timing.afterPreTimeMs);
   }
   pb.run(messages.expandAll(cli.commands.setTime, Object.assign({ unix: rs.clock.unix, time: rs.clock.time }, v)));
-  pb.sleep(cli.timing.afterTimeMs);
+  pb.sleep(cli.timing.afterTimeMs + (extraDelayMs || 0));
   pb.run(messages.expandAll(cli.commands.screenshot, Object.assign({ file: shot }, v)));
+}
+
+// After a golden is written: find what changes with the emulator clock. One more screenshot, taken ~2 s later; when it is
+// identical the scenario has nothing time-dependent. Otherwise two more are taken at other delays and every pixel that differs
+// becomes part of the scenario's mask (see lib/volatile.js). Returns a short text for the report.
+var PROBE_DELAYS_MS = [2200, 1100, 3300];
+function probeVolatile(pb, rs, platform, golden, tmp) {
+  var goldenImg = png.decode(fs.readFileSync(golden)), probes = [];
+  for (var i = 0; i < PROBE_DELAYS_MS.length; i++) {
+    pinClockAndShoot(pb, rs, platform, tmp, true, PROBE_DELAYS_MS[i]);
+    var p = png.decode(fs.readFileSync(tmp));
+    probes.push(p);
+    if (i === 0 && compareLib.compare(goldenImg, p, { channelTolerance: 0, maxDiffPixels: 0 }).ok) break;
+  }
+  if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
+  var rects = probes.length > 1 ? volatileLib.buildMask(goldenImg, probes) : [];
+  volatileLib.writeMask(golden, rects);
+  if (!rects.length) return '';
+  var pct = Math.round(100 * volatileLib.area(rects) / (goldenImg.width * goldenImg.height));
+  return '; ' + rects.length + ' clock-dependent region(s) ignored in comparisons (' + pct + '% of the screen)' + (pct > 30 ? ' - LARGE, check the screenshot' : '');
 }
 
 function installFresh(pb, state, platform) {
@@ -222,17 +243,20 @@ function main() {
             fs.mkdirSync(path.dirname(golden), { recursive: true });
             fs.writeFileSync(golden, png.encode(got.image));
             fs.copyFileSync(golden, shot);
-            res.status = 'updated'; res.detail = 'golden written' + (args.agree > 1 ? ' (' + args.agree + ' identical screenshots in ' + got.takes + ' takes)' : '');
+            var vol = probeVolatile(pb, rs, platform, golden, tmp);
+            res.status = 'updated'; res.detail = 'golden written' + (args.agree > 1 ? ' (' + args.agree + ' identical screenshots in ' + got.takes + ' takes)' : '') + vol;
           }
         } else if (!fs.existsSync(golden)) {
           res.status = 'fail'; res.detail = 'no golden image yet (run with --update after checking the screenshot by eye)';
         } else {
           var goldenImg = png.decode(fs.readFileSync(golden));
-          var cmp = compareLib.compare(goldenImg, png.decode(fs.readFileSync(shot)), rs.tolerance);
+          var ignore = volatileLib.readMask(golden); // regions that follow the emulator clock (second hand, seconds, calories)
+          var tol = Object.assign({}, rs.tolerance, { ignore: ignore });
+          var cmp = compareLib.compare(goldenImg, png.decode(fs.readFileSync(shot)), tol);
           // A failed first try is retaken with the clock set twice (see pinClockAndShoot).
           for (var attempt = 1; !cmp.ok && attempt <= rs.retries; attempt++) {
             pinClockAndShoot(pb, rs, platform, shot, true);
-            cmp = compareLib.compare(goldenImg, png.decode(fs.readFileSync(shot)), rs.tolerance);
+            cmp = compareLib.compare(goldenImg, png.decode(fs.readFileSync(shot)), tol);
             if (cmp.ok) cmp.message = 'identical after ' + attempt + ' retake(s)';
           }
           res.detail = cmp.message;

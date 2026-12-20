@@ -38,6 +38,12 @@ For every platform (flint = also covers diorite, emery, gabbro) and scenario:
 6. **Review and accept in the browser**: `node tests/emulator/run.js --serve` serves the report on http://127.0.0.1:8765/. Every failing row has an
    "Accept new screenshot as golden" button; it asks for confirmation (popup) and then copies the new screenshot over the golden image.
    (Opened directly as a file the buttons only explain how to start the server.)
+7. **Clock-dependent regions.** The emulator clock keeps running after `emu-set-time`, so a second hand, a seconds complication or the emulator's
+   calories show the time that had passed when the screenshot was taken, which differs by a second or so from run to run (it depends on how busy the
+   computer is). `--update` therefore takes up to three more screenshots a second or more apart after writing a golden. Pixels that differ in any of
+   them are written next to the golden as `<scenario>.mask.json` (boxes `[x0,y0,x1,y1]`); comparisons ignore those boxes (shown bluish in the diff
+   image) and everything else must still match exactly. A scenario with nothing clock-dependent costs one extra screenshot and gets no mask file.
+   Updating a golden again rewrites or removes its mask. Accepting a screenshot in the report keeps the existing mask.
 
 Timers: every scenario line shows its duration, every platform a subtotal, and the end a total plus the three slowest scenarios.
 
