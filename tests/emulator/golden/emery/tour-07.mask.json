@@ -1,0 +1,1 @@
+{"_comment":"Pixels that change with the emulator clock (second hand, seconds, calories). Written by run.js --update; compare ignores these boxes [x0,y0,x1,y1].","rects":[[0,3,13,21],[187,3,199,21],[187,207,199,225]]}
