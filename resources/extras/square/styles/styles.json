@@ -1,0 +1,35 @@
+{
+  "styles": {
+    "1": {
+      "title": "Pace",
+      "description": "For runners: bold hands with thick outlines, steps and step goal always on, heart rate (round: calories) and calories appear on shake. The border ring is shown only on shake.",
+      "plugins": [],
+      "pluginBackgroundShowcase": false
+    },
+    "2": {
+      "title": "Boardroom",
+      "description": "A quiet classic: thin hands with soft shadows, the date, a second time zone and the next meeting on shake. Only the shake complications animate.",
+      "plugins": [],
+      "pluginBackgroundShowcase": false
+    },
+    "3": {
+      "title": "Stargazer",
+      "description": "For nights outdoors: hollow hands, moon, sun, meteor showers, aurora and ISS. Every complication flips on shake, and the border ring shows only then.",
+      "plugins": [],
+      "pluginBackgroundShowcase": false
+    },
+    "4": {
+      "title": "NASA APOD",
+      "description": "Bold hands with a second hand over the NASA picture of the day, its title in the upper line, plus weather, health and date (needs the APOD plugin).",
+      "plugins": [
+        {
+          "uuid": "9a9fe87b-ae2d-41c3-a783-ea3dad3e9b49",
+          "name": "NASA APOD",
+          "role": "background",
+          "url": ""
+        }
+      ],
+      "pluginBackgroundShowcase": false
+    }
+  }
+}

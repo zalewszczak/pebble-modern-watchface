@@ -1,0 +1,22 @@
+{
+  "styles": {
+    "1": {
+      "title": "Pace",
+      "description": "For runners: bold hands with thick outlines, steps and step goal always on, heart rate (round: calories) and calories appear on shake. The border ring is shown only on shake.",
+      "plugins": [],
+      "pluginBackgroundShowcase": false
+    },
+    "2": {
+      "title": "Boardroom",
+      "description": "A quiet classic: thin hands with soft shadows, the date, a second time zone and the next meeting on shake. Only the shake complications animate.",
+      "plugins": [],
+      "pluginBackgroundShowcase": false
+    },
+    "3": {
+      "title": "Stargazer",
+      "description": "For nights outdoors: hollow hands, moon, sun, meteor showers, aurora and ISS. Every complication flips on shake, and the border ring shows only then.",
+      "plugins": [],
+      "pluginBackgroundShowcase": false
+    }
+  }
+}
