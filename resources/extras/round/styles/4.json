@@ -1,6 +1,7 @@
 {
  "title": "NASA APOD",
  "description": "Bold hands with a second hand over the NASA picture of the day, its title in the upper line, plus weather, health and date (needs the APOD plugin).",
+ "pluginBackgroundShowcase": true,
  "plugins": [
   {
    "uuid": "9a9fe87b-ae2d-41c3-a783-ea3dad3e9b49",

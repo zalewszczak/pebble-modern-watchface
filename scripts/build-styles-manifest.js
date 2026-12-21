@@ -42,7 +42,7 @@ function build(dir) {
   return { count: Object.keys(styles).length, problems: problems };
 }
 
-var dirs = process.argv[2] ? [process.argv[2]] : ['square', 'round', 'legacy'].map(function (s) { return path.join(ROOT, s, 'styles'); });
+var dirs = process.argv[2] ? [process.argv[2]] : ['square', 'round', 'legacy'].map(function (s) { return path.join(ROOT, s, 'styles'); }).filter(function (d) { return fs.existsSync(d); });
 var bad = 0;
 dirs.forEach(function (d) {
   var r = build(d);
