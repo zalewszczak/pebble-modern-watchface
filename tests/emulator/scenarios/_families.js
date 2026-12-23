@@ -88,7 +88,7 @@ module.exports = function (platform, info) {
     if (bg) { preset.useCustomBg = true; preset.bgSource = 'p:' + bg; }
     var n = ('000' + (i + 1)).slice(-pad);
     return {
-      name: 'tour-' + n, group: 'tour', exampleStyle: 1, dataset: set.dataset, preset: preset,
+      name: 'tour-' + n, group: 'tour', live: !!set.live, exampleStyle: 1, dataset: set.dataset, preset: preset,
       description: 'Tour ' + n + ': ' + set.label + ' - complications ' + shown.join(',') + ' with data "' + set.dataset + '"; indices ' + ind.label +
         '; font ' + font + '; icon style ' + icon + (bg ? '; background ' + bg : '') + scheme
     };

@@ -46,3 +46,8 @@ For every platform (flint = also covers diorite, emery, gabbro) and scenario:
    pixel that differs is written next to the golden as `<scenario>.mask.json` (boxes `[x0,y0,x1,y1]`); comparisons ignore those boxes (bluish in the
    diff image) and everything else must still match exactly. Updating a golden again rewrites or removes its mask. Accepting a screenshot in the
    report does NOT recreate the mask: use `--update` for clock-dependent scenarios.
+
+### Note: settings keys and live scenarios
+- `lib/capture.js` writes `settingsBase`/`settingsAfter` through the app's own `scopedKey()`, so on gabbro (`_R`) and B&W (`_BW`) the overrides land where the app reads them. Before this, e.g. `CONFIG_SHOW_SECONDS: 'false'` was ignored on gabbro and a second hand was drawn.
+- Scenarios flagged `live: true` (the "clock-dependent" tour sets) take a single screenshot in `--update`/`--update2`; two identical takes can never happen with a ticking seconds complication. The mask covers the moving parts.
+- After changing this, delete the old `*.mask.json` and re-run `--update2` for the affected platforms.

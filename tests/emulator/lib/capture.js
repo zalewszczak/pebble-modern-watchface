@@ -89,7 +89,9 @@ function main() {
   console.warn = console.log;
 
   // 1. determinism defaults + platform defaults
-  Object.keys(eff.settingsBase || {}).forEach(function (k) { store[k] = String(eff.settingsBase[k]); });
+  // written under the key the app reads on this platform (visual settings are stored per platform: _R, _BW)
+  var appSettings = require(path.join(PKJS, 'settings', 'settings'));
+  Object.keys(eff.settingsBase || {}).forEach(function (k) { store[appSettings.scopedKey(k)] = String(eff.settingsBase[k]); });
   // 2. preset, applied by the app's own routine
   var presets = require(path.join(PKJS, 'example-style-presets'));
   var scheduled = require(path.join(PKJS, 'scheduled-style'));
@@ -110,7 +112,7 @@ function main() {
   preset = fixMarkerStyle(fixBackground(preset, platform, bgImages), platform);
   var written = preset ? scheduled.applyPreset(preset) : 0;
   // 3. raw overrides last, so a scenario can pin anything
-  Object.keys(eff.settingsAfter || {}).forEach(function (k) { store[k] = String(eff.settingsAfter[k]); });
+  Object.keys(eff.settingsAfter || {}).forEach(function (k) { store[appSettings.scopedKey(k)] = String(eff.settingsAfter[k]); });
 
   var encoder = require(path.join(PKJS, 'comms', 'message-encoder'));
   var astro = require(path.join(PKJS, 'astro'));

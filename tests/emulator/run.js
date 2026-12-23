@@ -243,19 +243,21 @@ function main() {
         if (args.dry) { res.status = 'dry'; res.detail = toSend.length + ' of ' + cap.messages.length + ' messages sent'; }
         else if (args.update) {
           // Take screenshots until `agree` consecutive ones are identical; only then is the golden written.
-          var tmp = shot + '.take.png', maxTakes = args.agree * 3;
-          var got = agree.takeAgreed(args.agree, maxTakes, function (i) {
+          var tmp = shot + '.take.png';
+          // live scenarios (seconds complications) never repeat a screenshot: one take, the mask covers the rest
+          var needAgree = sc.live ? 1 : args.agree, maxTakes = needAgree * 3;
+          var got = agree.takeAgreed(needAgree, maxTakes, function (i) {
             pinClockAndShoot(pb, rs, platform, tmp, i > 0 || args.doubleTime || rs.doubleSetTime);
             return png.decode(fs.readFileSync(tmp));
           }, function (a, b) { return compareLib.compare(a, b, { channelTolerance: 0, maxDiffPixels: 0 }).ok; });
           if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
-          if (!got.ok) { res.status = 'error'; res.detail = 'screenshots did not agree (' + args.agree + ' identical in a row needed, ' + got.takes + ' taken): golden NOT written'; }
+          if (!got.ok) { res.status = 'error'; res.detail = 'screenshots did not agree (' + needAgree + ' identical in a row needed, ' + got.takes + ' taken): golden NOT written'; }
           else {
             fs.mkdirSync(path.dirname(golden), { recursive: true });
             fs.writeFileSync(golden, png.encode(got.image));
             fs.copyFileSync(golden, shot);
             var vol = probeVolatile(pb, rs, platform, golden, tmp);
-            res.status = 'updated'; res.detail = 'golden written' + (args.agree > 1 ? ' (' + args.agree + ' identical screenshots in ' + got.takes + ' takes)' : '') + vol;
+            res.status = 'updated'; res.detail = 'golden written' + (needAgree > 1 ? ' (' + needAgree + ' identical screenshots in ' + got.takes + ' takes)' : '') + vol;
           }
         } else if (!fs.existsSync(golden)) {
           res.status = 'fail'; res.detail = 'no golden image yet (run with --update after checking the screenshot by eye)';
