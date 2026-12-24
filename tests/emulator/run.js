@@ -90,6 +90,13 @@ function capture(effPath, platform) {
   return JSON.parse(r.stdout);
 }
 
+// A screenshot of one single colour is treated as blank.
+function blankImage(img) {
+  var d = img.data, r = d[0], g = d[1], b = d[2], a = d[3];
+  for (var i = 4; i < d.length; i += 4) if (d[i] !== r || d[i + 1] !== g || d[i + 2] !== b || d[i + 3] !== a) return false;
+  return true;
+}
+
 function fmt(ms) { return ms >= 60000 ? Math.floor(ms / 60000) + 'm' + ('0' + Math.round((ms % 60000) / 1000)).slice(-2) + 's' : (ms / 1000).toFixed(1) + 's'; }
 
 // Commands that only change the world when the value differs from what the platform's emulator already has.
@@ -242,23 +249,49 @@ function main() {
         res.shot = shot; res.golden = golden;
         if (args.dry) { res.status = 'dry'; res.detail = toSend.length + ' of ' + cap.messages.length + ' messages sent'; }
         else if (args.update) {
-          // Take screenshots until `agree` consecutive ones are identical; only then is the golden written.
-          var tmp = shot + '.take.png';
-          // live scenarios (seconds complications) never repeat a screenshot: one take, the mask covers the rest
-          var needAgree = sc.live ? 1 : args.agree, maxTakes = needAgree * 3;
-          var got = agree.takeAgreed(needAgree, maxTakes, function (i) {
-            pinClockAndShoot(pb, rs, platform, tmp, i > 0 || args.doubleTime || rs.doubleSetTime);
-            return png.decode(fs.readFileSync(tmp));
-          }, function (a, b) { return compareLib.compare(a, b, { channelTolerance: 0, maxDiffPixels: 0 }).ok; });
-          if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
-          if (!got.ok) { res.status = 'error'; res.detail = 'screenshots did not agree (' + needAgree + ' identical in a row needed, ' + got.takes + ' taken): golden NOT written'; }
-          else {
+          // Live scenarios (a seconds complication ticks on screen) get no pixel golden at all: one screenshot is taken and
+          // checked to be a real, non-blank picture. Their time-dependent content cannot be pinned by the emulator clock.
+          if (sc.live) {
+            pinClockAndShoot(pb, rs, platform, shot, true);
+            var liveImg = png.decode(fs.readFileSync(shot));
+            var gp = path.join(GOLDEN, platform, sc.name + '.png');
+            [gp, volatileLib.maskPath(gp)].forEach(function (f) { if (fs.existsSync(f)) fs.unlinkSync(f); });
+            res.status = blankImage(liveImg) ? 'error' : 'updated';
+            res.detail = blankImage(liveImg) ? 'screenshot is blank' : 'live scenario: smoke test only, no golden image kept';
+          } else {
+          // Take screenshots until `agree` consecutive ones are identical; only then is the golden written. The written golden is
+          // then checked against a fresh, independently pinned screenshot (a golden taken while the emulator clock was not
+          // pinned, e.g. the real date, would otherwise only show up as a failure on the next run); up to 3 attempts.
+          var tmp = shot + '.take.png', needAgree = args.agree, maxTakes = needAgree * 3, verified = false, vol = '', got = null;
+          for (var gtry = 1; gtry <= 3 && !verified; gtry++) {
+            got = agree.takeAgreed(needAgree, maxTakes, function (i) {
+              pinClockAndShoot(pb, rs, platform, tmp, i > 0 || args.doubleTime || rs.doubleSetTime);
+              return png.decode(fs.readFileSync(tmp));
+            }, function (a, b) { return compareLib.compare(a, b, { channelTolerance: 0, maxDiffPixels: 0 }).ok; });
+            if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
+            if (!got.ok) break;
             fs.mkdirSync(path.dirname(golden), { recursive: true });
             fs.writeFileSync(golden, png.encode(got.image));
             fs.copyFileSync(golden, shot);
-            var vol = probeVolatile(pb, rs, platform, golden, tmp);
+            vol = probeVolatile(pb, rs, platform, golden, tmp);
+            pinClockAndShoot(pb, rs, platform, tmp, true);
+            var chk = compareLib.compare(png.decode(fs.readFileSync(golden)), png.decode(fs.readFileSync(tmp)), Object.assign({}, rs.tolerance, { ignore: volatileLib.readMask(golden) }));
+            if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
+            verified = chk.ok;
+            if (!verified) vol = '';
+          }
+          if (!got || !got.ok) { res.status = 'error'; res.detail = 'screenshots did not agree (' + needAgree + ' identical in a row needed, ' + (got ? got.takes : 0) + ' taken): golden NOT written'; }
+          else if (!verified) {
+            [golden, volatileLib.maskPath(golden)].forEach(function (f) { if (fs.existsSync(f)) fs.unlinkSync(f); });
+            res.status = 'error'; res.detail = 'golden did not reproduce in a fresh screenshot after 3 attempts (emulator clock not pinned?): golden NOT written';
+          } else {
             res.status = 'updated'; res.detail = 'golden written' + (needAgree > 1 ? ' (' + needAgree + ' identical screenshots in ' + got.takes + ' takes)' : '') + vol;
           }
+          }
+        } else if (sc.live) {
+          var lv = png.decode(fs.readFileSync(shot));
+          res.status = blankImage(lv) ? 'fail' : 'pass';
+          res.detail = blankImage(lv) ? 'screenshot is blank' : 'live scenario: smoke test only (clock-driven content is not compared)';
         } else if (!fs.existsSync(golden)) {
           res.status = 'fail'; res.detail = 'no golden image yet (run with --update after checking the screenshot by eye)';
         } else {

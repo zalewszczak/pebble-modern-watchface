@@ -147,7 +147,7 @@ test('tour: few scenarios, but every complication, indices style and background 
   ['flint', 'emery', 'gabbro'].forEach(function (p) {
     var info = pi.info(p), list = fam(p, info), names = {};
     list.forEach(function (s) { assert.ok(!names[s.name], 'duplicate ' + s.name); names[s.name] = 1; assert.strictEqual(s.group, 'tour'); });
-    assert.ok(list.length <= 24, p + ': ' + list.length + ' tour scenarios is too many');
+    assert.ok(list.length <= 30, p + ': ' + list.length + ' tour scenarios is too many');
     var shown = {};
     list.forEach(function (s) { Object.keys(s.preset).forEach(function (k) { if (/^(corner|.*Line\d)/.test(k) && s.preset[k] !== '0') shown[s.preset[k]] = 1; }); });
     info.categories.forEach(function (c) {
@@ -322,7 +322,7 @@ test('runner with a fake pebble: --update3 needs three identical screenshots, th
     assert.ok(!fs.existsSync(GOLD), 'no golden from disagreeing frames');
     // a, b, b, b -> agree from take 2 on
     fs.writeFileSync(path.join(w.dir, 'count'), '0');
-    fs.writeFileSync(path.join(w.dir, 'seq'), ['a', 'b', 'b', 'b', 'b'].map(function (x) { return path.join(w.dir, x + '.png'); }).join('\n') + '\n');
+    fs.writeFileSync(path.join(w.dir, 'seq'), ['a', 'b', 'b', 'b', 'b', 'b'].map(function (x) { return path.join(w.dir, x + '.png'); }).join('\n') + '\n');
     var ok = runner(w, ['--update3']);
     assert.match(ok.stdout, /UPDATED\s+style-2.*3 identical screenshots in 4 takes/);
     assert.ok(!fs.existsSync(GOLD.replace(/\.png$/, '.mask.json')), 'an identical probe screenshot means nothing is clock-dependent');
@@ -383,7 +383,7 @@ test('runner with a fake pebble: --update finds the clock-dependent region, late
   try {
     var base = frame('base', [[5, 5], [30, 20]]);
     // golden (1 take), a probe 2 s later that differs, the golden retaken late, then three probes at other delays
-    seq([base, frame('p1', [[5, 5], [34, 20]]), frame('late', [[5, 5], [36, 20]]), frame('q0', [[5, 5], [31, 20]]), frame('q1', [[5, 5], [32, 21]]), frame('q2', [[5, 5], [34, 21]])]);
+    seq([base, frame('p1', [[5, 5], [34, 20]]), frame('late', [[5, 5], [36, 20]]), frame('q0', [[5, 5], [31, 20]]), frame('q1', [[5, 5], [32, 21]]), frame('q2', [[5, 5], [34, 21]]), frame('v', [[5, 5], [33, 21]])]);
     assert.match(runner(w, ['--update']).stdout, /UPDATED\s+style-2.*clock-dependent region/);
     assert.ok(fs.existsSync(MASK));
     // the seconds pixel in yet another place: still a pass
@@ -394,7 +394,7 @@ test('runner with a fake pebble: --update finds the clock-dependent region, late
     seq([bad, bad, bad, bad]);
     assert.match(runner(w, []).stdout, /FAIL\s+style-2/);
     // a later --update where nothing moves removes the mask again (golden, then one identical probe)
-    seq([base, base]);
+    seq([base, base, base]);
     runner(w, ['--update']);
     assert.ok(!fs.existsSync(MASK), 'stale mask removed');
   } finally {

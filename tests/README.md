@@ -51,3 +51,7 @@ For every platform (flint = also covers diorite, emery, gabbro) and scenario:
 - `lib/capture.js` writes `settingsBase`/`settingsAfter` through the app's own `scopedKey()`, so on gabbro (`_R`) and B&W (`_BW`) the overrides land where the app reads them. Before this, e.g. `CONFIG_SHOW_SECONDS: 'false'` was ignored on gabbro and a second hand was drawn.
 - Scenarios flagged `live: true` (the "clock-dependent" tour sets) take a single screenshot in `--update`/`--update2`; two identical takes can never happen with a ticking seconds complication. The mask covers the moving parts.
 - After changing this, delete the old `*.mask.json` and re-run `--update2` for the affected platforms.
+
+### Live scenarios and golden verification
+- `live: true` scenarios (the "clock-dependent" tour sets) are smoke tests: they must produce a non-blank screenshot, nothing is compared pixel by pixel, and `--update` removes any golden/mask they had. Their ticking seconds cannot be pinned by the emulator clock.
+- Every other golden is verified right after it is written: a fresh, re-pinned screenshot must match it (outside the mask). Otherwise the golden is retaken (3 attempts) and, if it still does not reproduce, it is NOT written and the scenario reports an error. This catches goldens taken while the emulator clock was not pinned (e.g. showing the real date).
