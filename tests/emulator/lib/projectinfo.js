@@ -6,7 +6,7 @@ var PKJS = path.resolve(__dirname, '..', '..', '..', 'src', 'pkjs');
 
 function shapeOf(platform) {
   if (platform === 'gabbro' || platform === 'chalk') return 'round';
-  if (platform === 'flint' || platform === 'diorite' || platform === 'aplite') return 'bw';
+  if (platform === 'flint' || platform === 'diorite' || platform === 'basalt' || platform === 'aplite') return 'bw';
   return 'square';
 }
 

@@ -1,7 +1,8 @@
+#include "../platform/platform_class.h"
 #include "./feature_colors.h"
 
 // Colour watches only: on the B&W ones feature_colors.h turns every gradient into a constant.
-#ifdef PBL_COLOR
+#ifdef MODERN_PICTURES
 
 GColor feature_colors_seven_stop_gradient(int32_t value, int32_t min_v, int32_t max_v) {
   static const uint8_t STOPS[7][3] = {
@@ -128,4 +129,4 @@ GColor feature_colors_weather_staleness_gradient(time_t now, time_t last_update)
   return GColorFromRGB(255, (uint8_t)gb, (uint8_t)gb);
 }
 
-#endif // PBL_COLOR
+#endif // MODERN_PICTURES

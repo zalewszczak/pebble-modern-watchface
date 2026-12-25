@@ -78,14 +78,14 @@ fs.writeFileSync(JS_OUT, js.join('\n') + '\n');
 // 2. C header
 var h = ['// GENERATED FILE -- do not hand-edit.',
   '// Produced by scripts/generate-weather-backgrounds.js from resources/square/weatherbg/<style>/.',
-  '#pragma once', '', '#include <pebble.h>', '#include "../rendering/dial/bg_picture.h"', '',
+  '#pragma once', '', '#include <pebble.h>', '#include "../platform/platform_class.h"', '#include "../rendering/dial/bg_picture.h"', '',
   '#define WEATHERBG_STYLE_COUNT ' + styles.length, '',
   '// Resource id of the weather background for style (1-based), detailed weather',
   '// class wx (0-9) and time of day, or 0 when that exact image does not exist.',
   '// On a round watch only images that exist in resources/round/weatherbg/ are available, on a black',
   '// and white one (flint, diorite) only those in resources/legacy/weatherbg/.',
   'static inline BgPicture weatherbg_picture_exact(uint8_t style, uint8_t wx, bool night) {'];
-['#ifdef PBL_ROUND', '#elif defined(PBL_BW)', '#else'].forEach(function (cond, pass) {
+['#ifdef PBL_ROUND', '#elif defined(MODERN_COMPACT)', '#else'].forEach(function (cond, pass) {
   if (pass === 1) { h.push(cond, '  // No weather backgrounds on the 1-bit watches.', '  (void)style; (void)wx; (void)night;', '  return BG_PIC_NONE;'); return; }
   h.push(cond, '  switch (style) {');
   styles.forEach(function (st, i) {

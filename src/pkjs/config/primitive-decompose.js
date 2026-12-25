@@ -414,8 +414,8 @@ var PRIMITIVE_PALETTE = [
     { id: PRIM.PRIM_PLUGIN_TEXT, label: 'Plugin data', param: 'plugin' }
   ]}
 ];
-// No heart-rate sensor on the round watch (gabbro).
-if (require('../platform').round) {
+// No heart-rate sensor on the round watch (gabbro) and on Pebble Time (basalt).
+if (require('../platform').noHeartRate) {
   PRIMITIVE_PALETTE.forEach(function (g) {
     g.items = g.items.filter(function (it) {
       return it.id !== PRIM.PRIM_HEART_RATE_ICON && it.id !== PRIM.PRIM_HEART_RATE_VALUE;

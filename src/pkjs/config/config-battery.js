@@ -84,7 +84,7 @@ function modalHtml() {
 function script(platform, primitiveSequences) {
   var env = {
     round: !!platform.round,
-    bw: !!platform.bw,
+    bw: !!platform.compact,
     primSeq: primitiveSequences,
     primKind: batteryEstimate.primitiveKinds(primitiveIds),
     aqiPrims: batteryEstimate.downloadPrimitives(primitiveIds).aqi,

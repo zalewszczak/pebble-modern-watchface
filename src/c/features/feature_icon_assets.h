@@ -1,5 +1,6 @@
 #pragma once
 #include <pebble.h>
+#include "../platform/platform_class.h"
 
 // Complications are painted in two passes so that no outline ever lands on top of a neighbouring icon or text:
 // first the outlines (and pills) of EVERY slot, then the fills. FEATURE_PHASE_ALL = outline then fill per item.
@@ -16,7 +17,7 @@ uint8_t feature_draw_phase(void);
 // Full-colour art exists only on the colour watches. On the B&W ones the resource ids do not exist
 // at all, so the tables must not name them: ICON_FULLCOLOR_ID(x) is the id there and 0 on B&W
 // (the argument is never expanded, so an undefined RESOURCE_ID_* is fine).
-#ifdef PBL_COLOR
+#ifdef MODERN_PICTURES
 #define ICON_FULLCOLOR_ID(x) x
 #else
 #define ICON_FULLCOLOR_ID(x) 0

@@ -6,7 +6,8 @@ var SEVEN_STOPS = require('../weather/weather-normalize').SEVEN_STOP_GRADIENT_ST
 function borderSectionHtml(current) {
   var mode = String(current.borderWeatherMode || '0');
   if (['1', '2', '3', '4'].indexOf(mode) < 0) mode = '1';
-  if (platform.bw && mode !== '3') mode = '1';
+  if (platform.mono && mode !== '3') mode = '1';
+  if (platform.compact && mode === '4') mode = '1';
   var source = String(current.borderSource !== undefined ? current.borderSource : (current.borderWeatherMode && current.borderWeatherMode !== '0' ? '1' : '0'));
   if (['0', '1', '2'].indexOf(source) < 0) source = '0';
   var scheme = String(current.borderWeatherScheme || '0');
@@ -39,18 +40,18 @@ function borderSectionHtml(current) {
 '      <div class="field-label-row"><label for="borderWeatherModeSel">Show</label></div>' +
 '      <select id="borderWeatherModeSel" onchange="onBorderWeatherChange()">' +
 '        <option value="1"' + sel('1', mode) + '>Weather conditions</option>' +
-(platform.bw ? '' : '        <option value="2"' + sel('2', mode) + '>Temperature</option>') +
+(platform.mono ? '' : '        <option value="2"' + sel('2', mode) + '>Temperature</option>') +
 '        <option value="3"' + sel('3', mode) + '>Rain chance</option>' +
-(platform.bw ? '' : '        <option value="4"' + sel('4', mode) + '>All three (3 stripes)</option>') +
+(platform.compact ? '' : '        <option value="4"' + sel('4', mode) + '>All three (3 stripes)</option>') +
 '      </select>' +
 '      <div class="help" id="borderCombinedWarn" style="display:none;"></div>' +
-'      <div class="field-label-row" style="margin-top:12px;' + (platform.bw ? 'display:none;' : '') + '"><label for="borderWeatherScheme">Colors</label></div>' +
-'      <select id="borderWeatherScheme" style="' + (platform.bw ? 'display:none;' : '') + '" onchange="onBorderWeatherChange()">' +
+'      <div class="field-label-row" style="margin-top:12px;' + (platform.mono ? 'display:none;' : '') + '"><label for="borderWeatherScheme">Colors</label></div>' +
+'      <select id="borderWeatherScheme" style="' + (platform.mono ? 'display:none;' : '') + '" onchange="onBorderWeatherChange()">' +
 '        <option value="0"' + sel('0', scheme) + '></option>' +
 '        <option value="1"' + sel('1', scheme) + '></option>' +
 '        <option value="2"' + sel('2', scheme) + '></option>' +
 '      </select>' +
-(platform.bw ? '      <div class="help">The ring is drawn in your text color with a pattern: the denser the pattern, the cloudier or wetter that hour (empty = clear sky or no rain). Conditions: clear = empty, partly cloudy / fog = sparse dots, overcast / snow = checkerboard, drizzle / rain / sleet = dense, heavy rain / thunder = solid. Rain chance: under 5% empty, then 30%, 60%, 85%.</div>' : '') +
+(platform.mono ? '      <div class="help">The ring is drawn in your text color with a pattern: the denser the pattern, the cloudier or wetter that hour (empty = clear sky or no rain). Conditions: clear = empty, partly cloudy / fog = sparse dots, overcast / snow = checkerboard, drizzle / rain / sleet = dense, heavy rain / thunder = solid. Rain chance: under 5% empty, then 30%, 60%, 85%.</div>' : '') +
 '    </div>' +
 '    <div id="borderCalPanel" style="' + (source === '2' ? '' : 'display:none;') + '">' +
 '      <div class="field-label-row"><label for="borderCalMode">Show</label></div>' +
@@ -60,8 +61,8 @@ function borderSectionHtml(current) {
 '        <option value="3"' + sel('3', calMode) + '>Now and next event</option>' +
 '      </select>' +
 '      <div class="help" id="borderCalModeHelp"></div>' +
-'      <div class="field-label-row" style="margin-top:12px;' + (platform.bw ? 'display:none;' : '') + '"><label for="borderCalScheme">Colors</label></div>' +
-'      <select id="borderCalScheme" style="' + (platform.bw ? 'display:none;' : '') + '" onchange="onBorderWeatherChange()">' +
+'      <div class="field-label-row" style="margin-top:12px;' + (platform.mono ? 'display:none;' : '') + '"><label for="borderCalScheme">Colors</label></div>' +
+'      <select id="borderCalScheme" style="' + (platform.mono ? 'display:none;' : '') + '" onchange="onBorderWeatherChange()">' +
 '        <option value="0"' + sel('0', calScheme) + '>Each calendar in its own color</option>' +
 '        <option value="1"' + sel('1', calScheme) + '>One color for all events</option>' +
 '        <option value="2"' + sel('2', calScheme) + '>Grayscale</option>' +
@@ -78,7 +79,7 @@ function borderSectionHtml(current) {
 '        <input type="checkbox" id="borderCalAllDay" ' + (current.borderCalAllDay ? 'checked' : '') + ' onchange="onBorderWeatherChange()">' +
 '        <label for="borderCalAllDay" style="margin:0;">Include all-day events</label>' +
 '      </div>' +
-(platform.bw ? '      <div class="help">This watch has no colors, so the ring is drawn in your text color with a pattern instead: Busy / free = solid for any event. Number of events = sparse dots (1), checkerboard (2), dense (3), solid (4 or more). Now and next = solid for the running event and the next one, checkerboard for the later ones.</div>' : '      <div class="help">Event colors come from the calendar the event belongs to (the calendar plugin decides what it reports; events without a color get one picked from their calendar name). With several events in the same hour, two calendars alternate pixel by pixel.</div>') +
+(platform.mono ? '      <div class="help">This watch has no colors, so the ring is drawn in your text color with a pattern instead: Busy / free = solid for any event. Number of events = sparse dots (1), checkerboard (2), dense (3), solid (4 or more). Now and next = solid for the running event and the next one, checkerboard for the later ones.</div>' : '      <div class="help">Event colors come from the calendar the event belongs to (the calendar plugin decides what it reports; events without a color get one picked from their calendar name). With several events in the same hour, two calendars alternate pixel by pixel.</div>') +
 '      <div class="help">Covers the current hour and the next 11. The ring is rebuilt whenever the calendar plugin reports a change and with every data refresh.</div>' +
 '      <div class="help" id="borderCalStatus">' + esc(calStatus) + '</div>' +
 '      <div class="help" style="color:#d9822b;">Needs the Pebble app&rsquo;s plugin preview (Settings &gt; Plugins) and calendar access for the calendar plugin.</div>' +
@@ -99,7 +100,7 @@ function borderSectionHtml(current) {
 '        <label for="borderWeatherShake" style="margin:0;">Only show when the watch is shaken</label>' +
 '      </div>' +
 '      <div class="help">Shown for the same time as the other show-on-shake complications (the shake duration slider in Animation).</div>' +
-'      <div class="border-diagram-row" style="' + (platform.bw ? 'display:none;' : '') + '">' +
+'      <div class="border-diagram-row" style="' + (platform.mono ? 'display:none;' : '') + '">' +
 '        <canvas id="borderDiagram" width="' + platform.w + '" height="' + platform.h + '"></canvas>' +
 '        <div class="border-legend" id="borderLegend"></div>' +
 '      </div>' +

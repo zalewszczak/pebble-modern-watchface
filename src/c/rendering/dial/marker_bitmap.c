@@ -1,3 +1,4 @@
+#include "../../platform/platform_class.h"
 #include "./marker_bitmap.h"
 #include "../status/status_label.h"
 #include "../../platform/platform_bw.h"
@@ -14,7 +15,7 @@ void marker_bitmap_release(GBitmap **bitmap, uint8_t *bitmap_style, bool *bitmap
 static uint32_t marker_bitmap_resource_id(uint8_t style) {
   switch (style) {
     case 3: return RESOURCE_ID_MODERN_BACKGROUND;
-#if defined(PBL_BW)
+#if defined(MODERN_COMPACT)
     case 4: return RESOURCE_ID_SHADOW_BACKGROUND;
     case 5: return RESOURCE_ID_TALLY_BACKGROUND;
     case 6: return RESOURCE_ID_BELL_BACKGROUND;

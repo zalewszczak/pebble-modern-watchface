@@ -25,7 +25,7 @@ function fixBackground(preset, platform, bgImages) {
   if (!preset || !preset.useCustomBg || !/^p:/.test(String(preset.bgSource || ''))) return preset;
   var avail;
   if (platform === 'gabbro' || platform === 'chalk') avail = Object.keys(bgImages.imagesRound || {});
-  else if (platform === 'flint' || platform === 'diorite' || platform === 'aplite') avail = Object.keys(bgImages.imagesBw || {});
+  else if (platform === 'flint' || platform === 'diorite' || platform === 'basalt' || platform === 'aplite') avail = Object.keys(bgImages.imagesBw || {});
   else avail = (bgImages.numbers || []).map(String);
   var out = merge(preset);
   var want = String(out.bgSource).slice(2);

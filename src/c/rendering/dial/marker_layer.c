@@ -1,3 +1,4 @@
+#include "../../platform/platform_class.h"
 #include "./marker_layer.h"
 #include "../render_math.h"
 #include "../../platform/platform_bw.h"
@@ -243,7 +244,7 @@ void marker_layer_draw(GContext *ctx, MarkerLayerState *state, GPoint center, GR
                               MarkerDrawPart part, bool anim_active, int32_t anim_progress_1000, bool draw_debug) {
   uint8_t marker_style = d->big_analog_marker_style;
 
-#if !defined(PBL_BW)
+#if !defined(MODERN_COMPACT)
   if (marker_style == MARKER_STYLE_DOWNLOADED) { // drawn straight from storage, no bitmap
     marker_bitmap_release(&state->bitmap, &state->bitmap_style, &state->bitmap_tinted);
     marker_download_draw(ctx, screen, main_color, d->bitmap_marker_transparent);

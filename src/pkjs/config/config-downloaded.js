@@ -4,7 +4,7 @@
 var platform = require('../platform');
 
 var REPO = 'zalewszczak/pebble-modern-watchface';
-var FOLDER = 'resources/extras/' + (platform.round ? 'round' : (platform.bw ? 'legacy' : 'square')) + '/indices';
+var FOLDER = 'resources/extras/' + (platform.round ? 'round' : (platform.compact ? 'legacy' : 'square')) + '/indices';
 var DL_ICON = '<svg class="dl-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>';
 
 function pinnedHtml() {

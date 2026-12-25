@@ -1,3 +1,4 @@
+#include "../platform/platform_class.h"
 #include "./feature_layout.h"
 #include "../rendering/dial/marker_layer.h"
 #include "../rendering/dial/marker_bitmap.h"
@@ -32,7 +33,7 @@ void feature_layout_recompute(FeaturesState *state) {
   typedef struct { uint8_t style; EdgeMargins m; } BitmapMarginRecord;
   // One table per platform, because each platform has its own indices art (and some own names).
   // Round and B&W were seeded from the emery values scaled to their screens; edit them to the measured margins.
-#if defined(PBL_BW)
+#if defined(MODERN_COMPACT)
   static const BitmapMarginRecord BITMAP_STYLE_MARGINS[] = {
     {  3, { 28, 27, 28, 28 } }, // Modern
     {  4, { 31, 28, 27, 27 } }, // Shadow
@@ -65,7 +66,7 @@ void feature_layout_recompute(FeaturesState *state) {
   int16_t dyn_upper_offset = PL_DEFAULT_UPPER_OFFSET, dyn_bottom_shift = PL_DEFAULT_BOTTOM_SHIFT;
   int16_t dyn_left_inset = 0, dyn_right_inset = 0;
   if (marker_is_bitmap) {
-#if defined(PBL_BW)
+#if defined(MODERN_COMPACT)
     const EdgeMargins *m = &BITMAP_STYLE_MARGINS[4].m; // fall back to Fancy
 #else
     const EdgeMargins *m = &BITMAP_STYLE_MARGINS[0].m; // fall back to Modern (the phone sends the downloaded set's own spacing)

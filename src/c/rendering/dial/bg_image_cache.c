@@ -1,6 +1,7 @@
 // B&W watches have no uploaded / plugin / preset background pictures: compiled out.
 #include <pebble.h>
-#ifndef PBL_BW
+#include "../../platform/platform_class.h"
+#ifndef MODERN_COMPACT
 #include "./bg_image_cache.h"
 #include "./bg_image_store.h"
 #include "./bg_picture.h"
@@ -46,7 +47,7 @@ uint32_t bg_image_signature(const WatchData *d) {
 static void bg_make_translucent(GContext *ctx, GRect bounds, GPoint origin, GColor bg) {
   GBitmap *fb = graphics_capture_frame_buffer(ctx);
   if (!fb) return;
-#ifdef PBL_BW
+#ifdef MODERN_COMPACT
   if (gbitmap_get_format(fb) == GBitmapFormat1Bit) {
     // Same checkerboard in bits.
     const GRect fbb = gbitmap_get_bounds(fb);
@@ -99,4 +100,4 @@ bool bg_image_draw(GContext *ctx, const WatchData *d, GRect bounds, GPoint origi
   return true;
 }
 
-#endif // !PBL_BW
+#endif // !MODERN_COMPACT

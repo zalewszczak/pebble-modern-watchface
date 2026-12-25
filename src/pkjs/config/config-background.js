@@ -16,7 +16,7 @@ var BG_PACKED_B64_LENGTH = require('../bg-image/bg-image-codec').SLOT_CHARS;
 // Predefined backgrounds on offer: none on B&W; on round only those that have their own round picture
 // (resources/round/backgrounds/<n>.png), so the list follows what is actually in that folder.
 function presetNumbers() {
-  if (platform.bw) return [];
+  if (platform.compact) return [];
   var all = bgImages.numbers || [];
   if (!platform.round) return all;
   return all.filter(function (n) { return !!bgImagesRound[String(n)]; });
@@ -24,7 +24,7 @@ function presetNumbers() {
 function parseSource(current) {
   var m = /^([pu]):([0-9]+)$/.exec(String((current && current.bgSource) || ''));
   var numbers = presetNumbers();
-  if (platform.bw && (!m || m[1] === 'p')) return 'u:1';
+  if (platform.compact && (!m || m[1] === 'p')) return 'u:1';
   if (!m) return 'p:' + (numbers.length ? numbers[0] : 1);
   var pn = parseInt(m[2], 10);
   if (m[1] === 'p' && numbers.indexOf(pn) < 0) return 'p:' + (numbers.length ? numbers[0] : 1);
@@ -42,7 +42,7 @@ function validSlots(current) {
 }
 
 function isWeatherOn(current) {
-  if (platform.bw) return false; // no weather backgrounds on the 1-bit watches
+  if (platform.compact) return false; // no weather backgrounds on the 1-bit watches
   return !!current && (current.useWeatherBg === true || current.useWeatherBg === 'true') && !isOn(current);
 }
 
@@ -140,12 +140,12 @@ function backgroundSectionHtml(current) {
 '      <div class="mode-btn-group" id="bgModeGroup">' +
 '        <button type="button" class="mode-btn' + (!isOn(current) && !isWeatherOn(current) && !isPluginOn(current) ? ' active' : '') + '" onclick="bgSetMode(0)">OFF</button>' +
 '        <button type="button" class="mode-btn' + (isOn(current) ? ' active' : '') + '" onclick="bgSetMode(1)">IMAGE</button>' +
-'        <button type="button" class="mode-btn' + (isWeatherOn(current) ? ' active' : '') + '" onclick="bgSetMode(2)"' + (platform.bw ? ' style="display:none;"' : '') + '>WEATHER</button>' +
+'        <button type="button" class="mode-btn' + (isWeatherOn(current) ? ' active' : '') + '" onclick="bgSetMode(2)"' + (platform.compact ? ' style="display:none;"' : '') + '>WEATHER</button>' +
 '        <button type="button" class="mode-btn' + (isPluginOn(current) ? ' active' : '') + '" onclick="bgSetMode(3)">PLUGIN</button>' +
 '      </div>' +
 '      <button type="button" class="help-btn" onclick="toggleHelp(\'help-bgMode\')">?</button>' +
 '    </div>' +
-'    <div class="help" id="help-bgMode" style="display:none;"><b>IMAGE</b> = ' + (platform.bw ? 'your own photo' : 'a predefined image or your own photo') + ', <b>WEATHER</b> = a graphic matching the current weather, automatic night mode is used together with the night colors, <b>PLUGIN</b> = a picture supplied by a Pebble plugin.</div>' +
+'    <div class="help" id="help-bgMode" style="display:none;"><b>IMAGE</b> = ' + (platform.compact ? 'your own photo' : 'a predefined image or your own photo') + ', <b>WEATHER</b> = a graphic matching the current weather, automatic night mode is used together with the night colors, <b>PLUGIN</b> = a picture supplied by a Pebble plugin.</div>' +
 '    <div id="pluginBgSourceBox" style="' + (isPluginOn(current) ? '' : 'display:none;') + '">' +
 '      <label for="pluginBgSource">Image source</label>' +
 '      <select id="pluginBgSource" onchange="bgRefresh()"' + (pluginSrc.any ? '' : ' disabled') + '>' + pluginSrc.html + '</select>' +
@@ -219,13 +219,13 @@ function backgroundSectionHtml(current) {
 '    <div id="bgPanel" style="' + (isOn(current) ? '' : 'display:none;') + '">' +
 '      <div class="bg-mem-warning" style="color:#e07a00;font-size:12px;line-height:1.4;margin:8px 0;">&#9888; Backgrounds need extra memory on the watch, which may run short if many other complications are enabled. If that happens you will just see a blank background and flash red BG Image ERR. Restarting the watchface sometimes clears it; otherwise disable some options until it works again.</div>' +
 '      <input type="hidden" id="bgSource" value="' + esc(parseSource(current)) + '">' +
-(platform.bw ? '' :
+(platform.compact ? '' :
 '      <div class="mode-btn-group" id="bgKindGroup">' +
 '        <button type="button" class="mode-btn' + (parseSource(current).charAt(0) === 'p' ? ' active' : '') + '" onclick="bgSetKind(\'p\')">PRELOADED</button>' +
 '        <button type="button" class="mode-btn' + (parseSource(current).charAt(0) === 'u' ? ' active' : '') + '" onclick="bgSetKind(\'u\')">MY IMAGES</button>' +
 '      </div>' +
 '      <div id="bgPresetBox"' + (parseSource(current).charAt(0) === 'p' ? '' : ' style="display:none;"') + '>' + presetHtml + '</div>') +
-'    <div id="bgCustomBox"' + (!platform.bw && parseSource(current).charAt(0) === 'p' ? ' style="display:none;"' : '') + '>' +
+'    <div id="bgCustomBox"' + (!platform.compact && parseSource(current).charAt(0) === 'p' ? ' style="display:none;"' : '') + '>' +
 '      <div class="example-style-grid" id="bgSlotGrid"></div>' +
 '      <div class="help" style="margin-top:8px;">Tap a slot to add a photo. Images are converted to 64 colors and sent to the watch on Save.</div>' +
 '    </div>' +
@@ -797,7 +797,7 @@ var CLIENT_BODY =
 '}\n' +
 'function bgAfterStyleApplied() {\n' +
 '  var cb0 = bgEl("useCustomBg"), wb0 = bgEl("useWeatherBg"), pb0 = bgEl("usePluginBg");\n' +
-'  if (SCREEN_BW && wb0) wb0.checked = false;\n' +
+'  if (SCREEN_COMPACT && wb0) wb0.checked = false;\n' +
 '  if (cb0 && wb0 && cb0.checked) wb0.checked = false;\n' +
 '  if (pb0 && ((cb0 && cb0.checked) || (wb0 && wb0.checked))) pb0.checked = false;\n' +
 '  var s = bgParseSource();\n' +
@@ -1129,7 +1129,8 @@ function backgroundScript(current) {
 'var BG_W = ' + BG_W + ';\n' +
 'var BG_H = ' + BG_H + ';\n' +
 'var SCREEN_ROUND = ' + (platform.round ? 'true' : 'false') + ';\n' +
-'var SCREEN_BW = ' + (platform.bw ? 'true' : 'false') + ';\n' +
+'var SCREEN_BW = ' + (platform.mono ? 'true' : 'false') + ';\n' +
+'var SCREEN_COMPACT = ' + (platform.compact ? 'true' : 'false') + ';\n' +
 'var BG_SLOT_COUNT = ' + BG_SLOT_COUNT + ';\n' +
 'var BG_PRESET_NUMBERS = ' + JSON.stringify(numbers) + ';\n' +
 'var BG_USER_SLOTS = ' + JSON.stringify(validSlots(current)) + ';\n' +

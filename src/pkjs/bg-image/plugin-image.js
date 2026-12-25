@@ -238,7 +238,7 @@ function resample(img, plan) {
 function clamp255(v) { return v < 0 ? 0 : (v > 255 ? 255 : v); }
 
 function applyColor(f, n, style) {
-  if (platform.bw) style = 'bw'; // 1-bit screen: colour styles are meaningless
+  if (platform.compact) style = 'bw'; // 1-bit screen: colour styles are meaningless
   if (style !== 'bw' && style !== 'sepia' && style !== 'vivid' && style !== 'soft') return;
   for (var i = 0; i < n; i++) {
     var q = i * 3;
@@ -278,10 +278,10 @@ function bayerMatrix(n) {
 }
 
 // B&W watches get two levels, stored as 0 / 3 per channel (63 = white on the wire).
-var LEVEL_STEP = platform.bw ? 255 : 85;
-function levelValue(l) { return platform.bw ? (l ? 255 : 0) : l * 85; }
+var LEVEL_STEP = platform.compact ? 255 : 85;
+function levelValue(l) { return platform.compact ? (l ? 255 : 0) : l * 85; }
 function levelOf(v) {
-  if (platform.bw) return v >= 128 ? 3 : 0;
+  if (platform.compact) return v >= 128 ? 3 : 0;
   var l = Math.floor(v / 85 + 0.5);
   return l < 0 ? 0 : (l > 3 ? 3 : l);
 }

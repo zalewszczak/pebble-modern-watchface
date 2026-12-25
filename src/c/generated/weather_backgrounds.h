@@ -3,6 +3,7 @@
 #pragma once
 
 #include <pebble.h>
+#include "../platform/platform_class.h"
 #include "../rendering/dial/bg_picture.h"
 
 #define WEATHERBG_STYLE_COUNT 2
@@ -64,7 +65,7 @@ static inline BgPicture weatherbg_picture_exact(uint8_t style, uint8_t wx, bool 
       }
     default: return BG_PIC_NONE;
   }
-#elif defined(PBL_BW)
+#elif defined(MODERN_COMPACT)
   // No weather backgrounds on the 1-bit watches.
   (void)style; (void)wx; (void)night;
   return BG_PIC_NONE;

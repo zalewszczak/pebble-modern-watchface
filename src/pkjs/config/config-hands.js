@@ -35,11 +35,11 @@ function outlineOptionsHtml(selected, offLabel) {
   var sel = selected === undefined || selected === null || selected === '' ? 'off' : String(selected);
   var out = '<option value="off"' + (sel === 'off' ? ' selected' : '') + '>' + (offLabel || 'Off') + '</option>';
   [['0', 'Main color'], ['1', 'Accent color'], ['2', 'Background color']].forEach(function (c) {
-    if (c[0] === '1' && platform.bw) return;
+    if (c[0] === '1' && platform.mono) return;
     out += '<option value="' + c[0] + '"' + (sel === c[0] ? ' selected' : '') + '>' + c[1] + '</option>';
   });
   [['0', 'Main color'], ['1', 'Accent color'], ['2', 'Background color']].forEach(function (c) {
-    if (c[0] === '1' && platform.bw) return;
+    if (c[0] === '1' && platform.mono) return;
     out += '<option value="t' + c[0] + '"' + (sel === 't' + c[0] ? ' selected' : '') + '>Thick ' + c[1].toLowerCase() + '</option>';
   });
   return out;

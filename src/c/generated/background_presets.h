@@ -3,6 +3,7 @@
 #pragma once
 
 #include <pebble.h>
+#include "../platform/platform_class.h"
 #include "../rendering/dial/bg_picture.h"
 
 // Number of predefined background images compiled into this build.
@@ -26,7 +27,7 @@ static inline BgPicture bg_preset_picture(uint8_t n) {
     case 9: return BG_PIC2(RESOURCE_ID_BG_PRESET_9_P0, RESOURCE_ID_BG_PRESET_9_P1);
     default: return BG_PIC_NONE;
   }
-#elif defined(PBL_BW)
+#elif defined(MODERN_COMPACT)
   switch (n) {
     default: return BG_PIC_NONE;
   }

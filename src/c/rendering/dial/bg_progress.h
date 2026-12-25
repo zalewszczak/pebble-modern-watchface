@@ -1,6 +1,7 @@
 #pragma once
 
 #include <pebble.h>
+#include "../../platform/platform_class.h"
 #include "../../data/watch_data.h"
 
 // Progress bar shown while the phone streams background images to the watch.
@@ -10,7 +11,7 @@
 // drawn in its own small layer between the dial and the hands/features, using
 // the active colour scheme, so it never forces the dial cache to rebuild.
 
-#ifdef PBL_BW
+#ifdef MODERN_COMPACT
 static inline bool bg_progress_active(void) { return false; }
 #else
 void bg_progress_start(uint16_t batch_total_chunks, uint16_t batch_done_chunks);
@@ -27,4 +28,4 @@ Layer *bg_progress_layer_create(GRect frame);
 void bg_progress_layer_set_data(Layer *layer, WatchData *data);
 void bg_progress_layer_destroy(Layer *layer);
 
-#endif // PBL_BW
+#endif // MODERN_COMPACT

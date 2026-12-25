@@ -1,7 +1,7 @@
 {
   "name": "pebble-modern-watchface",
   "author": "zalew",
-  "version": "4.0.11",
+  "version": "4.0.12",
   "keywords": [
     "pebble-app",
     "watchface",
@@ -27,7 +27,8 @@
       "emery",
       "gabbro",
       "flint",
-      "diorite"
+      "diorite",
+      "basalt"
     ],
     "watchapp": {
       "watchface": true
@@ -564,7 +565,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -574,7 +576,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -584,7 +587,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -594,7 +598,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -604,7 +609,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -614,7 +620,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -624,7 +631,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -634,7 +642,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -644,7 +653,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -654,7 +664,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -664,7 +675,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -674,7 +686,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -684,7 +697,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -694,7 +708,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -704,7 +719,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -714,7 +730,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -724,7 +741,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -733,7 +751,8 @@
           "file": "common/fonts/DIGITALDREAM.ttf",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -742,7 +761,8 @@
           "file": "common/fonts/DIGITALDREAMNARROW.ttf",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -751,7 +771,8 @@
           "file": "common/fonts/DIGITALDREAMFAT.ttf",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -760,7 +781,8 @@
           "file": "common/fonts/BebasNeueBold.otf",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -769,7 +791,8 @@
           "file": "common/fonts/MPLUSRounded1c-Black.ttf",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -778,7 +801,8 @@
           "file": "common/fonts/NotoSerif-MediumItalic.ttf",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -787,7 +811,8 @@
           "file": "common/fonts/DS-DIGIB.TTF",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -796,7 +821,8 @@
           "file": "common/fonts/DS-DIGIT.TTF",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -805,7 +831,8 @@
           "file": "common/fonts/Nunito-Bold.ttf",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -815,7 +842,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -825,7 +853,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -835,7 +864,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -845,7 +875,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -855,7 +886,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -865,7 +897,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -875,7 +908,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -885,7 +919,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -895,7 +930,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -905,7 +941,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -915,7 +952,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -925,7 +963,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -935,7 +974,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -945,295 +985,8 @@
           "memoryFormat": "1BitPalette",
           "targetPlatforms": [
             "flint",
-            "diorite"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_1",
-          "file": "square/backgrounds/1.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_1_P0",
-          "file": "round/backgrounds/halves/1_h0.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_1_P1",
-          "file": "round/backgrounds/halves/1_h1.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_2",
-          "file": "square/backgrounds/2.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_2_P0",
-          "file": "round/backgrounds/halves/2_h0.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_2_P1",
-          "file": "round/backgrounds/halves/2_h1.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_3",
-          "file": "square/backgrounds/3.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_3_P0",
-          "file": "round/backgrounds/halves/3_h0.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_3_P1",
-          "file": "round/backgrounds/halves/3_h1.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_4",
-          "file": "square/backgrounds/4.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_4_P0",
-          "file": "round/backgrounds/halves/4_h0.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_4_P1",
-          "file": "round/backgrounds/halves/4_h1.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_5",
-          "file": "square/backgrounds/5.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_5_P0",
-          "file": "round/backgrounds/halves/5_h0.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_5_P1",
-          "file": "round/backgrounds/halves/5_h1.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_6",
-          "file": "square/backgrounds/6.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_6_P0",
-          "file": "round/backgrounds/halves/6_h0.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_6_P1",
-          "file": "round/backgrounds/halves/6_h1.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_7",
-          "file": "square/backgrounds/7.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_7_P0",
-          "file": "round/backgrounds/halves/7_h0.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_7_P1",
-          "file": "round/backgrounds/halves/7_h1.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_8",
-          "file": "square/backgrounds/8.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_8_P0",
-          "file": "round/backgrounds/halves/8_h0.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_8_P1",
-          "file": "round/backgrounds/halves/8_h1.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_9",
-          "file": "square/backgrounds/9.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_9_P0",
-          "file": "round/backgrounds/halves/9_h0.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_9_P1",
-          "file": "round/backgrounds/halves/9_h1.png",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_10",
-          "file": "square/backgrounds/10.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_11",
-          "file": "square/backgrounds/11.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_12",
-          "file": "square/backgrounds/12.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_13",
-          "file": "square/backgrounds/13.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_14",
-          "file": "square/backgrounds/14.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_15",
-          "file": "square/backgrounds/15.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_16",
-          "file": "square/backgrounds/16.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_17",
-          "file": "square/backgrounds/17.png",
-          "targetPlatforms": [
-            "emery"
-          ]
-        },
-        {
-          "type": "bitmap",
-          "name": "BG_PRESET_18",
-          "file": "square/backgrounds/18.png",
-          "targetPlatforms": [
-            "emery"
+            "diorite",
+            "basalt"
           ]
         },
         {
@@ -2194,6 +1947,294 @@
           "file": "round/weatherbg/manhattan/halves/sleet_night_h1.png",
           "targetPlatforms": [
             "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_1",
+          "file": "square/backgrounds/1.png",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_1_P0",
+          "file": "round/backgrounds/halves/1_h0.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_1_P1",
+          "file": "round/backgrounds/halves/1_h1.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_2",
+          "file": "square/backgrounds/2.png",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_2_P0",
+          "file": "round/backgrounds/halves/2_h0.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_2_P1",
+          "file": "round/backgrounds/halves/2_h1.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_3",
+          "file": "square/backgrounds/3.png",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_3_P0",
+          "file": "round/backgrounds/halves/3_h0.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_3_P1",
+          "file": "round/backgrounds/halves/3_h1.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_4",
+          "file": "square/backgrounds/4.png",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_4_P0",
+          "file": "round/backgrounds/halves/4_h0.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_4_P1",
+          "file": "round/backgrounds/halves/4_h1.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_5",
+          "file": "square/backgrounds/5.png",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_5_P0",
+          "file": "round/backgrounds/halves/5_h0.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_5_P1",
+          "file": "round/backgrounds/halves/5_h1.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_6",
+          "file": "square/backgrounds/6.png",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_6_P0",
+          "file": "round/backgrounds/halves/6_h0.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_6_P1",
+          "file": "round/backgrounds/halves/6_h1.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_7",
+          "file": "square/backgrounds/7.png",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_7_P0",
+          "file": "round/backgrounds/halves/7_h0.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_7_P1",
+          "file": "round/backgrounds/halves/7_h1.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_8",
+          "file": "square/backgrounds/8.png",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_8_P0",
+          "file": "round/backgrounds/halves/8_h0.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_8_P1",
+          "file": "round/backgrounds/halves/8_h1.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_9",
+          "file": "square/backgrounds/9.png",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_9_P0",
+          "file": "round/backgrounds/halves/9_h0.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_9_P1",
+          "file": "round/backgrounds/halves/9_h1.png",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_10",
+          "file": "square/backgrounds/10.png",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_11",
+          "file": "square/backgrounds/11.png",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_12",
+          "file": "square/backgrounds/12.png",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_13",
+          "file": "square/backgrounds/13.png",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_14",
+          "file": "square/backgrounds/14.png",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_15",
+          "file": "square/backgrounds/15.png",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_16",
+          "file": "square/backgrounds/16.png",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_17",
+          "file": "square/backgrounds/17.png",
+          "targetPlatforms": [
+            "emery"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "BG_PRESET_18",
+          "file": "square/backgrounds/18.png",
+          "targetPlatforms": [
+            "emery"
           ]
         }
       ]

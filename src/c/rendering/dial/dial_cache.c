@@ -88,6 +88,13 @@ bool dial_cache_blit(GContext *ctx, const DialCache *cache, GPoint origin) {
 bool dial_cache_capture(GContext *ctx, DialCache *cache, GSize size, GPoint origin, uint32_t signature) {
   dial_cache_release(cache);
   cache->failed = false;
+#if defined(MODERN_COMPACT) && !defined(PBL_BW)
+  // Pebble Time (basalt): an 8-bit copy of the dial is 24 KB, more than the free heap of its 64 KB app region.
+  // The dial is drawn uncached (the same path as after an out-of-memory failure). See docs/BASALT_NOTES.md.
+  cache->failed = true;
+  cache->failed_signature = signature;
+  return false;
+#endif
 
   GBitmap *copy = gbitmap_create_blank(size, DIAL_FB_FORMAT);
   GBitmap *fb = copy ? graphics_capture_frame_buffer(ctx) : NULL;

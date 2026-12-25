@@ -21,7 +21,7 @@ var markerImageSync = require('./bg-image/marker-image-sync');
 var movedIndices = require('./bg-image/moved-indices');
 // Pushes the downloaded index image to the watch; a style that moved to the GitHub folder is fetched first.
 function syncMarkerImage() {
-  if (platform.bw) return; // the B&W watches keep every indices style inside the app: nothing to send
+  if (platform.compact) return; // the B&W watches keep every indices style inside the app: nothing to send
   try {
     movedIndices.resolve(function (changed) {
       try { if (changed) sendFlatDict({}); markerImageSync.syncIfNeeded(); } catch (err) { console.log('modern: downloaded index sync failed - ' + err.message); }
@@ -175,13 +175,13 @@ function buildCurrent() {
     cornerBLBigIcon: getSetting('CONFIG_CORNER_BL_BIG_ICON', '0'),
     cornerBRShake: getSetting('CONFIG_CORNER_BR_SHAKE', '0'),
     cornerBRBigIcon: getSetting('CONFIG_CORNER_BR_BIG_ICON', '0'),
-    useCustomBg: !platform.bw && getSetting('CONFIG_USE_CUSTOM_BG', 'false') === 'true', // no picture backgrounds on B&W
+    useCustomBg: !platform.compact && getSetting('CONFIG_USE_CUSTOM_BG', 'false') === 'true', // no picture backgrounds on B&W
     bgSource: getSetting('CONFIG_BG_SOURCE', 'p:1'),
-    useWeatherBg: !platform.bw && getSetting('CONFIG_USE_WEATHER_BG', 'false') === 'true',
+    useWeatherBg: !platform.compact && getSetting('CONFIG_USE_WEATHER_BG', 'false') === 'true',
     weatherBgStyle: getSetting('CONFIG_WEATHER_BG_STYLE', ''),
     bgTranslucent: getSetting('CONFIG_BG_TRANSLUCENT', 'false') === 'true',
     bgCycle: getSetting('CONFIG_BG_CYCLE', '0'),
-    usePluginBg: !platform.bw && getSetting('CONFIG_USE_PLUGIN_BG', 'false') === 'true',
+    usePluginBg: !platform.compact && getSetting('CONFIG_USE_PLUGIN_BG', 'false') === 'true',
     pluginBgStatus: pluginBg.status(),
     pluginBgRaw: pluginBg.rawPayload(),
     pluginBgSource: getSetting('CONFIG_PLUGIN_BG_SOURCE', ''),
@@ -497,13 +497,13 @@ function applySettingsObject(settings) {
   setSetting('CONFIG_CORNER_BL_BIG_ICON', settings.CONFIG_CORNER_BL_BIG_ICON === '1' ? '1' : '0');
   setSetting('CONFIG_CORNER_BR_SHAKE', settings.CONFIG_CORNER_BR_SHAKE === '1' ? '1' : '0');
   setSetting('CONFIG_CORNER_BR_BIG_ICON', settings.CONFIG_CORNER_BR_BIG_ICON === '1' ? '1' : '0');
-  setSetting('CONFIG_USE_CUSTOM_BG', (settings.CONFIG_USE_CUSTOM_BG && !platform.bw) ? 'true' : 'false');
+  setSetting('CONFIG_USE_CUSTOM_BG', (settings.CONFIG_USE_CUSTOM_BG && !platform.compact) ? 'true' : 'false');
   setSetting('CONFIG_BG_SOURCE', settings.CONFIG_BG_SOURCE || 'p:1');
-  setSetting('CONFIG_USE_WEATHER_BG', (settings.CONFIG_USE_WEATHER_BG && !platform.bw) ? 'true' : 'false'); // no weather backgrounds on B&W
+  setSetting('CONFIG_USE_WEATHER_BG', (settings.CONFIG_USE_WEATHER_BG && !platform.compact) ? 'true' : 'false'); // no weather backgrounds on B&W
   setSetting('CONFIG_WEATHER_BG_STYLE', settings.CONFIG_WEATHER_BG_STYLE || '');
   setSetting('CONFIG_BG_TRANSLUCENT', settings.CONFIG_BG_TRANSLUCENT ? 'true' : 'false');
   setSetting('CONFIG_BG_CYCLE', (settings.CONFIG_BG_CYCLE === '1' || settings.CONFIG_BG_CYCLE === '2') ? settings.CONFIG_BG_CYCLE : '0');
-  setSetting('CONFIG_USE_PLUGIN_BG', (settings.CONFIG_USE_PLUGIN_BG && !platform.bw) ? 'true' : 'false');
+  setSetting('CONFIG_USE_PLUGIN_BG', (settings.CONFIG_USE_PLUGIN_BG && !platform.compact) ? 'true' : 'false');
   setSetting('CONFIG_PLUGIN_BG_SOURCE', settings.CONFIG_PLUGIN_BG_SOURCE || '');
   setSetting('CONFIG_PLUGIN_BG_DITHER', ['none', 'fs', 'atkinson', 'bayer4', 'bayer8'].indexOf(settings.CONFIG_PLUGIN_BG_DITHER) >= 0 ? settings.CONFIG_PLUGIN_BG_DITHER : 'fs');
   setSetting('CONFIG_PLUGIN_BG_COLOR', ['neutral', 'vivid', 'soft', 'bw', 'sepia'].indexOf(settings.CONFIG_PLUGIN_BG_COLOR) >= 0 ? settings.CONFIG_PLUGIN_BG_COLOR : 'neutral');

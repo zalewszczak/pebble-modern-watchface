@@ -40,7 +40,7 @@ bool feature_health_metric_available(HealthMetric metric) {
           HealthServiceAccessibilityMaskAvailable) != 0;
 }
 
-#ifndef PBL_PLATFORM_GABBRO // Pebble Round 2 has no heart-rate sensor
+#if !defined(PBL_PLATFORM_GABBRO) && !defined(PBL_PLATFORM_BASALT) // Pebble Round 2 and Pebble Time have no heart-rate sensor
 int feature_health_peek_current_bpm(void) {
   time_t now = time(NULL);
   HealthServiceAccessibilityMask mask = health_service_metric_accessible(

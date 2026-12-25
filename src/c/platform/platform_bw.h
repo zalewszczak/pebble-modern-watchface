@@ -1,8 +1,10 @@
 #pragma once
 
 #include <pebble.h>
+#include "./platform_class.h"
 
-// Pebble 2 Duo (flint) and Pebble 2 (diorite): 144x168, black and white (PBL_BW).
+// Pebble 2 Duo (flint) and Pebble 2 (diorite): 144x168, black and white (PBL_BW); Pebble Time (basalt): the same
+// 144x168 geometry in colour (MODERN_COMPACT without PBL_BW, see platform_class.h).
 // Everything that differs between the colour watches (emery, gabbro) and the B&W ones lives
 // behind PBL_BW, and the numbers that are only geometry live here, so there is one place to tune.
 //
@@ -40,7 +42,11 @@ static inline bool bw_color_is_white(GColor c) {
 }
 static inline GColor bw_color(GColor c) { return bw_color_is_white(c) ? GColorWhite : GColorBlack; }
 
-// ---- geometry -------------------------------------------------------------------------
+#endif // PBL_BW
+
+// ---- geometry (flint, diorite and basalt: MODERN_COMPACT) ----------------------------------------------
+#ifdef MODERN_COMPACT
+
 #define PL_CORNER_ROW_H 17            // text row height of a feature slot   (emery 24)
 #define PL_CORNER_BOX_W 50            // width of a feature slot box          (emery 68)
 #define PL_PILL_PAD 11                // horizontal padding of a "pill" slot  (emery 15)

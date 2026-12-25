@@ -1,3 +1,4 @@
+#include "../platform/platform_class.h"
 #include "./feature_icons.h"
 #include "./feature_icon_assets.h"
 #include "./feature_icon_atlas.h"
@@ -367,7 +368,7 @@ void feature_icons_draw_render_icon(GContext *ctx, uint8_t icon_kind, int16_t ic
                                     bool icon_flag, GColor color, GColor color2,
                                     int16_t icon_x, int16_t box_y, int16_t row_height,
                                     uint8_t outline_style, uint8_t icon_style, IconAnim *anim, bool draw_debug) {
-#ifdef PBL_COLOR
+#ifdef MODERN_PICTURES
   uint8_t *bg = NULL;
   int16_t left = 0;
   GRect r = GRectZero;

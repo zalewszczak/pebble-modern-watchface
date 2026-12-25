@@ -257,7 +257,7 @@ function markerRingsBytes() {
 }
 
 // B&W: only normal (0) / pill (2) colour modes exist; gradients and accents flatten.
-function bwMode(m) { return platform.bw ? (m === 2 ? 2 : 0) : m; }
+function bwMode(m) { return platform.compact ? (m === 2 ? 2 : 0) : m; }
 function edgeLinesBytes() {
   return [
     settingsCodecs.upperMiddleLine1ColorModeCode(), settingsCodecs.upperMiddleLine2ColorModeCode(),

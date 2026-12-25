@@ -10,7 +10,7 @@ var DONE_KEY = 'CONFIG_FIRST_STYLE_DONE';
 // Any of these being stored means the user has set this watch up already (same probe as the first start).
 var PROBE_KEYS = ['CONFIG_CUSTOM_BG', 'CONFIG_BIG_ANALOG_MARKER_STYLE', 'CONFIG_HAND_HOUR_STYLE', 'CONFIG_UPPER_MIDDLE_LINE1_CONTENT_ANALOG'];
 
-function shapeFolder() { return platform.round ? 'round' : (platform.bw ? 'legacy' : 'square'); }
+function shapeFolder() { return platform.round ? 'round' : (platform.compact ? 'legacy' : 'square'); }
 function alreadySetUp() {
   try {
     return PROBE_KEYS.some(function (k) { var v = settings.getRaw(k); return v !== null && v !== undefined; });

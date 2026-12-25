@@ -1,5 +1,8 @@
-// Active watch platform: 'emery' (Time 2, 200x228), 'gabbro' (Round 2, 260x260), or one of the black
-// and white 144x168 watches 'flint' (Pebble 2 Duo) / 'diorite' (Pebble 2), which share one code path (bw).
+// Active watch platform: 'emery' (Time 2, 200x228), 'gabbro' (Round 2, 260x260), 'basalt' (Time, 144x168 colour) or
+// one of the black and white 144x168 watches 'flint' (Pebble 2 Duo) / 'diorite' (Pebble 2).
+//   compact = flint, diorite and basalt: the 144x168 watches with a 64 KB app (small limits, 1-bit art, no pictures;
+//             MODERN_COMPACT in src/c/platform/platform_class.h)
+//   mono    = flint and diorite only: the 1-bit screens (PBL_BW) where every colour is black or white
 var KEY = 'LAST_PLATFORM';
 
 function detect() {
@@ -17,7 +20,10 @@ function detect() {
 
 var name = detect();
 var round = name === 'gabbro';
-var bw = name === 'flint' || name === 'diorite';
+var mono = name === 'flint' || name === 'diorite';
+var compact = mono || name === 'basalt';
+// No heart-rate sensor: Pebble Round 2 (gabbro) and Pebble Time (basalt).
+var noHeartRate = round || name === 'basalt';
 // Watches with a built-in speaker (PBL_SPEAKER in the Pebble SDK): Pebble Time 2 and Pebble 2 Duo.
 var speaker = name === 'emery' || name === 'flint';
 
@@ -37,14 +43,15 @@ function shapeImages(table) {
   var out = {}, k;
   for (k in table) if (k !== 'round' && k !== 'bw' && table.hasOwnProperty(k)) out[k] = table[k];
   if (round && table.round) for (k in table.round) if (table.round.hasOwnProperty(k) && table.round[k]) out[k] = table.round[k];
-  if (bw && table.bw) for (k in table.bw) if (table.bw.hasOwnProperty(k) && table.bw[k]) out[k] = table.bw[k];
+  if (compact && table.bw) for (k in table.bw) if (table.bw.hasOwnProperty(k) && table.bw[k]) out[k] = table.bw[k];
   return out;
 }
 
-// ---- black and white helpers (no-ops on the colour watches) ----
+// ---- black and white helpers (no-ops on the colour watches, basalt included) ----
 // GColor8 byte -> 0xC0 (black) or 0xFF (white) by luminance (weights 3/6/1 over the 2-bit channels,
 // the same rule as bw_color_is_white() in src/c/platform/platform_bw.h).
 function bwByte(b) {
+  if (!mono) return b;
   var lum = ((b >> 4) & 3) * 3 + ((b >> 2) & 3) * 6 + (b & 3);
   return lum > 15 ? 0xFF : 0xC0;
 }
@@ -52,7 +59,7 @@ function bwByte(b) {
 // that ship in a small size. Anything else maps to the default Digital Dream (27).
 var BW_FONT_IDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 17, 19, 20, 22, 23, 26, 27, 28, 29];
 function bwFont(id, fallback) {
-  if (!bw) return id;
+  if (!compact) return id;
   return BW_FONT_IDS.indexOf(id) >= 0 ? id : (fallback === undefined ? 27 : fallback);
 }
 
@@ -64,13 +71,16 @@ module.exports = {
   shapeImages: shapeImages,
   name: name,
   round: round,
-  bw: bw,
+  compact: compact,
+  mono: mono,
+  bw: mono, // old name of mono
   speaker: speaker,
+  noHeartRate: noHeartRate,
   label: labelOf(name),
   bwByte: bwByte,
   bwFont: bwFont,
   BW_FONT_IDS: BW_FONT_IDS,
-  w: bw ? 144 : (round ? 260 : 200),
-  h: bw ? 168 : (round ? 260 : 228),
-  suffix: round ? '_R' : (bw ? '_BW' : '')
+  w: compact ? 144 : (round ? 260 : 200),
+  h: compact ? 168 : (round ? 260 : 228),
+  suffix: round ? '_R' : (mono ? '_BW' : (compact ? '_BA' : ''))
 };

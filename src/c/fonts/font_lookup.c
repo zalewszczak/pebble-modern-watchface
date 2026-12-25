@@ -1,3 +1,4 @@
+#include "../platform/platform_class.h"
 #include "./font_lookup.h"
 
 // Keep system font keys in a separate immutable table so FONT_TABLE
@@ -30,7 +31,7 @@ typedef struct {
   int8_t   y_offset;       // vertical fine-tune, see font_lookup_y_offset()'s own header comment
 } FontLookupEntry; // 8 bytes
 
-#ifdef PBL_COLOR
+#ifndef MODERN_COMPACT
 // One row per distinct font used by the watchface. Multiple presentation
 // roles can resolve the same row, while each FontSlot owns its loaded resource.
 // Heights are export estimates used for text-box sizing and vertical alignment;

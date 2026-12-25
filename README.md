@@ -245,6 +245,10 @@ One repo builds both the Pebble Time 2 (emery, 200x228) and the Pebble Round 2 (
 preview-only sources). `scripts/migrate-resources.js` moves an old layout over; `scripts/generate-all.js` runs it first.
 See `round_support.md` for the full plan and status.
 
+## Pebble Time (basalt), work in progress
+
+Basalt reuses the flint/diorite layout and 1-bit art in colour. Not built or run yet: see `docs/BASALT_NOTES.md` for the platform macros (`MODERN_COMPACT`, `PBL_BW`, `PBL_COLOR`), the decisions and the first-build checklist.
+
 ## Legacy black & white platforms (flint + diorite)
 
 `flint` (Pebble 2 Duo) and `diorite` (Pebble 2) are 144x168, 1-bit and share one code path (`PBL_BW`). Plan and rationale: `legacy_support.md`.

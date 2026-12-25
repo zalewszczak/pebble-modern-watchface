@@ -55,7 +55,7 @@ function fontLookupEntry(id) {
 
 function fontOptionsHtml(selectedId) {
   return FONT_LOOKUP.filter(function (f) {
-    return !platform.bw || platform.BW_FONT_IDS.indexOf(f.id) >= 0 || f.id === selectedId;
+    return !platform.compact || platform.BW_FONT_IDS.indexOf(f.id) >= 0 || f.id === selectedId;
   }).sort(function (a, b) {
     var byLabel = String(a.label || '').localeCompare(String(b.label || ''), undefined, { sensitivity: 'base' });
     return byLabel || (a.id - b.id);

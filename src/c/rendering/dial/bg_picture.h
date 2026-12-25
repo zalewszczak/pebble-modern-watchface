@@ -1,6 +1,7 @@
 #pragma once
 
 #include <pebble.h>
+#include "../../platform/platform_class.h"
 
 // A background picture stored as resources. On the round watch (gabbro) a 260 x 260 picture is too
 // big to decode in one piece (the PNG decoder needs the whole bitmap plus scratch space, and the
@@ -13,7 +14,7 @@ typedef struct { uint32_t id[BG_PICTURE_MAX_PARTS]; } BgPicture;
 #define BG_PIC1(a) ((BgPicture){{(a), 0}})
 #define BG_PIC2(a, b) ((BgPicture){{(a), (b)}})
 
-#ifndef PBL_BW
+#ifndef MODERN_COMPACT
 // Draws the picture centred in `bounds`: one band at a time, each decoded, drawn and freed before
 // the next, so only one band is in memory. Returns false when a band could not be loaded.
 bool bg_picture_draw(GContext *ctx, GRect bounds, BgPicture pic);

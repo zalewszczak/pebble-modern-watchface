@@ -1,9 +1,10 @@
 #pragma once
 
 #include <pebble.h>
+#include "../platform/platform_class.h"
 
 
-#ifdef PBL_BW
+#ifdef MODERN_COMPACT
 // A B&W watch has no colour to grade values with, so every gradient is just white and the real
 // colour comes from the slot's own (text) colour; see primitive_transport.c. Compiling the ~14
 // gradient functions out saves code size. The macros keep the call sites unchanged.
@@ -28,4 +29,4 @@ GColor feature_colors_daynight_gradient(time_t at, time_t sun_rise, time_t sun_s
 GColor feature_colors_linear_white_black(int32_t value, int32_t min_v, int32_t max_v);
 GColor feature_colors_date_year_progress_gradient(const struct tm *t);
 GColor feature_colors_weather_staleness_gradient(time_t now, time_t last_update);
-#endif // PBL_BW
+#endif // MODERN_COMPACT

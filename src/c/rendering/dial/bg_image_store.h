@@ -1,6 +1,7 @@
 #pragma once
 
 #include <pebble.h>
+#include "../../platform/platform_class.h"
 
 // Persistent storage for the user's uploaded background images.
 //
@@ -38,7 +39,7 @@
 #define BG_IMG_CHUNK_BYTES 255
 #define BG_IMG_MAX_PIXELS (320 * 320)
 
-#ifdef PBL_BW
+#ifdef MODERN_COMPACT
 // B&W watches: no stored pictures (compiled out, see bg_image_store.c).
 static inline uint32_t bg_image_store_stamp(uint8_t slot) { (void)slot; return 0; }
 static inline void bg_image_store_stamps(uint32_t out[BG_IMG_REPORTED_SLOTS]) { for (int i = 0; i < BG_IMG_REPORTED_SLOTS; i++) out[i] = 0; }
@@ -92,4 +93,4 @@ void bg_image_store_abort(void);
 // slot, from its RAM copy) to the screen in 255-byte pieces. Returns false if the slot has no (readable) image.
 bool bg_image_store_draw(uint8_t slot, GContext *ctx, GRect bounds, GPoint origin);
 
-#endif // PBL_BW
+#endif // MODERN_COMPACT

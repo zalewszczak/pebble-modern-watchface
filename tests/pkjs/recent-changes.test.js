@@ -101,12 +101,12 @@ test('B&W watches: all 14 bitmap indices are resources of the app, nothing is do
     assert.ok((e.targetPlatforms || []).includes('diorite'));
   });
   const c = fs.readFileSync(path.join(ROOT, 'src/c/rendering/dial/marker_bitmap.c'), 'utf8');
-  const bw = c.slice(c.indexOf('#if defined(PBL_BW)'), c.indexOf('#elif defined(PBL_ROUND)'));
+  const bw = c.slice(c.indexOf('#if defined(MODERN_COMPACT)'), c.indexOf('#elif defined(PBL_ROUND)'));
   [4, 5, 6, 7, 11, 12, 13, 14, 15, 16, 17, 18, 19].forEach((n) => assert.match(bw, new RegExp('case ' + n + ':')));
   const h = fs.readFileSync(path.join(ROOT, 'src/c/rendering/dial/marker_bitmap.h'), 'utf8');
-  assert.match(h, /defined\(PBL_BW\)\s*\n\s*return \(style >= 3 && style <= 7\) \|\| \(style >= 11 && style <= 19\);/);
+  assert.match(h, /defined\(MODERN_COMPACT\)\s*\n\s*return \(style >= 3 && style <= 7\) \|\| \(style >= 11 && style <= 19\);/);
   const d = fs.readFileSync(path.join(ROOT, 'src/c/rendering/dial/marker_download.c'), 'utf8');
-  assert.match(d, /#if defined\(PBL_BW\)[\s\S]*marker_download_purge_stale[\s\S]*#else[\s\S]*#endif/);
+  assert.match(d, /#if defined\(MODERN_COMPACT\)[\s\S]*marker_download_purge_stale[\s\S]*#else[\s\S]*#endif/);
 });
 
 test('B&W phone side: no moved indices, no style 20, no index upload', () => {

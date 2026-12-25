@@ -1,3 +1,4 @@
+#include "../platform/platform_class.h"
 #include "./feature_icon_atlas.h"
 #include "./feature_icon_assets.h"
 #include "./primitives/startup_flip.h"
@@ -102,7 +103,7 @@ void icon_atlas_draw(GContext *ctx, GPoint pos, uint8_t cell, IconAnim *anim, ui
   uint8_t st = norm_style(style);
 
   if (outline_style != 0 && feature_draw_phase() != FEATURE_PHASE_FILL) {
-#if defined(PBL_COLOR) && defined(ICON_FULLCOLOR_RIM_LIGHT_MASK)
+#if defined(MODERN_PICTURES) && defined(ICON_FULLCOLOR_RIM_LIGHT_MASK)
     // Full color art ignores the text color, so an outline contrasting with the text color can match the art itself
     // (white cloud, white outline = invisible). The generator measured the rim of every cell's art (a bit per cell,
     // set = light rim); the outline is simply the opposite. One shift and compare, no pixel reading at run time.
@@ -131,7 +132,7 @@ void icon_atlas_draw(GContext *ctx, GPoint pos, uint8_t cell, IconAnim *anim, ui
   }
 }
 
-#ifdef PBL_COLOR
+#ifdef MODERN_PICTURES
 static GPoint s_origin; // screen position of the layer being painted
 
 // Slide state of a position that shows a code-drawn icon: it slides in only at start-up ("animate complications"),
@@ -243,7 +244,7 @@ void icon_atlas_begin_paint(Layer *layer) {
   s_now = clock_ms16();
   s_sliding = false;
   if (!startup_flip_active()) s_stagger = 0;
-#ifdef PBL_COLOR
+#ifdef MODERN_PICTURES
   s_origin = layer_convert_point_to_screen(layer, GPointZero);
 #else
   (void)layer;

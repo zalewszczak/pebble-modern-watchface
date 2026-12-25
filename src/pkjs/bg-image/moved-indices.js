@@ -10,7 +10,7 @@ var pngDecode = require('./png-decode');
 var githubFetch = require('../plugins/github-fetch');
 
 var REPO = 'zalewszczak/pebble-modern-watchface';
-var FOLDER = 'resources/extras/' + (platform.round ? 'round' : (platform.bw ? 'legacy' : 'square')) + '/indices';
+var FOLDER = 'resources/extras/' + (platform.round ? 'round' : (platform.compact ? 'legacy' : 'square')) + '/indices';
 var B64URL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
 function b64urlEncode(bytes) {

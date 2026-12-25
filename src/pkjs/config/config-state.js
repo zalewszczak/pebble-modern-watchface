@@ -41,7 +41,7 @@ function deriveConfigState(current) {
   if (markerStyleNum >= 11) markerStyleNum = 7;
   var bitmapCornerOverride = !!current.bitmapCornerOverride;
   var rawMarkerStyle = parseInt(current.bigAnalogMarkerStyle || '3', 10);
-  var edgeAvail = slotAvailability.computeSlotAvailability(rawMarkerStyle, bitmapCornerOverride, { round: !!platform.round, bw: !!platform.bw });
+  var edgeAvail = slotAvailability.computeSlotAvailability(rawMarkerStyle, bitmapCornerOverride, { round: !!platform.round, bw: !!platform.compact });
   function hexFromPackedByte(byte) {
     var b = parseInt(byte, 10);
     if (isNaN(b)) return '#000000';

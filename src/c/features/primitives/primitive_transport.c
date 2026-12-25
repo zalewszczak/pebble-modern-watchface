@@ -1,3 +1,4 @@
+#include "../../platform/platform_class.h"
 #include "./primitive_transport.h"
 #include "./primitive_catalogue.h"
 #include "./primitive_resolver.h"
@@ -56,8 +57,8 @@ bool primitive_transport_try_build(PrimitiveFeature *out, const uint8_t *primiti
       p->color = accent_color;  // north arrow
       p->color2 = main_color;   // the other three arrows
     }
-#ifdef PBL_BW
-    // Black and white only: every value is drawn in the text colour whatever its colour mode or
+#ifdef MODERN_COMPACT
+    // Compact watches (no gradients): black and white only on B&W watches: every value is drawn in the text colour whatever its colour mode or
     // dynamic colour was (gradients, fixed N/A grey, green charging, red disconnected ...).
     // The phone already sends only "normal" and "pill" for these slots.
     p->color = main_color;

@@ -95,7 +95,7 @@ function encode(layers, isWeather, now) {
     mask = 0; extra = [];
     for (s = 0; s < 12; s++) out.push(layers[l][s][0] & 255);
     for (s = 0; s < 12; s++) {
-      if (!platform.bw && layers[l][s][1] !== layers[l][s][0]) { mask |= (1 << s); extra.push(layers[l][s][1] & 255); }
+      if (!platform.mono && layers[l][s][1] !== layers[l][s][0]) { mask |= (1 << s); extra.push(layers[l][s][1] & 255); }
     }
     out.push(mask & 255, (mask >> 8) & 255);
     out = out.concat(extra);
@@ -140,7 +140,8 @@ function slotForHour(h) { return h <= 6 ? h - 1 : 9 + (h - 7); }
 
 function weatherStyle() {
   var v = parseInt(getSetting('CONFIG_BORDER_WEATHER_MODE', '1'), 10);
-  if (platform.bw) return v === 3 ? 3 : 1;
+  if (platform.mono) return v === 3 ? 3 : 1;
+  if (platform.compact) return (v >= 1 && v <= 3) ? v : 1; // basalt: one coloured stripe, no 3-stripe look
   return (v >= 1 && v <= 4) ? v : 1;
 }
 function weatherScheme() {
@@ -152,7 +153,7 @@ function buildWeather(now) {
   var c = loadWxCache();
   if (!c) return [0];
   var style = weatherStyle(), scheme = weatherScheme();
-  var nl = (style === 4 && !platform.bw) ? 3 : 1, layers = [], l;
+  var nl = (style === 4 && !platform.compact) ? 3 : 1, layers = [], l;
   for (l = 0; l < nl; l++) layers.push(emptyLayer());
   var hour12 = now.getHours() % 12;
   var hrNow = c.hr || null;
@@ -167,7 +168,7 @@ function buildWeather(now) {
       var t2 = hrNow.temp[i];
       if (typeof t2 !== 'number') continue;
       var wx2 = hrNow.wx[i] || 0, rain2 = hrNow.rain[i] || 0;
-      if (platform.bw) layers[0][sc] = [style === 1 ? WX_LEVEL[wx2 > 9 ? 0 : wx2] : rainLevel(rain2), 0];
+      if (platform.mono) layers[0][sc] = [style === 1 ? WX_LEVEL[wx2 > 9 ? 0 : wx2] : rainLevel(rain2), 0];
       else if (style === 4) {
         layers[0][sc] = fillTemperature(t2, scheme, hrNow.tempColor[i]);
         layers[1][sc] = fillConditions(wx2, scheme);
@@ -192,7 +193,7 @@ function buildWeather(now) {
     var t = src.temp[slot];
     if (typeof t !== 'number') continue; // no data: stays transparent
     var wx = src.wx[slot] || 0, rain = src.rain[slot] || 0;
-    if (platform.bw) {
+    if (platform.mono) {
       layers[0][sec] = [style === 1 ? WX_LEVEL[wx > 9 ? 0 : wx] : rainLevel(rain), 0];
     } else if (style === 4) {
       layers[0][sec] = fillTemperature(t, scheme, src.tempColor[slot]);
@@ -226,7 +227,7 @@ function calSector(mode, scheme, ev, isNow, nextId) {
   var c1st = ev[0].color || DEFAULT_EVENT_COLOR;
   var c2nd = ev.length > 1 ? (ev[1].color || DEFAULT_EVENT_COLOR) : c1st;
   var n = ev.length;
-  if (platform.bw) {
+  if (platform.mono) {
     if (mode === 1) return [4, 0];
     if (mode === 2) return [Math.min(n, 4), 0];
     var isNext = ev.some(function (e) { return e.id === nextId; });

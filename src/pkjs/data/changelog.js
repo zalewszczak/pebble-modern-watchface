@@ -4,6 +4,10 @@
 // identical to package.json -- tests/pkjs/changelog.test.js checks that) and add short bullets while you work.
 // Keep every bullet to a few words. The version at index 0 is what the NEW! button pulses for.
 module.exports = [
+  { version: '4.0.12', items: [
+    'Groundwork for Pebble Time (basalt)',
+    'Platform code split into compact / 1-bit / colour',
+  ] },
   { version: '4.0.11', items: [
     'Sunrise/sunset: horizon fix, plugin sun times',
     'Pressure trend from weather plugin',

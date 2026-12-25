@@ -1,6 +1,7 @@
 #pragma once
 
 #include <pebble.h>
+#include "../platform/platform_class.h"
 #include "./hand_types.h"
 #include "./marker_types.h"
 
@@ -40,7 +41,7 @@ typedef enum {
 #define PHONE_SLOT_FLAG   0x10  // icon record: aux_flag (night, charging, unknown, crossed out ...)
 #define PHONE_SLOT_TICKER 0x20  // text record: up to 45 characters, shown through a 15-character window that scrolls on shake
 #define PHONE_SLOT_END    0xFF
-#ifdef PBL_BW
+#ifdef MODERN_COMPACT
 #define PHONE_SLOTS_BYTES 160   // B&W: four corners + four edge lines at most
 #else
 #define PHONE_SLOTS_BYTES 320

@@ -84,6 +84,7 @@ h.push('// Produced by scripts/generate-backgrounds.js from resources/{square,ro
 h.push('#pragma once');
 h.push('');
 h.push('#include <pebble.h>');
+h.push('#include "../platform/platform_class.h"');
 h.push('#include "../rendering/dial/bg_picture.h"');
 h.push('');
 h.push('// Number of predefined background images compiled into this build.');
@@ -94,7 +95,7 @@ h.push('// file name), or 0 when there is no such image.');
 h.push('// On a round watch only the presets that have a resources/round/backgrounds/<n>.png exist, on a');
 h.push('// black and white one (flint, diorite) none (predefined backgrounds are not offered there).');
 h.push('static inline BgPicture bg_preset_picture(uint8_t n) {');
-['#ifdef PBL_ROUND', '#elif defined(PBL_BW)', '#else'].forEach(function (cond, pass) {
+['#ifdef PBL_ROUND', '#elif defined(MODERN_COMPACT)', '#else'].forEach(function (cond, pass) {
   h.push(cond);
   h.push('  switch (n) {');
   numbers.forEach(function (n) {

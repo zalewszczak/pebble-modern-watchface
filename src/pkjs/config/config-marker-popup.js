@@ -43,7 +43,7 @@ function popupCss() {
 }
 
 function popupHtml(current) {
-  var tabs = TABS.filter(function (t) { return !(platform.bw && (t[0] === 'more' || t[0] === 'upload')); }).map(function (t) {
+  var tabs = TABS.filter(function (t) { return !(platform.compact && (t[0] === 'more' || t[0] === 'upload')); }).map(function (t) {
     return '<button type="button" class="mode-btn" data-tab="' + t[0] + '" onclick="msTabClick(\'' + t[0] + '\')">' + t[1] + '</button>';
   }).join('');
   return '' +
@@ -55,7 +55,7 @@ function popupHtml(current) {
 '    <div id="msEditPinned" style="display:none; flex:0 0 auto;"><div class="ms-edit-preview"><div class="ms-edit-preview-box"><img id="msEditImg" alt=""></div></div></div>' +
 '    <div class="modal-scroll-body" id="msBody">' +
 '      <div class="ms-view" id="msView-none"><div class="ms-note" id="msNoneNote"></div></div>' +
-'      <div class="ms-view" id="msView-bitmaps"><div class="style-picker-grid" id="msGrid-bitmaps"></div>' + (platform.bw ? '' : '<div class="help">Bell, Fancy, the Modern and Roman variants and more are in the MORE tab.</div>') + '</div>' +
+'      <div class="ms-view" id="msView-bitmaps"><div class="style-picker-grid" id="msGrid-bitmaps"></div>' + (platform.compact ? '' : '<div class="help">Bell, Fancy, the Modern and Roman variants and more are in the MORE tab.</div>') + '</div>' +
 '      <div class="ms-view" id="msView-procedural"><div class="style-picker-grid" id="msGrid-procedural"></div></div>' +
 '      <div class="ms-view" id="msView-edit">' +
 '        <button type="button" class="marker-edit-btn" onclick="msAcc(\'hour\')">Hour indices: <span id="cmHourStatusLabel"></span> <span class="ms-arrow" id="msArrow-hour">&#9656;</span></button>' +
@@ -76,7 +76,7 @@ function popupHtml(current) {
 '        <label for="bitmapMarkerTransparent" style="margin:0;">Semi transparent markers (see the background through them)</label>' +
 '      </div>' +
 '      <div class="checkbox-row" id="bitmapMarkerInvertRow" style="margin-top:8px;">' +
-'        <input type="checkbox" id="bitmapMarkerInvert" ' + (current.bitmapMarkerInvert && !platform.bw ? 'checked' : '') + ' onchange="updatePreview()">' +
+'        <input type="checkbox" id="bitmapMarkerInvert" ' + (current.bitmapMarkerInvert && !platform.compact ? 'checked' : '') + ' onchange="updatePreview()">' +
 '        <label for="bitmapMarkerInvert" style="margin:0;">Inverted blend (markers turn black or white for contrast with the background)</label>' +
 '      </div>' +
 '    </div>' +

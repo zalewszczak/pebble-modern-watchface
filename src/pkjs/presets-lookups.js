@@ -1677,7 +1677,7 @@ if (!platform.speaker) {
 
 // Pebble Round 2 (gabbro) has no heart-rate sensor: the heart-rate complications (ids 1 and 100) are
 // not offered there (and the watch build has no code for them).
-if (platform.round) {
+if (platform.noHeartRate) {
   CORNER_CATEGORIES.forEach(function (cat) {
     cat.items = cat.items.filter(function (it) { return it.id !== 1 && it.id !== 100 && it.id !== 250; });
   });
@@ -1756,9 +1756,9 @@ var MARKER_STYLE_TEXT_PRESETS_LEGACY = [
   { target: 0, font: 0, offset: 0, roman: false, hourMask: 4095, secondMask: 4095 }
 ];
 
-var MARKER_STYLE_HOUR_PRESETS = platform.round ? MARKER_STYLE_HOUR_PRESETS_ROUND : (platform.bw ? MARKER_STYLE_HOUR_PRESETS_LEGACY : MARKER_STYLE_HOUR_PRESETS_SQUARE);
-var MARKER_STYLE_SECOND_PRESETS = platform.round ? MARKER_STYLE_SECOND_PRESETS_ROUND : (platform.bw ? MARKER_STYLE_SECOND_PRESETS_LEGACY : MARKER_STYLE_SECOND_PRESETS_SQUARE);
-var MARKER_STYLE_TEXT_PRESETS = platform.round ? MARKER_STYLE_TEXT_PRESETS_ROUND : (platform.bw ? MARKER_STYLE_TEXT_PRESETS_LEGACY : MARKER_STYLE_TEXT_PRESETS_SQUARE);
+var MARKER_STYLE_HOUR_PRESETS = platform.round ? MARKER_STYLE_HOUR_PRESETS_ROUND : (platform.compact ? MARKER_STYLE_HOUR_PRESETS_LEGACY : MARKER_STYLE_HOUR_PRESETS_SQUARE);
+var MARKER_STYLE_SECOND_PRESETS = platform.round ? MARKER_STYLE_SECOND_PRESETS_ROUND : (platform.compact ? MARKER_STYLE_SECOND_PRESETS_LEGACY : MARKER_STYLE_SECOND_PRESETS_SQUARE);
+var MARKER_STYLE_TEXT_PRESETS = platform.round ? MARKER_STYLE_TEXT_PRESETS_ROUND : (platform.compact ? MARKER_STYLE_TEXT_PRESETS_LEGACY : MARKER_STYLE_TEXT_PRESETS_SQUARE);
 
 var MARKER_STYLE_PRESET_INDEX = { '10': 0, '1': 1, '2': 2, '9': 3, '0': 4 };
 

@@ -54,7 +54,7 @@ var TABLES = {
   }
 };
 
-var table = platform.bw ? TABLES.bw : (platform.round ? TABLES.round : TABLES.square);
+var table = platform.compact ? TABLES.bw : (platform.round ? TABLES.round : TABLES.square);
 
 // [top, bottom, left, right] of a bitmap indices style id (3-7, 11-19) on this platform, or null.
 function forStyle(id) { return table[String(id)] ? table[String(id)].slice() : null; }

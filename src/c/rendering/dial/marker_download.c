@@ -1,10 +1,11 @@
+#include "../../platform/platform_class.h"
 #include "./marker_download.h"
 #include <stdlib.h>
 
 #define KEY_HEADER 199
 #define KEY_CHUNK_BASE 6000
 
-#if defined(PBL_BW)
+#if defined(MODERN_COMPACT)
 // Frees the storage a version with downloaded indices may have filled (a full 144x168 image is 14 chunks, ~3.4 KB of
 // the 4 KB the app has). Deleting a key that does not exist is harmless.
 void marker_download_purge_stale(void) {
@@ -73,7 +74,7 @@ bool marker_download_commit(uint32_t stamp) {
 // small buffer: no bitmap is ever allocated (the colour watches have little heap to spare for a full-screen picture).
 // One run of ink. `half`: the semi-transparent option -- a checkerboard on 1-bit screens, 50% alpha on colour ones.
 static void fill_run(GContext *ctx, int16_t x, int16_t y, int16_t w, int16_t h, bool half) {
-#if defined(PBL_BW)
+#if defined(MODERN_COMPACT)
   if (half) {
     for (int16_t j = 0; j < h; j++) {
       for (int16_t i = 0; i < w; i++) {
@@ -96,7 +97,7 @@ void marker_download_draw(GContext *ctx, GRect bounds, GColor color, bool transl
   marker_fit_size((int16_t)s_hdr.w, (int16_t)s_hdr.h, bounds, &dw, &dh);
   const int16_t ox = bounds.origin.x + (bounds.size.w - dw) / 2;
   const int16_t oy = bounds.origin.y + (bounds.size.h - dh) / 2;
-#if !defined(PBL_BW)
+#if !defined(MODERN_COMPACT)
   if (translucent) {
     color.argb = (uint8_t)(0x80 | (color.argb & 0x3F));
     graphics_context_set_compositing_mode(ctx, GCompOpSet);
@@ -130,4 +131,4 @@ void marker_download_draw(GContext *ctx, GRect bounds, GColor color, bool transl
     }
   }
 }
-#endif // !PBL_BW
+#endif // !MODERN_COMPACT

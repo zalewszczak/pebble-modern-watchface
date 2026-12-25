@@ -1,6 +1,7 @@
 // B&W watches have no uploaded / plugin / preset background pictures: compiled out.
 #include <pebble.h>
-#ifndef PBL_BW
+#include "../../platform/platform_class.h"
+#ifndef MODERN_COMPACT
 #include "./fb_row.h"
 #include "./bg_image_store.h"
 #include <string.h>
@@ -252,12 +253,12 @@ bool bg_image_store_draw(uint8_t slot, GContext *ctx, GRect bounds, GPoint origi
 
   GBitmap *fb = graphics_capture_frame_buffer(ctx);
   if (!fb) return false;
-#ifdef PBL_BW
+#ifdef MODERN_COMPACT
   const GBitmapFormat want_format = GBitmapFormat1Bit;
 #else
   const GBitmapFormat want_format = GBitmapFormat8Bit;
 #endif
-#ifdef PBL_BW
+#ifdef MODERN_COMPACT
   if (gbitmap_get_format(fb) != want_format) {
 #else
   if (!fb_is_8bit(fb)) { // plain or circular 8-bit (gabbro)
@@ -265,7 +266,7 @@ bool bg_image_store_draw(uint8_t slot, GContext *ctx, GRect bounds, GPoint origi
     graphics_release_frame_buffer(ctx, fb);
     return false;
   }
-#ifdef PBL_BW
+#ifdef MODERN_COMPACT
   uint8_t *screen = gbitmap_get_data(fb);
   const uint16_t stride = gbitmap_get_bytes_per_row(fb);
 #else
@@ -305,7 +306,7 @@ bool bg_image_store_draw(uint8_t slot, GContext *ctx, GRect bounds, GPoint origi
       for (int k = 0; k < 4 && pixel < total; k++) {
         int16_t sx = ox + x, sy = oy + y;
         if (sx >= clip_l && sx < clip_r && sy >= clip_t && sy < clip_b) {
-#ifdef PBL_BW
+#ifdef MODERN_COMPACT
           // The phone sends only the values 0 and 63 to a B&W watch (wire format A in
           // legacy_support.md, section 8.1); anything above the middle is white.
           bw_fb_put(screen, stride, sx, sy, v[k] > 31);
@@ -323,4 +324,4 @@ bool bg_image_store_draw(uint8_t slot, GContext *ctx, GRect bounds, GPoint origi
   return ok && pixel == total;
 }
 
-#endif // !PBL_BW
+#endif // !MODERN_COMPACT

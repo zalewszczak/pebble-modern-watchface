@@ -4,7 +4,7 @@
 // preset: { ...that JSON... } }). Reuses the download helpers of config-downloaded.js (dlFetchText, dlViaPhone, dlNote...).
 var platform = require('../platform');
 
-var FOLDER = 'resources/extras/' + (platform.round ? 'round' : (platform.bw ? 'legacy' : 'square')) + '/styles';
+var FOLDER = 'resources/extras/' + (platform.round ? 'round' : (platform.compact ? 'legacy' : 'square')) + '/styles';
 
 function moreButtonHtml() {
   return '<button type="button" class="secondary-btn" style="margin-top:10px;" onclick="openMoreStyles()">MORE</button>';

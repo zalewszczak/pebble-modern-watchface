@@ -18,4 +18,4 @@ function withDefaults(presets) {
   return presets;
 }
 
-module.exports = platform.round ? withDefaults(require('./example-styles/round')) : (platform.bw ? require('./example-styles/legacy') : withDefaults(require('./example-styles/square')));
+module.exports = platform.round ? withDefaults(require('./example-styles/round')) : (platform.compact ? require('./example-styles/legacy') : withDefaults(require('./example-styles/square')));

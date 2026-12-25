@@ -26,7 +26,7 @@ var MAX_TEXT = 19;                 // PrimitiveResolved.text is 20 bytes, NUL in
 var MISSING = 255;                 // slot number meaning "no record" (the watch draws a grey "--")
 var SNAP_KEY = 'LAST_PHONE_DATA';
 
-function budgetBytes() { return platform.bw ? 160 : 320; }
+function budgetBytes() { return platform.compact ? 160 : 320; }
 
 // Packed GColor8 constants (a2 r2 g2 b2). Black-and-white watches ignore colour, so these stay as they are.
 var WHITE = 0xFF, GRAY = 0xEA, RED = 0xF0, GREEN = 0xCC, ORANGE = 0xF8;

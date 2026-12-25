@@ -1,6 +1,7 @@
 #pragma once
 
 #include <pebble.h>
+#include "../../platform/platform_class.h"
 
 // The "Downloaded" index set: a 1-bit mask picked in the settings page (from the extras folder of the watchface's
 // GitHub repository) and kept in persistent storage. Its pixels are a GBitmap 1BitPalette (1 = ink, rows padded to
@@ -8,7 +9,7 @@
 #define MARKER_STYLE_DOWNLOADED 20
 #define MARKER_DL_SLOT 11   // the slot byte of the BG_IMG_BEGIN message that carries it
 
-#if defined(PBL_BW)
+#if defined(MODERN_COMPACT)
 // The B&W watches (Pebble 2 Duo / 2 HR) have no downloaded indices: every bitmap style is a resource inside the app
 // (marker_bitmap.c), and the code below is not compiled in. The only thing left is removing an image that an earlier
 // version stored in persistent storage (marker_download_purge_stale, called once at start).

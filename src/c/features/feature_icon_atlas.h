@@ -1,5 +1,6 @@
 #pragma once
 #include <pebble.h>
+#include "../platform/platform_class.h"
 #include "../generated/icon_atlas.h"
 #include "../platform/platform_bw.h"
 
@@ -28,7 +29,7 @@ void icon_atlas_end_paint(Layer *layer);
 // Stops the animation timer (layer going away).
 void icon_atlas_deinit(void);
 
-#ifdef PBL_COLOR
+#ifdef MODERN_PICTURES
 // Start-up slide for icons that are drawn by code (battery, moon, compass...; colour watches only, the black-and-white
 // ones are size-limited and just show them). Around the normal drawing call:
 //   left = icon_atlas_blank_left(anim);                // 1000 -> 0 during the slide, 0 = nothing to do

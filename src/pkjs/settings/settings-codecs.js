@@ -48,21 +48,21 @@ function bwScheme(prefix, defBg, defText, defAccent) {
   accent = text; // no accent colour on a 1-bit screen
   return [bg, text, accent];
 }
-function customBgByte() { return platform.bw ? bwScheme('CONFIG_CUSTOM', 0xFF, 0xC0, 0xC0)[0] : customColorByte('CONFIG_CUSTOM_BG', 0xFF); }
-function customTextByte() { return platform.bw ? bwScheme('CONFIG_CUSTOM', 0xFF, 0xC0, 0xC0)[1] : customColorByte('CONFIG_CUSTOM_TEXT', 0xC0); }
-function customAccentByte() { return platform.bw ? bwScheme('CONFIG_CUSTOM', 0xFF, 0xC0, 0xC0)[2] : customColorByte('CONFIG_CUSTOM_ACCENT', 0xC0); }
+function customBgByte() { return platform.mono ? bwScheme('CONFIG_CUSTOM', 0xFF, 0xC0, 0xC0)[0] : customColorByte('CONFIG_CUSTOM_BG', 0xFF); }
+function customTextByte() { return platform.mono ? bwScheme('CONFIG_CUSTOM', 0xFF, 0xC0, 0xC0)[1] : customColorByte('CONFIG_CUSTOM_TEXT', 0xC0); }
+function customAccentByte() { return platform.mono ? bwScheme('CONFIG_CUSTOM', 0xFF, 0xC0, 0xC0)[2] : customColorByte('CONFIG_CUSTOM_ACCENT', 0xC0); }
 
 function nightSchemeEnabledCode() {
   return getSetting('CONFIG_NIGHT_ENABLED', 'false') === 'true' ? 1 : 0;
 }
-function nightCustomBgByte() { return platform.bw ? bwScheme('CONFIG_NIGHT_CUSTOM', 0xC0, 0xFF, 0xFF)[0] : customColorByte('CONFIG_NIGHT_CUSTOM_BG', 0xC0); }
-function nightCustomTextByte() { return platform.bw ? bwScheme('CONFIG_NIGHT_CUSTOM', 0xC0, 0xFF, 0xFF)[1] : customColorByte('CONFIG_NIGHT_CUSTOM_TEXT', 0xFF); }
-function nightCustomAccentByte() { return platform.bw ? bwScheme('CONFIG_NIGHT_CUSTOM', 0xC0, 0xFF, 0xFF)[2] : customColorByte('CONFIG_NIGHT_CUSTOM_ACCENT', 0xFF); }
+function nightCustomBgByte() { return platform.mono ? bwScheme('CONFIG_NIGHT_CUSTOM', 0xC0, 0xFF, 0xFF)[0] : customColorByte('CONFIG_NIGHT_CUSTOM_BG', 0xC0); }
+function nightCustomTextByte() { return platform.mono ? bwScheme('CONFIG_NIGHT_CUSTOM', 0xC0, 0xFF, 0xFF)[1] : customColorByte('CONFIG_NIGHT_CUSTOM_TEXT', 0xFF); }
+function nightCustomAccentByte() { return platform.mono ? bwScheme('CONFIG_NIGHT_CUSTOM', 0xC0, 0xFF, 0xFF)[2] : customColorByte('CONFIG_NIGHT_CUSTOM_ACCENT', 0xFF); }
 
 function weatherIconStyleCode() {
   var id = parseInt(getSetting('CONFIG_WEATHER_ICON_STYLE', '1'), 10);
   if (isNaN(id) || id < 0 || id > 2) id = 1;
-  if (platform.bw && id === 2) id = 0; // no full-colour icons on a B&W watch: simple
+  if (platform.compact && id === 2) id = 0; // no full-colour icons on a B&W watch: simple
   return id;
 }
 function aqiUnitCode() {
@@ -270,7 +270,7 @@ function dualContextSetting(baseKey, fallback) {
 }
 function analogEdgeAvailability() {
   var override = getSetting('CONFIG_BITMAP_CORNER_OVERRIDE', 'false') === 'true';
-  return slotAvailability.computeSlotAvailability(storedMarkerStyleId(), override, { round: !!platform.round, bw: !!platform.bw });
+  return slotAvailability.computeSlotAvailability(storedMarkerStyleId(), override, { round: !!platform.round, bw: !!platform.compact });
 }
 function dualContextVisible(edgeKey) {
   return analogEdgeAvailability()[edgeKey];
@@ -479,7 +479,7 @@ function cornerColorModeBytes() {
   return keys.map(function (k) {
     var id = parseInt(getSetting(k, '0'), 10);
     if (isNaN(id) || id < 0 || id > 3) id = 0;
-    if (platform.bw) id = (id === 2 ? 2 : 0);
+    if (platform.compact) id = (id === 2 ? 2 : 0);
     return id;
   });
 }

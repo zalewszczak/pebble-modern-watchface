@@ -1,6 +1,7 @@
 #include "../rendering/dial/marker_download.h"
 #include "../rendering/status/status_label.h"
 #include <pebble.h>
+#include "../platform/platform_class.h"
 #include "./comms.h"
 #include "../timing/beep.h"
 #include "./comms_decoder.h"
@@ -54,7 +55,7 @@ static void request_update(void) {
   // ten little-endian uint32 stamps, user slot 1 first, 0 = empty slot; the tenth
   // is the plugin picture, which is only in RAM and so reads 0 after every
   // restart. The phone sends whatever is missing or out of date.
-#ifndef PBL_BW
+#ifndef MODERN_COMPACT
   uint8_t stamps[BG_IMG_REPORTED_SLOTS * 4];
   for (uint8_t slot = 1; slot <= BG_IMG_REPORTED_SLOTS; slot++) {
     uint32_t v = bg_image_store_stamp(slot);
@@ -98,7 +99,7 @@ static void startup_request_delay_callback(void *context) {
 //
 // If the phone goes away mid-transfer the bar must not stay forever: any
 // BG_IMG message re-arms this timer, and when it fires the transfer is dropped.
-#ifdef PBL_BW
+#ifdef MODERN_COMPACT
 static bool handle_bg_image_message(DictionaryIterator *iter) { (void)iter; return false; }
 #else
 #define BG_TRANSFER_TIMEOUT_MS 20000
@@ -199,12 +200,12 @@ static bool handle_bg_image_message(DictionaryIterator *iter) {
   return true;
 }
 
-#endif // PBL_BW
+#endif // MODERN_COMPACT
 
 
 // The "Downloaded" index image (slot MARKER_DL_SLOT of the BG_IMG messages, same BEGIN / INDEX+DATA / END shape, see
 // bg_image_store). The DATA/END messages carry no slot, so a transfer is followed from its BEGIN to its END.
-#if defined(PBL_BW)
+#if defined(MODERN_COMPACT)
 static bool handle_marker_image_message(DictionaryIterator *iter) { (void)iter; return false; } // B&W: no downloaded indices
 #else
 static bool handle_marker_image_message(DictionaryIterator *iter) {
@@ -276,7 +277,7 @@ void comms_init(WatchData *data, CommsDataAppliedHandler handler, void *context)
 }
 
 void comms_deinit(void) {
-#ifndef PBL_BW
+#ifndef MODERN_COMPACT
   bg_transfer_disarm_timeout();
 #endif
   if (s_startup_timer) {

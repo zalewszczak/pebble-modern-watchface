@@ -9,7 +9,7 @@ var pluginImage = require('../bg-image/plugin-image');
 var permissions = require('../settings/permissions');
 var calendar = require('../border/calendar-source');
 
-var ART = platform.bw ? 12 : 16;           // album art edge in pixels, same as the watch's PL_ICON_DRAW
+var ART = platform.compact ? 12 : 16;           // album art edge in pixels, same as the watch's PL_ICON_DRAW
 var POS_DRIFT_PUSH_S = 4;                   // push a position update when the watch's own estimate is this far off
 var DEBOUNCE_MS = 600;
 
@@ -78,7 +78,7 @@ function tinyArt(img) {
       }
       if (!n) n = 1;
       r /= n; g /= n; b /= n;
-      if (platform.bw) {
+      if (platform.mono) {
         var lum = 0.299 * r + 0.587 * g + 0.114 * b;
         var on = lum > (BAYER[y & 3][x & 3] + 0.5) * 16;
         out.push(on ? 0xFF : 0xC0);

@@ -1,6 +1,6 @@
 // config-page.js -- builds the settings webview HTML for the classic
 var WATCHFACE_NAME = "modern";
-var APP_VERSION = "4.0.11";
+var APP_VERSION = "4.0.12";
 
 var PRESETS_LOOKUPS = require('./presets-lookups');
 var FONT_LOOKUP = PRESETS_LOOKUPS.FONT_LOOKUP;
@@ -42,7 +42,7 @@ var MARKER_PREVIEW_IMAGES = platform.shapeImages(require('./data/generated/marke
 // Per-platform display names for the bitmap indices (the art differs per platform, so do the names).
 var MARKER_TITLE_OVERRIDES = platform.round
   ? { '4': 'Simple', '12': 'Roman Tall', '13': 'Bebas', '16': 'Segments', '18': 'Speed' }
-  : (platform.bw
+  : (platform.compact
     ? { '11': 'Rays', '12': 'Heavy', '13': 'Classy', '15': 'Squared', '16': 'Maurice', '17': 'Quickie', '18': 'Speed' }
     : {});
 function movedIndicesTitles() {
@@ -349,7 +349,7 @@ configPresetSchedule.css +
 '  .about-btn-logo { display: block; width: 22px; height: 22px; border-radius: 4px; fill: currentColor; color: #000; }' +
 '  @media (prefers-color-scheme: dark) { .about-btn-logo { color: #fff; } }' +
 '  .about-btn:active { background: var(--border-light); transform: scale(0.96); }' +
-configBattery.css(!(platform.bw || current.liveMode)) +
+configBattery.css(!(platform.compact || current.liveMode)) +
 configChangelog.css() +
 '  .slot-color-legend { margin-top:8px; font-size:12px; color:var(--text-muted); }' +
 '  .slot-color-legend .scl-bar { height:12px; border-radius:6px; border:1px solid var(--border-light); margin:4px 0 2px; }' +
@@ -365,7 +365,7 @@ configChangelog.css() +
 '  .top-bar-desc { font-size: 7px; line-height: 1.3; color: var(--text-muted); margin-top: 3px; }' +
 '  .top-bar-preview { flex: 0 1 33%; display: flex; justify-content: center; align-items: center; min-width: 0; height: 100%; max-height: calc(25vh - 20px); padding: 1%; box-sizing: border-box; }' +
 '  #previewCanvas { height: 50%; max-height: 50%; width: auto; max-width: 98%; border-radius: ' + (platform.round ? '50%' : '4px') + '; }' +
-((platform.bw || current.liveMode) ? '  .top-bar-preview { display: none !important; } .top-bar-left { flex: 1 1 100%; }' : '') +
+((platform.compact || current.liveMode) ? '  .top-bar-preview { display: none !important; } .top-bar-left { flex: 1 1 100%; }' : '') +
 (platform.round ? '  .slot-corner-tl, .slot-corner-tr, .slot-corner-bl, .slot-corner-br { display: none !important; }' : '') +
 '  .subsection { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-light); }' +
 '  .scheme-active-badge { font-size: 11px; font-weight: 700; color: #2e8b3d; background: rgba(46,139,61,0.15); border-radius: 4px; padding: 2px 6px; margin-left: 8px; vertical-align: middle; }' +
@@ -698,10 +698,10 @@ configPluginStyles.styleCss() +
 '      <button type="button" class="donate-btn" onclick="openDonateModal()">&#9825; Donate</button>' +
 '      <button type="button" class="about-btn" id="aboutButton" onclick="openAboutModal(this)" aria-label="About Modern" title="About Modern">' + aboutLogoMarkup('about-btn-logo', ' aria-hidden="true" focusable="false"') + '</button>' +
 '      ' + configChangelog.buttonHtml(configChangelog.changelogNewCount(CHANGELOG, current.changelogSeen)) +
-'      ' + configBattery.buttonHtml(platform.bw || current.liveMode) +
+'      ' + configBattery.buttonHtml(platform.compact || current.liveMode) +
 '    </div>' +
-(current.liveMode ? '' : '    <div class="top-bar-title">Modern Watchface' + (platform.bw ? '' : ' Preview') + '</div>') +
-((platform.bw || current.liveMode) ? '' : '    <div class="top-bar-desc">Look, this preview—it’s very good, believe me, but it’s not 100% perfect yet. Nobody knows watch screens better than me, and right now, it’s not reflecting 1:1. We have a couple of tiny bugs, very small bugs, highly overrated bugs that are hard to fix, frankly. But I’m working on it hard, harder than anyone else, total dedication! Many people are saying it’s already the best preview they’ve ever seen. Thank you for your attention to this matter!</div>') +
+(current.liveMode ? '' : '    <div class="top-bar-title">Modern Watchface' + (platform.compact ? '' : ' Preview') + '</div>') +
+((platform.compact || current.liveMode) ? '' : '    <div class="top-bar-desc">Look, this preview—it’s very good, believe me, but it’s not 100% perfect yet. Nobody knows watch screens better than me, and right now, it’s not reflecting 1:1. We have a couple of tiny bugs, very small bugs, highly overrated bugs that are hard to fix, frankly. But I’m working on it hard, harder than anyone else, total dedication! Many people are saying it’s already the best preview they’ve ever seen. Thank you for your attention to this matter!</div>') +
 '  </div>' +
 '  <div class="top-bar-preview">' +
 '    <canvas id="previewCanvas" width="176" height="' + Math.round(176 * platform.h / platform.w) + '"></canvas>' +
@@ -805,12 +805,12 @@ configChangelog.modalHtml() +
 '    </div>' +
 '    <div class="mode-btn-group" id="slotEditColorGroup" style="margin-top:14px;">' +
 '      <button type="button" class="mode-btn" onclick="slotEditorSelectColor(0)">MONO</button>' +
-'      <button type="button" class="mode-btn" style="' + (platform.bw ? 'display:none;' : '') + '" onclick="slotEditorSelectColor(1)">ACC</button>' +
+'      <button type="button" class="mode-btn" style="' + (platform.mono ? 'display:none;' : '') + '" onclick="slotEditorSelectColor(1)">ACC</button>' +
 '      <button type="button" class="mode-btn" onclick="slotEditorSelectColor(2)">PILL</button>' +
-'      <button type="button" class="mode-btn" style="' + (platform.bw ? 'display:none;' : '') + '" onclick="slotEditorSelectColor(3)">COLOR</button>' +
+'      <button type="button" class="mode-btn" style="' + (platform.mono ? 'display:none;' : '') + '" onclick="slotEditorSelectColor(3)">COLOR</button>' +
 '    </div>' +
 '    <div id="slotColorLegend" class="slot-color-legend" style="display:none;"></div>' +
-(platform.bw ? '    <div class="help"><b>MONO</b> = plain text, <b>PILL</b> = solid capsule behind the text in the inverted color.</div>' :
+(platform.mono ? '    <div class="help"><b>MONO</b> = plain text, <b>PILL</b> = solid capsule behind the text in the inverted color.</div>' :
 '    <div class="help"><b>MONO</b> = your main color, <b>ACC</b> = accent color, <b>PILL</b> = solid background-color capsule behind main-color content, <b>COLOR</b> = dynamic (changes with the value shown).</div>') +
 '    <div class="checkbox-row" style="margin-top:12px;">' +
 '      <input type="checkbox" id="slotEditShake">' +
@@ -1128,7 +1128,7 @@ configPluginStyles.warningBoxHtml() +
 '      </div>' +
 '    </div>' +
 
-'    <div' + (platform.bw ? ' style="display:none;"' : '') + '>' +  // no picture backgrounds on the B&W watches
+'    <div' + (platform.compact ? ' style="display:none;"' : '') + '>' +  // no picture backgrounds on the B&W watches
       subsectionLegendHtml('background', 'Background style', '', 'openRelocPopup(\'background\')') +
 '      <div class="subsection-body" id="subsec-background" style="display:none;">' +
         configBackground.backgroundSectionHtml(current) +
@@ -1285,7 +1285,7 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 
 '    <div class="subsection" id="daySchemeSubsection">' +
 '      <label>Colors<span class="scheme-active-badge" id="daySchemeActiveBadge" style="display:none;">Active now</span></label>' +
-(platform.bw ? bwSchemeSelectHtml(false, current) + '<div style="display:none;">' : '<div>') +
+(platform.mono ? bwSchemeSelectHtml(false, current) + '<div style="display:none;">' : '<div>') +
 '      <div class="color-role-buttons">' +
 '        <button type="button" class="color-role-btn" onclick="openColorPicker(\'text\')">' +
 '          <span class="color-role-swatch" id="swatchMain" style="background:' + esc(initialColors.text) + ';"></span>' +
@@ -1353,7 +1353,7 @@ indexMarginSliderHtml('Right', 'indexMarginRight', indexMarginInit[3]) +
 '    </div>' +
 '    <div id="nightSchemeSettings" style="' + (current.nightEnabled ? '' : 'display:none;') + '">' +
 '      <label>Night colors<span class="scheme-active-badge" id="nightSchemeActiveBadge" style="display:none;">Active now</span></label>' +
-(platform.bw ? bwSchemeSelectHtml(true, current) + '<div style="display:none;">' : '<div>') +
+(platform.mono ? bwSchemeSelectHtml(true, current) + '<div style="display:none;">' : '<div>') +
 '      <div class="color-role-buttons">' +
 '        <button type="button" class="color-role-btn" onclick="openColorPicker(\'text\', \'night\')">' +
 '          <span class="color-role-swatch" id="swatchNightMain" style="background:' + esc(initialNightColors.text) + ';"></span>' +
@@ -2244,7 +2244,7 @@ fontManagerSource +
 '  });' +
 '  pickerFonts.forEach(function (f) {' +
 '    if (cfg.onlyMainClock && !fontFlag(f.mainClock)) return;' +
-'    if (SCREEN_BW && BW_FONT_IDS.indexOf(f.id) < 0 && f.id !== currentId) return;' +
+'    if (SCREEN_COMPACT && BW_FONT_IDS.indexOf(f.id) < 0 && f.id !== currentId) return;' +
 '    if (!showIncompatible && !fontFlag(f.small) && f.id !== currentId) return;' +
 '    if (!fontMatchesCategoryFilters(f)) return;' +
 '    var previewStyle = f.preview + " font-size:" + fontPickerPreviewPx(f.sizePx) + "px;";' +
@@ -2312,7 +2312,7 @@ pluginSlotRemap.remapPresetPluginSlots.toString().replace(/<\//g, '<\\/') + ';' 
 configPlugins.pluginScript(current, platform.suffix) +
 '\n' + configBattery.script(platform, primitiveTransportSequences) + '\n' +
 '\n' + configChangelog.script(CHANGELOG, current.changelogSeen, current.liveMode) + '\n' +
-'var COMPOSER_MAX = ' + (platform.bw ? 8 : 10) + ';' +
+'var COMPOSER_MAX = ' + (platform.compact ? 8 : 10) + ';' +
 '\n' + composerClientSource + '\n' +
 'function primitiveDecompositionText(contentId, forPreview) {' +
 '  var idNum = parseInt(contentId, 10);' +
@@ -2388,7 +2388,7 @@ configPlugins.pluginScript(current, platform.suffix) +
 'function computeSlotAvailability() {' +
 '  var markerStyle = parseInt(document.getElementById("bigAnalogMarkerStyle").value, 10);' +
 '  var override = document.getElementById("bitmapCornerOverride").checked;' +
-'  return computeSlotAvailabilityPure(markerStyle, override, { round: SCREEN_ROUND, bw: SCREEN_BW });' +
+'  return computeSlotAvailabilityPure(markerStyle, override, { round: SCREEN_ROUND, bw: SCREEN_COMPACT });' +
 '}' +
 'function slotIconLabels(text) {' +
 '  return String(text).replace(/\\([A-Za-z+]{1,12}\\)/g, "(i)");' +
@@ -2789,8 +2789,8 @@ configPlugins.pluginScript(current, platform.suffix) +
 '  refreshEditButtonLabels();' +
 '  var isBitmap = isBitmapMarkerStyleId(parseInt(val, 10));' +
 '  var mkNone = val === "0", mkDl = val === "20";' +
-'  var tOk = !mkNone && !(' + (platform.bw ? 'true' : 'false') + ' && isBitmap && !mkDl);' +
-'  var iOk = isBitmap && !mkDl && ' + (platform.bw ? 'false' : 'true') + ';' +
+'  var tOk = !mkNone && !(' + (platform.compact ? 'true' : 'false') + ' && isBitmap && !mkDl);' +
+'  var iOk = isBitmap && !mkDl && ' + (platform.compact ? 'false' : 'true') + ';' +
 '  [["bitmapMarkerTransparent", tOk], ["bitmapMarkerInvert", iOk]].forEach(function (p) {' +
 '    var cb = document.getElementById(p[0]);' +
 '    cb.disabled = !p[1];' +
@@ -3201,11 +3201,11 @@ configPlugins.pluginScript(current, platform.suffix) +
 
 'var MARKER_BITMAP_STYLES = ' + JSON.stringify(platform.round
   ? [{ value: '3', title: 'Modern' }, { value: '6', title: 'Bell' }, { value: '11', title: 'Modern Bold' }]
-  : (platform.bw
+  : (platform.compact
     ? [{ value: '3', title: 'Modern' }, { value: '4', title: markerTitle('4', 'Shadow') }, { value: '5', title: 'Tally' }, { value: '6', title: 'Bell' }, { value: '7', title: 'Fancy' }]
     : [{ value: '3', title: 'Modern' }, { value: '4', title: markerTitle('4', 'Shadow') }, { value: '5', title: 'Tally' }])) + ';' +
 // B&W watches have all their bitmap indices inside the app (the variants are listed with the others, no MORE / UPLOAD tabs)
-'var MARKER_ALL_BUILTIN = ' + (platform.bw ? 'true' : 'false') + ';' +
+'var MARKER_ALL_BUILTIN = ' + (platform.compact ? 'true' : 'false') + ';' +
 // Bell, Fancy and the Modern/Roman variants (MARKER_VARIANT_STYLES) are no longer in the app: they are
 // downloaded from GitHub (data/moved-indices.js). Their ids stay valid in presets, the phone swaps in the download.
 'var MOVED_STYLE_TITLES = ' + JSON.stringify(movedIndicesTitles()) + ';' +
@@ -3667,7 +3667,7 @@ configPresetSchedule.clientJs(current.scheduleKnownIds) +
 '  var sel = document.getElementById("weatherIconStyle");' +
 '  var currentVal = sel ? sel.value : "1";' +
 '  var html = "";' +
-'  for (var i = 0; i < (SCREEN_BW ? 2 : WEATHER_ICON_STYLE_NAMES.length); i++) {' +
+'  for (var i = 0; i < (SCREEN_COMPACT ? 2 : WEATHER_ICON_STYLE_NAMES.length); i++) {' +
 '    var src = WEATHER_ICON_STYLE_PREVIEWS[String(i)];' +
 '    var selected = String(i) === String(currentVal);' +
 '    html += \'<button type="button" class="font-picker-btn\' + (selected ? " selected" : "") + \'" onclick="chooseWeatherIconStyle(\' + i + \')">\' +' +

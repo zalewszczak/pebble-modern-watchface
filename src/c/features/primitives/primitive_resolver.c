@@ -337,7 +337,7 @@ static ResolveResult resolve_health_and_device(PrimitiveId id, uint8_t aux_in, c
   (void)aux_in; (void)data; (void)now; (void)t;
   switch (id) {
     // Health and status values come directly from Pebble's watch services.
-#ifndef PBL_PLATFORM_GABBRO
+#if !defined(PBL_PLATFORM_GABBRO) && !defined(PBL_PLATFORM_BASALT)
     case PRIM_HEART_RATE_ICON:
     case PRIM_HEART_RATE_VALUE: {
       int bpm = feature_health_peek_current_bpm();

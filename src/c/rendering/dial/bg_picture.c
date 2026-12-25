@@ -1,5 +1,6 @@
 #include <pebble.h>
-#ifndef PBL_BW
+#include "../../platform/platform_class.h"
+#ifndef MODERN_COMPACT
 #include "./bg_picture.h"
 
 bool bg_picture_draw(GContext *ctx, GRect bounds, BgPicture pic) {
@@ -25,4 +26,4 @@ bool bg_picture_draw(GContext *ctx, GRect bounds, BgPicture pic) {
   }
   return true;
 }
-#endif // !PBL_BW
+#endif // !MODERN_COMPACT

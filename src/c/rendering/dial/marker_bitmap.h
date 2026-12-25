@@ -2,6 +2,7 @@
 
 #include <pebble.h>
 #include "./marker_download.h"
+#include "../../platform/platform_class.h"
 
 // Bitmap marker resource management is kept separate from procedural marker
 // geometry. The caller owns the state fields and this module owns the bitmap
@@ -11,7 +12,7 @@
 // 11 (Modern, Bell, Modern Bold), and 20 (the downloaded set, marker_download.c; every other bitmap style is
 // downloaded: the phone sends 20 for them). 0-2, 8-10 are ring-based (see marker_layer.c).
 static inline bool marker_style_is_bitmap(uint8_t style) {
-#if defined(PBL_BW)
+#if defined(MODERN_COMPACT)
   return (style >= 3 && style <= 7) || (style >= 11 && style <= 19);
 #elif defined(PBL_ROUND)
   return style == 3 || style == 6 || style == 11 || style == MARKER_STYLE_DOWNLOADED;
